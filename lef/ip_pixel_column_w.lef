@@ -37,6 +37,518 @@ MACRO ip_pixel_column_w
         RECT 0.000 20.000 10.000 25.000 ;
     END
   END sf_out
+  PIN col_read[0]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 1.000 2910.000 2.000 ;
+    END
+  END col_read[0]
+  PIN col_reset[0]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 3.000 2910.000 4.000 ;
+    END
+  END col_reset[0]
+  PIN col_read[1]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 16.000 2910.000 17.000 ;
+    END
+  END col_read[1]
+  PIN col_reset[1]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 18.000 2910.000 19.000 ;
+    END
+  END col_reset[1]
+  PIN col_read[2]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 31.000 2910.000 32.000 ;
+    END
+  END col_read[2]
+  PIN col_reset[2]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 33.000 2910.000 34.000 ;
+    END
+  END col_reset[2]
+  PIN col_read[3]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 46.000 2910.000 47.000 ;
+    END
+  END col_read[3]
+  PIN col_reset[3]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 48.000 2910.000 49.000 ;
+    END
+  END col_reset[3]
+  PIN col_read[4]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 61.000 2910.000 62.000 ;
+    END
+  END col_read[4]
+  PIN col_reset[4]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 63.000 2910.000 64.000 ;
+    END
+  END col_reset[4]
+  PIN col_read[5]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 76.000 2910.000 77.000 ;
+    END
+  END col_read[5]
+  PIN col_reset[5]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 78.000 2910.000 79.000 ;
+    END
+  END col_reset[5]
+  PIN col_read[6]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 91.000 2910.000 92.000 ;
+    END
+  END col_read[6]
+  PIN col_reset[6]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 93.000 2910.000 94.000 ;
+    END
+  END col_reset[6]
+  PIN col_read[7]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 106.000 2910.000 107.000 ;
+    END
+  END col_read[7]
+  PIN col_reset[7]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 108.000 2910.000 109.000 ;
+    END
+  END col_reset[7]
+  PIN col_read[8]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 121.000 2910.000 122.000 ;
+    END
+  END col_read[8]
+  PIN col_reset[8]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 123.000 2910.000 124.000 ;
+    END
+  END col_reset[8]
+  PIN col_read[9]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 136.000 2910.000 137.000 ;
+    END
+  END col_read[9]
+  PIN col_reset[9]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 138.000 2910.000 139.000 ;
+    END
+  END col_reset[9]
+  PIN col_read[10]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 151.000 2910.000 152.000 ;
+    END
+  END col_read[10]
+  PIN col_reset[10]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 153.000 2910.000 154.000 ;
+    END
+  END col_reset[10]
+  PIN col_read[11]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 166.000 2910.000 167.000 ;
+    END
+  END col_read[11]
+  PIN col_reset[11]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 168.000 2910.000 169.000 ;
+    END
+  END col_reset[11]
+  PIN col_read[12]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 181.000 2910.000 182.000 ;
+    END
+  END col_read[12]
+  PIN col_reset[12]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 183.000 2910.000 184.000 ;
+    END
+  END col_reset[12]
+  PIN col_read[13]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 196.000 2910.000 197.000 ;
+    END
+  END col_read[13]
+  PIN col_reset[13]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 198.000 2910.000 199.000 ;
+    END
+  END col_reset[13]
+  PIN col_read[14]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 211.000 2910.000 212.000 ;
+    END
+  END col_read[14]
+  PIN col_reset[14]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 213.000 2910.000 214.000 ;
+    END
+  END col_reset[14]
+  PIN col_read[15]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 226.000 2910.000 227.000 ;
+    END
+  END col_read[15]
+  PIN col_reset[15]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 228.000 2910.000 229.000 ;
+    END
+  END col_reset[15]
+  PIN col_read[16]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 241.000 2910.000 242.000 ;
+    END
+  END col_read[16]
+  PIN col_reset[16]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 243.000 2910.000 244.000 ;
+    END
+  END col_reset[16]
+  PIN col_read[17]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 256.000 2910.000 257.000 ;
+    END
+  END col_read[17]
+  PIN col_reset[17]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 258.000 2910.000 259.000 ;
+    END
+  END col_reset[17]
+  PIN col_read[18]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 271.000 2910.000 272.000 ;
+    END
+  END col_read[18]
+  PIN col_reset[18]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 273.000 2910.000 274.000 ;
+    END
+  END col_reset[18]
+  PIN col_read[19]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 286.000 2910.000 287.000 ;
+    END
+  END col_read[19]
+  PIN col_reset[19]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 288.000 2910.000 289.000 ;
+    END
+  END col_reset[19]
+  PIN col_read[20]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 301.000 2910.000 302.000 ;
+    END
+  END col_read[20]
+  PIN col_reset[20]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 303.000 2910.000 304.000 ;
+    END
+  END col_reset[20]
+  PIN col_read[21]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 316.000 2910.000 317.000 ;
+    END
+  END col_read[21]
+  PIN col_reset[21]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 318.000 2910.000 319.000 ;
+    END
+  END col_reset[21]
+  PIN col_read[22]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 331.000 2910.000 332.000 ;
+    END
+  END col_read[22]
+  PIN col_reset[22]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 333.000 2910.000 334.000 ;
+    END
+  END col_reset[22]
+  PIN col_read[23]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 346.000 2910.000 347.000 ;
+    END
+  END col_read[23]
+  PIN col_reset[23]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 348.000 2910.000 349.000 ;
+    END
+  END col_reset[23]
+  PIN col_read[24]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 361.000 2910.000 362.000 ;
+    END
+  END col_read[24]
+  PIN col_reset[24]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 363.000 2910.000 364.000 ;
+    END
+  END col_reset[24]
+  PIN col_read[25]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 376.000 2910.000 377.000 ;
+    END
+  END col_read[25]
+  PIN col_reset[25]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 378.000 2910.000 379.000 ;
+    END
+  END col_reset[25]
+  PIN col_read[26]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 391.000 2910.000 392.000 ;
+    END
+  END col_read[26]
+  PIN col_reset[26]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 393.000 2910.000 394.000 ;
+    END
+  END col_reset[26]
+  PIN col_read[27]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 406.000 2910.000 407.000 ;
+    END
+  END col_read[27]
+  PIN col_reset[27]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 408.000 2910.000 409.000 ;
+    END
+  END col_reset[27]
+  PIN col_read[28]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 421.000 2910.000 422.000 ;
+    END
+  END col_read[28]
+  PIN col_reset[28]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 423.000 2910.000 424.000 ;
+    END
+  END col_reset[28]
+  PIN col_read[29]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 436.000 2910.000 437.000 ;
+    END
+  END col_read[29]
+  PIN col_reset[29]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 438.000 2910.000 439.000 ;
+    END
+  END col_reset[29]
+  PIN col_read[30]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 451.000 2910.000 452.000 ;
+    END
+  END col_read[30]
+  PIN col_reset[30]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 453.000 2910.000 454.000 ;
+    END
+  END col_reset[30]
+  PIN col_read[31]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 466.000 2910.000 467.000 ;
+    END
+  END col_read[31]
+  PIN col_reset[31]
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER Metal2 ;
+        RECT 2909.000 468.000 2910.000 469.000 ;
+    END
+  END col_reset[31]
   OBS
       LAYER Nwell ;
         RECT 0.000 0.000 2900.000 480.000 ;
