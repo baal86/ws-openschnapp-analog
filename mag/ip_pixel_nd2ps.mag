@@ -1,7 +1,7 @@
 magic
 tech gf180mcuD
 magscale 1 5
-timestamp 1790326743
+timestamp 1796047225
 << pwell >>
 rect 450 -890 1180 -670
 rect 450 -910 520 -890
@@ -142,6 +142,10 @@ rect 1010 -970 1040 420
 rect 1310 -970 1340 420
 rect 1610 -970 1640 420
 rect 470 -1000 1870 -970
+<< metal5 >>
+rect 400 420 1900 500
+rect 400 -670 480 420
+rect 400 -1000 1180 -670
 use diode_nd2ps_06v0_CUSTOM  D1
 timestamp 1790325955
 transform 1 0 1100 0 1 -100
