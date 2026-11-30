@@ -1,27 +1,14 @@
-PROJECT_NAME ?= tt_um_baal86_openschnapp
+PROJECT_NAME ?= ip_pixel_column_w
 MAGIC_RC := .magicrc
-TEMPLATE_FILE := tt_analog_1x2.def
 
-.PHONY: lvs magic png gds
-
-###################################################################################
-# PNG export
-###################################################################################
-
-png:
-	klayout -b -r tcl/gds2png.py -rd gdsfile=../gds/tt_um_baal86_openschnapp.gds -rd output=temp.png
-	cp temp.png ../docs/snapshot.png
-	rm -f temp.png
+.PHONY: lvs magic gds
 
 ###################################################################################
 # Defaults - start commented out to prevent accidental re-running
 ###################################################################################
 
 magic:
-	magic -rcfile $(MAGIC_RC) $(PROJECT_NAME).mag
-
-#start: $(TEMPLATE_FILE)
-#	magic -rcfile $(MAGIC_RC) -noconsole -dnull tcl/tt-analog-draw.tcl $(TEMPLATE_FILE) $(PROJECT_NAME)
+	magic -d CAIRO -rcfile $(MAGIC_RC) $(PROJECT_NAME).mag
 
 
 ###################################################################################
