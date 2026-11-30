@@ -1,6 +1,6 @@
 magic
 tech gf180mcuD
-timestamp 1795786210
+timestamp 1796036217
 << error_s >>
 rect 347 4363 348 4367
 rect 347 4063 348 4067
@@ -64,7 +64,9 @@ rect -100 6800 200 6900
 rect -100 6600 200 6700
 rect -100 4800 0 6600
 rect 100 4800 200 6600
+rect 58100 4900 58200 9500
 rect -100 4700 200 4800
+rect 58100 100 58200 4700
 use ip_column_switch  ip_column_switch_0
 timestamp 1790327709
 transform 0 -1 430 1 0 300
@@ -236,6 +238,10 @@ flabel metal4 s -100 6800 200 9600 0 FreeSans 2400 0 0 0 VDD
 port 2 nsew power default
 flabel metal2 s 0 400 200 500 0 FreeSans 800 0 0 0 sf_out
 port 3 nsew signal bidirectional
+flabel metal4 s 58100 4900 58200 9500 0 FreeSans 800 0 0 0 VDD
+port 2 nsew power default
+flabel metal4 s 58100 100 58200 4700 0 FreeSans 800 0 0 0 VSS
+port 1 nsew power default
 << properties >>
-string FIXED_BBOX 0 0 58000 9600
+string FIXED_BBOX 0 0 58200 9600
 << end >>
