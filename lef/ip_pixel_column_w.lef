@@ -11,22 +11,22 @@ MACRO ip_pixel_column_w
     USE POWER ;
     PORT
       LAYER Metal4 ;
-        RECT -5.000 235.000 0.000 335.000 ;
+        RECT 0.000 235.000 2.500 335.000 ;
     END
     PORT
       LAYER Metal4 ;
-        RECT 2905.000 5.000 2910.000 235.000 ;
+        RECT 2907.500 5.000 2910.000 235.000 ;
     END
   END VSS
   PIN VDD
     USE POWER ;
     PORT
       LAYER Metal4 ;
-        RECT -5.000 340.000 0.000 480.000 ;
+        RECT 0.000 340.000 2.500 480.000 ;
     END
     PORT
       LAYER Metal4 ;
-        RECT 2905.000 245.000 2910.000 475.000 ;
+        RECT 2907.500 245.000 2910.000 475.000 ;
     END
   END VDD
   PIN sf_out
@@ -551,7 +551,71 @@ MACRO ip_pixel_column_w
   END col_reset[31]
   OBS
       LAYER Nwell ;
-        RECT 0.000 0.000 2900.000 480.000 ;
+        RECT 0.000 174.000 2900.000 480.000 ;
+      LAYER Pwell ;
+        RECT 0.000 173.000 20.500 174.000 ;
+      LAYER Nwell ;
+        RECT 20.500 173.000 2900.000 174.000 ;
+      LAYER Pwell ;
+        RECT 0.000 171.400 19.800 173.000 ;
+      LAYER Nwell ;
+        RECT 19.800 171.400 2900.000 173.000 ;
+      LAYER Pwell ;
+        RECT 0.000 165.500 20.500 171.400 ;
+      LAYER Nwell ;
+        RECT 20.500 165.500 2900.000 171.400 ;
+      LAYER Pwell ;
+        RECT 0.000 165.000 2900.000 165.500 ;
+        RECT 0.000 160.000 20.500 165.000 ;
+      LAYER Nwell ;
+        RECT 20.500 160.000 2900.000 165.000 ;
+      LAYER Pwell ;
+        RECT 0.000 140.500 0.500 160.000 ;
+      LAYER Nwell ;
+        RECT 0.500 140.500 2900.000 160.000 ;
+        RECT 0.000 85.500 2900.000 140.500 ;
+      LAYER Pwell ;
+        RECT 0.000 83.000 20.500 85.500 ;
+      LAYER Nwell ;
+        RECT 20.500 83.000 2900.000 85.500 ;
+      LAYER Pwell ;
+        RECT 0.000 81.400 19.800 83.000 ;
+      LAYER Nwell ;
+        RECT 19.800 81.400 2900.000 83.000 ;
+      LAYER Pwell ;
+        RECT 0.000 75.500 20.500 81.400 ;
+      LAYER Nwell ;
+        RECT 20.500 75.500 2900.000 81.400 ;
+      LAYER Pwell ;
+        RECT 0.000 75.000 2900.000 75.500 ;
+        RECT 0.000 71.500 20.500 75.000 ;
+      LAYER Nwell ;
+        RECT 20.500 71.500 2900.000 75.000 ;
+      LAYER Pwell ;
+        RECT 0.000 60.500 0.500 71.500 ;
+      LAYER Nwell ;
+        RECT 0.500 60.500 2900.000 71.500 ;
+      LAYER Pwell ;
+        RECT 0.000 60.000 2900.000 60.500 ;
+      LAYER Nwell ;
+        RECT 0.000 45.000 2900.000 60.000 ;
+      LAYER Pwell ;
+        RECT 0.000 44.500 15.000 45.000 ;
+      LAYER Nwell ;
+        RECT 15.000 44.500 2900.000 45.000 ;
+      LAYER Pwell ;
+        RECT 0.000 33.200 0.500 44.500 ;
+      LAYER Nwell ;
+        RECT 0.500 33.200 2900.000 44.500 ;
+      LAYER Pwell ;
+        RECT 0.000 30.000 7.800 33.200 ;
+      LAYER Nwell ;
+        RECT 7.800 30.000 2900.000 33.200 ;
+        RECT 0.000 17.500 2900.000 30.000 ;
+      LAYER Pwell ;
+        RECT 0.000 0.000 14.000 17.500 ;
+      LAYER Nwell ;
+        RECT 14.000 0.000 2900.000 17.500 ;
       LAYER Metal1 ;
         RECT 0.000 0.000 2900.000 480.000 ;
       LAYER Metal2 ;
@@ -561,7 +625,10 @@ MACRO ip_pixel_column_w
       LAYER Metal3 ;
         RECT 1.200 0.000 2900.000 480.000 ;
       LAYER Metal4 ;
-        RECT 2.500 0.100 2900.000 479.700 ;
+        RECT 2.800 339.700 2900.000 479.700 ;
+        RECT 2.500 335.300 2900.000 339.700 ;
+        RECT 2.800 234.700 2900.000 335.300 ;
+        RECT 2.500 0.100 2900.000 234.700 ;
       LAYER Metal5 ;
         RECT 3.500 88.000 15.500 201.500 ;
   END

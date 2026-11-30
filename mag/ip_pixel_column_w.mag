@@ -91,10 +91,10 @@ rect 58180 320 58200 340
 rect 58180 60 58200 80
 rect 58180 20 58200 40
 << metal4 >>
-rect -100 6800 0 9600
-rect -100 4700 0 6700
-rect 58100 4900 58200 9500
-rect 58100 100 58200 4700
+rect 0 6800 50 9600
+rect 0 4700 50 6700
+rect 58150 4900 58200 9500
+rect 58150 100 58200 4700
 use ip_column_switch  ip_column_switch_0
 timestamp 1790327709
 transform 0 -1 430 1 0 300
@@ -260,15 +260,15 @@ timestamp 1795698877
 transform 0 1 0 -1 0 4580
 box 0 0 3380 350
 << labels >>
-flabel metal4 s -100 4700 0 6700 0 FreeSans 2400 0 0 0 VSS
+flabel metal4 s 0 4700 50 6700 0 FreeSans 2400 0 0 0 VSS
 port 1 nsew power default
-flabel metal4 s -100 6800 0 9600 0 FreeSans 2400 0 0 0 VDD
+flabel metal4 s 0 6800 50 9600 0 FreeSans 2400 0 0 0 VDD
 port 2 nsew power default
 flabel metal2 s 0 400 200 500 0 FreeSans 800 0 0 0 sf_out
 port 3 nsew signal bidirectional
-flabel metal4 s 58100 4900 58200 9500 0 FreeSans 800 0 0 0 VDD
+flabel metal4 s 58150 4900 58200 9500 0 FreeSans 800 0 0 0 VDD
 port 2 nsew power default
-flabel metal4 s 58100 100 58200 4700 0 FreeSans 800 0 0 0 VSS
+flabel metal4 s 58150 100 58200 4700 0 FreeSans 800 0 0 0 VSS
 port 1 nsew power default
 flabel metal2 s 58180 20 58200 40 0 FreeSans 160 0 0 0 col_read[0]
 port 4 nsew signal input
