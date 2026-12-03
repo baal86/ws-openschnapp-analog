@@ -29,7 +29,7 @@ $(PROJECT_NAME).gds.lvs.spice: ../gds/$(PROJECT_NAME).gds
 	mv lvs.report $@
 	./tcl/check_lvs_report.sh $@
 
-$(PROJECT_NAME).gds.lvs.report: $(PROJECT_NAME).gds.lvs.spice ../src/project.v
+$(PROJECT_NAME).gds.lvs.report: $(PROJECT_NAME).gds.lvs.spice
 	netgen -batch eval "set project $(PROJECT_NAME).gds ; source tcl/lvs_netgen.tcl"
 	mv lvs.report $@
 	mv ../gds/$(PROJECT_NAME).gds.fb.txt .
