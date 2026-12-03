@@ -1,7 +1,9 @@
 magic
 tech gf180mcuD
 magscale 1 5
-timestamp 1790327709
+timestamp 1796311040
+<< error_s >>
+rect 570 180 573 220
 << pwell >>
 rect 0 180 1500 400
 rect 0 150 640 180
@@ -118,33 +120,17 @@ rect 0 290 105 320
 rect 135 290 350 320
 rect 380 290 1500 320
 rect 0 250 1500 290
-rect 180 215 220 220
-rect 180 185 185 215
-rect 215 185 220 215
-rect 180 180 220 185
-rect 505 215 545 220
-rect 505 185 510 215
-rect 540 185 545 215
-rect 505 180 545 185
-rect 575 215 615 220
-rect 575 185 580 215
-rect 610 185 615 215
-rect 575 180 615 185
-<< via3 >>
-rect 185 185 215 215
-rect 510 185 540 215
-rect 580 185 610 215
-<< metal4 >>
-rect 10 215 545 220
-rect 10 185 185 215
+rect 50 215 545 220
+rect 50 185 185 215
 rect 215 185 510 215
 rect 540 185 545 215
-rect 10 180 545 185
-rect 575 215 650 250
-rect 575 185 580 215
-rect 610 185 650 215
-rect 575 180 650 185
-rect 10 150 40 180
+rect 50 180 545 185
+rect 570 215 1500 220
+rect 570 185 580 215
+rect 610 185 1500 215
+rect 570 180 1500 185
+rect 50 150 100 180
+rect 1450 150 1500 180
 use diode_nd2ps_06v0_E2JMKK  diode_nd2ps_06v0_E2JMKK_0
 timestamp 1790325955
 transform 1 0 748 0 1 283
@@ -162,8 +148,8 @@ flabel metal3 100 285 140 325 0 FreeSans 160 0 0 0 bus
 port 7 nsew
 flabel metal1 180 360 260 390 0 FreeSans 160 0 0 0 vsubs
 port 5 nsew
-flabel metal4 575 180 615 220 0 FreeSans 240 0 0 0 en
-port 11 nsew
-flabel metal4 180 180 220 220 0 FreeSans 160 0 0 0 cl
-port 13 nsew
+flabel metal3 50 150 100 220 0 FreeSans 800 0 0 0 cl
+port 8 nsew
+flabel metal3 1450 150 1500 220 0 FreeSans 800 0 0 0 en
+port 9 nsew
 << end >>
