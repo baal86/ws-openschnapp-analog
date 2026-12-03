@@ -35,7 +35,11 @@ $(PROJECT_NAME).gds.lvs.report: $(PROJECT_NAME).gds.lvs.spice
 	mv ../gds/$(PROJECT_NAME).gds.fb.txt .
 	./tcl/check_lvs_report.sh $@
 
-lvs: $(PROJECT_NAME).lvs.report $(PROJECT_NAME).gds.lvs.report
+lvs: $(PROJECT_NAME).lvs.report
+
+gdslvs: $(PROJECT_NAME).gds.lvs.report
+
+
 
 ###################################################################################
 # DRC and Antenna Checks
