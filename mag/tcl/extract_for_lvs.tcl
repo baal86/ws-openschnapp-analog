@@ -8,6 +8,8 @@ if {[string match "*.gds" $project]} {
     load $project.mag
 }
 
+flatten
+
 extract do local
 extract unique notopports
 extract all
