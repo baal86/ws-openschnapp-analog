@@ -1,6 +1,6 @@
 magic
 tech gf180mcuD
-timestamp 1796628237
+timestamp 1796629459
 << error_s >>
 rect 347 4363 348 4367
 rect 347 4063 348 4067
@@ -90,134 +90,134 @@ rect 58280 20 58300 40
 << metal4 >>
 rect 0 6800 50 9600
 rect 0 4700 50 6700
-rect 58250 4900 58300 9500
-rect 58250 100 58300 4700
+rect 58200 0 58240 9600
+rect 58260 0 58300 9600
 use aux_frame_bottom  aux_frame_bottom_0
-timestamp 1796628237
+timestamp 1796629154
 transform 0 -1 57800 1 0 -80
 box 80 -500 380 -200
 use aux_frame_bottom  aux_frame_bottom_1
-timestamp 1796628237
+timestamp 1796629154
 transform 0 -1 57800 1 0 220
 box 80 -500 380 -200
 use aux_frame_bottom  aux_frame_bottom_2
-timestamp 1796628237
+timestamp 1796629154
 transform 0 -1 57800 1 0 520
 box 80 -500 380 -200
 use aux_frame_bottom  aux_frame_bottom_3
-timestamp 1796628237
+timestamp 1796629154
 transform 0 -1 57800 1 0 820
 box 80 -500 380 -200
 use aux_frame_bottom  aux_frame_bottom_4
-timestamp 1796628237
+timestamp 1796629154
 transform 0 -1 57800 1 0 1120
 box 80 -500 380 -200
 use aux_frame_bottom  aux_frame_bottom_5
-timestamp 1796628237
+timestamp 1796629154
 transform 0 -1 57800 1 0 1420
 box 80 -500 380 -200
 use aux_frame_bottom  aux_frame_bottom_6
-timestamp 1796628237
+timestamp 1796629154
 transform 0 -1 57800 1 0 1720
 box 80 -500 380 -200
 use aux_frame_bottom  aux_frame_bottom_7
-timestamp 1796628237
+timestamp 1796629154
 transform 0 -1 57800 1 0 2020
 box 80 -500 380 -200
 use aux_frame_bottom  aux_frame_bottom_8
-timestamp 1796628237
+timestamp 1796629154
 transform 0 -1 57800 1 0 2320
 box 80 -500 380 -200
 use aux_frame_bottom  aux_frame_bottom_9
-timestamp 1796628237
+timestamp 1796629154
 transform 0 -1 57800 1 0 2620
 box 80 -500 380 -200
 use aux_frame_bottom  aux_frame_bottom_10
-timestamp 1796628237
+timestamp 1796629154
 transform 0 -1 57800 1 0 2920
 box 80 -500 380 -200
 use aux_frame_bottom  aux_frame_bottom_11
-timestamp 1796628237
+timestamp 1796629154
 transform 0 -1 57800 1 0 3220
 box 80 -500 380 -200
 use aux_frame_bottom  aux_frame_bottom_12
-timestamp 1796628237
+timestamp 1796629154
 transform 0 -1 57800 1 0 3520
 box 80 -500 380 -200
 use aux_frame_bottom  aux_frame_bottom_13
-timestamp 1796628237
+timestamp 1796629154
 transform 0 -1 57800 1 0 3820
 box 80 -500 380 -200
 use aux_frame_bottom  aux_frame_bottom_14
-timestamp 1796628237
+timestamp 1796629154
 transform 0 -1 57800 1 0 4120
 box 80 -500 380 -200
 use aux_frame_bottom  aux_frame_bottom_15
-timestamp 1796628237
+timestamp 1796629154
 transform 0 -1 57800 1 0 4420
 box 80 -500 380 -200
 use aux_frame_bottom  aux_frame_bottom_16
-timestamp 1796628237
+timestamp 1796629154
 transform 0 -1 57800 1 0 4720
 box 80 -500 380 -200
 use aux_frame_bottom  aux_frame_bottom_17
-timestamp 1796628237
+timestamp 1796629154
 transform 0 -1 57800 1 0 5020
 box 80 -500 380 -200
 use aux_frame_bottom  aux_frame_bottom_18
-timestamp 1796628237
+timestamp 1796629154
 transform 0 -1 57800 1 0 5320
 box 80 -500 380 -200
 use aux_frame_bottom  aux_frame_bottom_19
-timestamp 1796628237
+timestamp 1796629154
 transform 0 -1 57800 1 0 5620
 box 80 -500 380 -200
 use aux_frame_bottom  aux_frame_bottom_20
-timestamp 1796628237
+timestamp 1796629154
 transform 0 -1 57800 1 0 5920
 box 80 -500 380 -200
 use aux_frame_bottom  aux_frame_bottom_21
-timestamp 1796628237
+timestamp 1796629154
 transform 0 -1 57800 1 0 6220
 box 80 -500 380 -200
 use aux_frame_bottom  aux_frame_bottom_22
-timestamp 1796628237
+timestamp 1796629154
 transform 0 -1 57800 1 0 6520
 box 80 -500 380 -200
 use aux_frame_bottom  aux_frame_bottom_23
-timestamp 1796628237
+timestamp 1796629154
 transform 0 -1 57800 1 0 6820
 box 80 -500 380 -200
 use aux_frame_bottom  aux_frame_bottom_24
-timestamp 1796628237
+timestamp 1796629154
 transform 0 -1 57800 1 0 7120
 box 80 -500 380 -200
 use aux_frame_bottom  aux_frame_bottom_25
-timestamp 1796628237
+timestamp 1796629154
 transform 0 -1 57800 1 0 7420
 box 80 -500 380 -200
 use aux_frame_bottom  aux_frame_bottom_26
-timestamp 1796628237
+timestamp 1796629154
 transform 0 -1 57800 1 0 7720
 box 80 -500 380 -200
 use aux_frame_bottom  aux_frame_bottom_27
-timestamp 1796628237
+timestamp 1796629154
 transform 0 -1 57800 1 0 8020
 box 80 -500 380 -200
 use aux_frame_bottom  aux_frame_bottom_28
-timestamp 1796628237
+timestamp 1796629154
 transform 0 -1 57800 1 0 8320
 box 80 -500 380 -200
 use aux_frame_bottom  aux_frame_bottom_29
-timestamp 1796628237
+timestamp 1796629154
 transform 0 -1 57800 1 0 8620
 box 80 -500 380 -200
 use aux_frame_bottom  aux_frame_bottom_30
-timestamp 1796628237
+timestamp 1796629154
 transform 0 -1 57800 1 0 8920
 box 80 -500 380 -200
 use aux_frame_bottom  aux_frame_bottom_31
-timestamp 1796628237
+timestamp 1796629154
 transform 0 -1 57800 1 0 9220
 box 80 -500 380 -200
 use ip_column_switch  ip_column_switch_0
@@ -386,15 +386,13 @@ transform 0 1 0 -1 0 4580
 box 0 0 3380 350
 << labels >>
 flabel metal4 s 0 4700 50 6700 0 FreeSans 2400 0 0 0 VSS
+flabel metal4 s 58260 0 58300 9600 0 FreeSans 160 0 0 0 VSS
 port 1 nsew power default
 flabel metal4 s 0 6800 50 9600 0 FreeSans 2400 0 0 0 VDD
+flabel metal4 s 58200 0 58240 9600 0 FreeSans 160 0 0 0 VDD
 port 2 nsew power default
 flabel metal2 s 0 400 200 500 0 FreeSans 800 0 0 0 sf_out
 port 3 nsew signal bidirectional
-flabel metal4 s 58250 4900 58300 9500 0 FreeSans 800 0 0 0 VDD
-port 2 nsew power default
-flabel metal4 s 58250 100 58300 4700 0 FreeSans 800 0 0 0 VSS
-port 1 nsew power default
 flabel metal2 s 58280 20 58300 40 0 FreeSans 160 0 0 0 col_reset[0]
 port 4 nsew signal input
 flabel metal2 s 58280 60 58300 80 0 FreeSans 160 0 0 0 col_read[0]
