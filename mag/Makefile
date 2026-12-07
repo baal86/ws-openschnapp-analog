@@ -77,6 +77,7 @@ cleanlvs:
 
 cleangds:
 	rm -f ../gds/$(PROJECT_NAME).gds
+	rm -f ../lef/$(PROJECT_NAME).lef
 
 ###################################################################################
 # Check primitive components
