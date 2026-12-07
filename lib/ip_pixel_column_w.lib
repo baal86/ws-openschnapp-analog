@@ -53,5 +53,17 @@ library (ip_pixel_column_w) {
       capacitance : 0.70;     /* pF per bit */
       max_transition : 2.0;   /* ns, design choice */
     }
+
+    pin (sf_out) {
+        direction   : inout;    /* or output; must match the Verilog blackbox */
+        is_analog   : true;
+        capacitance : 0.0;
+    }
+  
+    pin (buf_out) {
+        direction   : inout;
+        is_analog   : true;
+        capacitance : 0.0;
+    }
   }
 }

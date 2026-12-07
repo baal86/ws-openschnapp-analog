@@ -4,8 +4,8 @@ module ip_pixel_column_w (
         inout  wire vdd,
         inout  wire vss,
     `endif
-    input  wire        sf_out,
-    output wire        buf_out,
+    inout  wire        sf_out,
+    inout  wire        buf_out,
     input  wire [31:0] col_reset,
     input  wire [31:0] col_read
 );
