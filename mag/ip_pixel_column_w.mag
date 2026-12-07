@@ -1,8 +1,29 @@
 magic
 tech gf180mcuD
-timestamp 1796630858
+timestamp 1796637631
 << error_s >>
+rect 386 9414 394 9414
+rect 386 9114 394 9114
+rect 386 8814 394 8814
+rect 386 8514 394 8514
+rect 386 8214 394 8214
+rect 386 7914 394 7914
+rect 386 7614 394 7614
+rect 386 7314 394 7314
+rect 386 7014 394 7014
+rect 386 6714 394 6714
+rect 386 6414 394 6414
+rect 386 6114 394 6114
+rect 386 5814 394 5814
+rect 386 5514 394 5514
+rect 386 5214 394 5214
+rect 386 4914 394 4914
+rect 386 4614 394 4614
 rect 347 4363 348 4367
+rect 352 4363 352 4582
+rect 352 4337 352 4363
+rect 352 4258 352 4337
+rect 386 4314 394 4314
 rect 347 4063 348 4067
 rect 347 3763 348 3767
 rect 347 3463 348 3467
@@ -88,8 +109,8 @@ rect 58280 320 58300 340
 rect 58280 60 58300 80
 rect 58280 20 58300 40
 << metal4 >>
-rect 0 6800 50 9600
-rect 0 4700 50 6700
+rect -200 0 -160 9600
+rect -140 0 -100 9600
 use aux_frame_bottom  aux_frame_bottom_0
 timestamp 1796630858
 transform 0 -1 57800 1 0 -80
@@ -383,11 +404,13 @@ timestamp 1795698877
 transform 0 1 0 -1 0 4580
 box 0 0 3380 350
 << labels >>
-flabel metal4 s 0 4700 50 6700 0 FreeSans 2400 0 0 0 VSS
 flabel metal4 s 58360 0 58400 9600 0 FreeSans 160 0 0 0 VSS
 port 1 nsew power default
-flabel metal4 s 0 6800 50 9600 0 FreeSans 2400 0 0 0 VDD
+flabel metal4 s -140 0 -100 9600 0 FreeSans 160 0 0 0 VSS
+port 1 nsew power default
 flabel metal4 s 58300 0 58340 9600 0 FreeSans 160 0 0 0 VDD
+port 2 nsew power default
+flabel metal4 s -200 0 -160 9600 0 FreeSans 160 0 0 0 VDD
 port 2 nsew power default
 flabel metal2 s 0 400 200 500 0 FreeSans 800 0 0 0 sf_out
 port 3 nsew signal bidirectional
