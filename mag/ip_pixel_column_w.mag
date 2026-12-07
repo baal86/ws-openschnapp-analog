@@ -1,11 +1,8 @@
 magic
 tech gf180mcuD
-timestamp 1796045044
+timestamp 1796627932
 << error_s >>
 rect 347 4363 348 4367
-rect 352 4363 352 4582
-rect 352 4337 352 4363
-rect 352 4251 352 4337
 rect 347 4063 348 4067
 rect 347 3763 348 3767
 rect 347 3463 348 3467
@@ -95,132 +92,260 @@ rect 0 6800 50 9600
 rect 0 4700 50 6700
 rect 58250 4900 58300 9500
 rect 58250 100 58300 4700
+use aux_frame_bottom  aux_frame_bottom_0
+timestamp 1796627932
+transform 0 -1 57800 1 0 -80
+box 80 -500 380 -200
+use aux_frame_bottom  aux_frame_bottom_1
+timestamp 1796627932
+transform 0 -1 57800 1 0 220
+box 80 -500 380 -200
+use aux_frame_bottom  aux_frame_bottom_2
+timestamp 1796627932
+transform 0 -1 57800 1 0 520
+box 80 -500 380 -200
+use aux_frame_bottom  aux_frame_bottom_3
+timestamp 1796627932
+transform 0 -1 57800 1 0 820
+box 80 -500 380 -200
+use aux_frame_bottom  aux_frame_bottom_4
+timestamp 1796627932
+transform 0 -1 57800 1 0 1120
+box 80 -500 380 -200
+use aux_frame_bottom  aux_frame_bottom_5
+timestamp 1796627932
+transform 0 -1 57800 1 0 1420
+box 80 -500 380 -200
+use aux_frame_bottom  aux_frame_bottom_6
+timestamp 1796627932
+transform 0 -1 57800 1 0 1720
+box 80 -500 380 -200
+use aux_frame_bottom  aux_frame_bottom_7
+timestamp 1796627932
+transform 0 -1 57800 1 0 2020
+box 80 -500 380 -200
+use aux_frame_bottom  aux_frame_bottom_8
+timestamp 1796627932
+transform 0 -1 57800 1 0 2320
+box 80 -500 380 -200
+use aux_frame_bottom  aux_frame_bottom_9
+timestamp 1796627932
+transform 0 -1 57800 1 0 2620
+box 80 -500 380 -200
+use aux_frame_bottom  aux_frame_bottom_10
+timestamp 1796627932
+transform 0 -1 57800 1 0 2920
+box 80 -500 380 -200
+use aux_frame_bottom  aux_frame_bottom_11
+timestamp 1796627932
+transform 0 -1 57800 1 0 3220
+box 80 -500 380 -200
+use aux_frame_bottom  aux_frame_bottom_12
+timestamp 1796627932
+transform 0 -1 57800 1 0 3520
+box 80 -500 380 -200
+use aux_frame_bottom  aux_frame_bottom_13
+timestamp 1796627932
+transform 0 -1 57800 1 0 3820
+box 80 -500 380 -200
+use aux_frame_bottom  aux_frame_bottom_14
+timestamp 1796627932
+transform 0 -1 57800 1 0 4120
+box 80 -500 380 -200
+use aux_frame_bottom  aux_frame_bottom_15
+timestamp 1796627932
+transform 0 -1 57800 1 0 4420
+box 80 -500 380 -200
+use aux_frame_bottom  aux_frame_bottom_16
+timestamp 1796627932
+transform 0 -1 57800 1 0 4720
+box 80 -500 380 -200
+use aux_frame_bottom  aux_frame_bottom_17
+timestamp 1796627932
+transform 0 -1 57800 1 0 5020
+box 80 -500 380 -200
+use aux_frame_bottom  aux_frame_bottom_18
+timestamp 1796627932
+transform 0 -1 57800 1 0 5320
+box 80 -500 380 -200
+use aux_frame_bottom  aux_frame_bottom_19
+timestamp 1796627932
+transform 0 -1 57800 1 0 5620
+box 80 -500 380 -200
+use aux_frame_bottom  aux_frame_bottom_20
+timestamp 1796627932
+transform 0 -1 57800 1 0 5920
+box 80 -500 380 -200
+use aux_frame_bottom  aux_frame_bottom_21
+timestamp 1796627932
+transform 0 -1 57800 1 0 6220
+box 80 -500 380 -200
+use aux_frame_bottom  aux_frame_bottom_22
+timestamp 1796627932
+transform 0 -1 57800 1 0 6520
+box 80 -500 380 -200
+use aux_frame_bottom  aux_frame_bottom_23
+timestamp 1796627932
+transform 0 -1 57800 1 0 6820
+box 80 -500 380 -200
+use aux_frame_bottom  aux_frame_bottom_24
+timestamp 1796627932
+transform 0 -1 57800 1 0 7120
+box 80 -500 380 -200
+use aux_frame_bottom  aux_frame_bottom_25
+timestamp 1796627932
+transform 0 -1 57800 1 0 7420
+box 80 -500 380 -200
+use aux_frame_bottom  aux_frame_bottom_26
+timestamp 1796627932
+transform 0 -1 57800 1 0 7720
+box 80 -500 380 -200
+use aux_frame_bottom  aux_frame_bottom_27
+timestamp 1796627932
+transform 0 -1 57800 1 0 8020
+box 80 -500 380 -200
+use aux_frame_bottom  aux_frame_bottom_28
+timestamp 1796627932
+transform 0 -1 57800 1 0 8320
+box 80 -500 380 -200
+use aux_frame_bottom  aux_frame_bottom_29
+timestamp 1796627932
+transform 0 -1 57800 1 0 8620
+box 80 -500 380 -200
+use aux_frame_bottom  aux_frame_bottom_30
+timestamp 1796627932
+transform 0 -1 57800 1 0 8920
+box 80 -500 380 -200
+use aux_frame_bottom  aux_frame_bottom_31
+timestamp 1796627932
+transform 0 -1 57800 1 0 9220
+box 80 -500 380 -200
 use ip_column_switch  ip_column_switch_0
-timestamp 1790327709
+timestamp 1796311040
 transform 0 -1 430 1 0 300
 box 0 30 300 80
 use ip_column_switch  ip_column_switch_1
-timestamp 1790327709
+timestamp 1796311040
 transform 0 -1 430 1 0 0
 box 0 30 300 80
 use ip_column_switch  ip_column_switch_2
-timestamp 1790327709
+timestamp 1796311040
 transform 0 -1 430 1 0 600
 box 0 30 300 80
 use ip_column_switch  ip_column_switch_3
-timestamp 1790327709
+timestamp 1796311040
 transform 0 -1 430 1 0 900
 box 0 30 300 80
 use ip_column_switch  ip_column_switch_4
-timestamp 1790327709
+timestamp 1796311040
 transform 0 -1 430 1 0 1200
 box 0 30 300 80
 use ip_column_switch  ip_column_switch_5
-timestamp 1790327709
+timestamp 1796311040
 transform 0 -1 430 1 0 1500
 box 0 30 300 80
 use ip_column_switch  ip_column_switch_6
-timestamp 1790327709
+timestamp 1796311040
 transform 0 -1 430 1 0 1800
 box 0 30 300 80
 use ip_column_switch  ip_column_switch_7
-timestamp 1790327709
+timestamp 1796311040
 transform 0 -1 430 1 0 2100
 box 0 30 300 80
 use ip_column_switch  ip_column_switch_8
-timestamp 1790327709
+timestamp 1796311040
 transform 0 -1 430 1 0 2400
 box 0 30 300 80
 use ip_column_switch  ip_column_switch_9
-timestamp 1790327709
+timestamp 1796311040
 transform 0 -1 430 1 0 2700
 box 0 30 300 80
 use ip_column_switch  ip_column_switch_10
-timestamp 1790327709
+timestamp 1796311040
 transform 0 -1 430 1 0 3000
 box 0 30 300 80
 use ip_column_switch  ip_column_switch_11
-timestamp 1790327709
+timestamp 1796311040
 transform 0 -1 430 1 0 3300
 box 0 30 300 80
 use ip_column_switch  ip_column_switch_12
-timestamp 1790327709
+timestamp 1796311040
 transform 0 -1 430 1 0 3600
 box 0 30 300 80
 use ip_column_switch  ip_column_switch_13
-timestamp 1790327709
+timestamp 1796311040
 transform 0 -1 430 1 0 3900
 box 0 30 300 80
 use ip_column_switch  ip_column_switch_14
-timestamp 1790327709
+timestamp 1796311040
 transform 0 -1 430 1 0 4200
 box 0 30 300 80
 use ip_column_switch  ip_column_switch_15
-timestamp 1790327709
+timestamp 1796311040
 transform 0 -1 430 1 0 4500
 box 0 30 300 80
 use ip_column_switch  ip_column_switch_16
-timestamp 1790327709
+timestamp 1796311040
 transform 0 -1 430 1 0 4800
 box 0 30 300 80
 use ip_column_switch  ip_column_switch_17
-timestamp 1790327709
+timestamp 1796311040
 transform 0 -1 430 1 0 5100
 box 0 30 300 80
 use ip_column_switch  ip_column_switch_18
-timestamp 1790327709
+timestamp 1796311040
 transform 0 -1 430 1 0 5400
 box 0 30 300 80
 use ip_column_switch  ip_column_switch_19
-timestamp 1790327709
+timestamp 1796311040
 transform 0 -1 430 1 0 5700
 box 0 30 300 80
 use ip_column_switch  ip_column_switch_20
-timestamp 1790327709
+timestamp 1796311040
 transform 0 -1 430 1 0 6000
 box 0 30 300 80
 use ip_column_switch  ip_column_switch_21
-timestamp 1790327709
+timestamp 1796311040
 transform 0 -1 430 1 0 6300
 box 0 30 300 80
 use ip_column_switch  ip_column_switch_22
-timestamp 1790327709
+timestamp 1796311040
 transform 0 -1 430 1 0 6600
 box 0 30 300 80
 use ip_column_switch  ip_column_switch_23
-timestamp 1790327709
+timestamp 1796311040
 transform 0 -1 430 1 0 6900
 box 0 30 300 80
 use ip_column_switch  ip_column_switch_24
-timestamp 1790327709
+timestamp 1796311040
 transform 0 -1 430 1 0 7200
 box 0 30 300 80
 use ip_column_switch  ip_column_switch_25
-timestamp 1790327709
+timestamp 1796311040
 transform 0 -1 430 1 0 7500
 box 0 30 300 80
 use ip_column_switch  ip_column_switch_26
-timestamp 1790327709
+timestamp 1796311040
 transform 0 -1 430 1 0 7800
 box 0 30 300 80
 use ip_column_switch  ip_column_switch_27
-timestamp 1790327709
+timestamp 1796311040
 transform 0 -1 430 1 0 8100
 box 0 30 300 80
 use ip_column_switch  ip_column_switch_28
-timestamp 1790327709
+timestamp 1796311040
 transform 0 -1 430 1 0 8400
 box 0 30 300 80
 use ip_column_switch  ip_column_switch_29
-timestamp 1790327709
+timestamp 1796311040
 transform 0 -1 430 1 0 8700
 box 0 30 300 80
 use ip_column_switch  ip_column_switch_30
-timestamp 1790327709
+timestamp 1796311040
 transform 0 -1 430 1 0 9000
 box 0 30 300 80
 use ip_column_switch  ip_column_switch_31
-timestamp 1790327709
+timestamp 1796311040
 transform 0 -1 430 1 0 9300
 box 0 30 300 80
 use ip_current_source  ip_current_source_0
@@ -252,7 +377,7 @@ timestamp 1795695846
 transform 0 -1 58400 1 0 1000
 box -1000 400 8600 10000
 use ip_pixel_nd2ps_dummy  ip_pixel_nd2ps_dummy_0
-timestamp 1790325955
+timestamp 1796388824
 transform 1 0 -80 0 1 800
 box 80 -200 380 100
 use ip_sigproc  ip_sigproc_0
