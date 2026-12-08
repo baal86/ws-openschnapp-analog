@@ -1,4 +1,9 @@
 mag/*.txt
 mag/*.report
 mag/*.lvs
+mag/ip_pixel_array.mag
+gds/
+lef/
+lib/
+src/
 xschem/simulation
