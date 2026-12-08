@@ -1,0 +1,23 @@
+pitch:    15      # in um
+scale:    0.05    # magic internal units
+outputs:  3       # number of video outputs
+columns:  16      # columns per video output
+rows:     32      # number of rows
+
+pixel:
+  ip: "ip_pixel_nd2ps"
+
+bottom:
+  ip: "aux_frame_bottom"
+  height: 20
+
+right:
+  ip: "aux_frame_right"
+  width: 5
+
+column_switch:
+  ip: "ip_column_switch"
+  ip_first: "ip_column_switch_first"
+  height: 3 
+
+
