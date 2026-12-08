@@ -1,15 +1,12 @@
 import time
 ts=int(time.time())
 
-X = 24
-Y = 24
+X = 12
+Y = 12
 
 P = 15
 sc = 0.05
 Psc = int(P / sc)
-
-frame_r_w = 100
-frame_b_h = 600
 
 with open("pixel_array_xxxxxx.mag","w") as f:
     f.write(f"magic\n")
@@ -41,7 +38,22 @@ with open("pixel_array_xxxxxx.mag","w") as f:
 
     f.write(f"<< labels >>\n")
 
-    f.write(f"rlabel metal4 s 0 0 300 300 0 VSS\n")
-    f.write(f"port 1 nsew default power\n")
+    f.write(f"flabel metal4 s 0 -400 {X*Psc} -360 0 FreeSans 10 0 0 0 VSS\n")
+    f.write(f"port 1 nsew ground default\n")
+    
+    f.write(f"flabel metal4 s 0 -340 {X*Psc} -300 0 FreeSans 10 0 0 0 VDD\n")
+    f.write(f"port 2 nsew power default\n")
+
+    for i in range(X):
+        f.write(f"flabel metal2 s {20+i*300} -400 {60+i*300} -360 0 FreeSans 10 0 0 0 col_reset[{i}]\n")
+        f.write(f"port {3+i} nsew signal input\n")
+
+    for i in range(X):
+        f.write(f"flabel metal2 s {80+i*300} -400 {120+i*300} -360 0 FreeSans 10 0 0 0 col_select[{i}]\n")
+        f.write(f"port {3+X+i} nsew signal input\n")
+
+    for i in range(Y):
+        f.write(f"flabel metal2 s {X*300+60} {i*300} {X*300+100} {i*300+40} 0 FreeSans 10 0 0 0 row_select[{i}]\n")
+        f.write(f"port {3+2*X+i} nsew signal input\n")
 
     f.write("<< end >>\n")
