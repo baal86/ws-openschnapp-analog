@@ -1,0 +1,202 @@
+magic
+tech gf180mcuD
+timestamp 1796712681
+use aux_frame_right  aux_frame_right_0
+timestamp 1796712681
+transform 0 -1 100 1 0 -380
+box 380 -200 480 100
+use aux_frame_right  aux_frame_right_1
+timestamp 1796712681
+transform 0 -1 400 1 0 -380
+box 380 -200 480 100
+use aux_frame_right  aux_frame_right_2
+timestamp 1796712681
+transform 0 -1 700 1 0 -380
+box 380 -200 480 100
+use aux_frame_right  aux_frame_right_3
+timestamp 1796712681
+transform 0 -1 1000 1 0 -380
+box 380 -200 480 100
+use aux_frame_right  aux_frame_right_4
+timestamp 1796712681
+transform 0 -1 1300 1 0 -380
+box 380 -200 480 100
+use aux_frame_right  aux_frame_right_5
+timestamp 1796712681
+transform 0 -1 1600 1 0 -380
+box 380 -200 480 100
+use aux_frame_right  aux_frame_right_6
+timestamp 1796712681
+transform 0 -1 1900 1 0 -380
+box 380 -200 480 100
+use aux_frame_right  aux_frame_right_7
+timestamp 1796712681
+transform 0 -1 2200 1 0 -380
+box 380 -200 480 100
+use aux_frame_right  aux_frame_right_8
+timestamp 1796712681
+transform 0 -1 2500 1 0 -380
+box 380 -200 480 100
+use aux_frame_right  aux_frame_right_9
+timestamp 1796712681
+transform 0 -1 2800 1 0 -380
+box 380 -200 480 100
+use aux_frame_right  aux_frame_right_10
+timestamp 1796712681
+transform 0 -1 3100 1 0 -380
+box 380 -200 480 100
+use aux_frame_right  aux_frame_right_11
+timestamp 1796712681
+transform 0 -1 3400 1 0 -380
+box 380 -200 480 100
+use aux_frame_right  aux_frame_right_12
+timestamp 1796712681
+transform 0 -1 3700 1 0 -380
+box 380 -200 480 100
+use aux_frame_right  aux_frame_right_13
+timestamp 1796712681
+transform 0 -1 4000 1 0 -380
+box 380 -200 480 100
+use aux_frame_right  aux_frame_right_14
+timestamp 1796712681
+transform 0 -1 4300 1 0 -380
+box 380 -200 480 100
+use aux_frame_right  aux_frame_right_15
+timestamp 1796712681
+transform 0 -1 4600 1 0 -380
+box 380 -200 480 100
+use aux_frame_right  aux_frame_right_16
+timestamp 1796712681
+transform 0 -1 4900 1 0 -380
+box 380 -200 480 100
+use aux_frame_right  aux_frame_right_17
+timestamp 1796712681
+transform 0 -1 5200 1 0 -380
+box 380 -200 480 100
+use aux_frame_right  aux_frame_right_18
+timestamp 1796712681
+transform 0 -1 5500 1 0 -380
+box 380 -200 480 100
+use aux_frame_right  aux_frame_right_19
+timestamp 1796712681
+transform 0 -1 5800 1 0 -380
+box 380 -200 480 100
+use aux_frame_right  aux_frame_right_20
+timestamp 1796712681
+transform 0 -1 6100 1 0 -380
+box 380 -200 480 100
+use aux_frame_right  aux_frame_right_21
+timestamp 1796712681
+transform 0 -1 6400 1 0 -380
+box 380 -200 480 100
+use aux_frame_right  aux_frame_right_22
+timestamp 1796712681
+transform 0 -1 6700 1 0 -380
+box 380 -200 480 100
+use aux_frame_right  aux_frame_right_23
+timestamp 1796712681
+transform 0 -1 7000 1 0 -380
+box 380 -200 480 100
+use aux_frame_right  aux_frame_right_24
+timestamp 1796712681
+transform 0 -1 7300 1 0 -380
+box 380 -200 480 100
+use aux_frame_right  aux_frame_right_25
+timestamp 1796712681
+transform 0 -1 7600 1 0 -380
+box 380 -200 480 100
+use aux_frame_right  aux_frame_right_26
+timestamp 1796712681
+transform 0 -1 7900 1 0 -380
+box 380 -200 480 100
+use aux_frame_right  aux_frame_right_27
+timestamp 1796712681
+transform 0 -1 8200 1 0 -380
+box 380 -200 480 100
+use aux_frame_right  aux_frame_right_28
+timestamp 1796712681
+transform 0 -1 8500 1 0 -380
+box 380 -200 480 100
+use aux_frame_right  aux_frame_right_29
+timestamp 1796712681
+transform 0 -1 8800 1 0 -380
+box 380 -200 480 100
+use aux_frame_right  aux_frame_right_30
+timestamp 1796712681
+transform 0 -1 9100 1 0 -380
+box 380 -200 480 100
+use aux_frame_right  aux_frame_right_31
+timestamp 1796712681
+transform 0 -1 9400 1 0 -380
+box 380 -200 480 100
+<< labels >>
+flabel metal1 s 0 60 40 100 0 FreeSans 160 0 0 0 VSS
+port 0 nsew power default
+flabel metal5 s 0 60 40 100 0 FreeSans 160 0 0 0 VDD
+port 1 nsew power default
+flabel metal2 s 280 80 300 100 0 FreeSans 160 0 0 0 read[0]
+port 2 nsew signal input
+flabel metal2 s 580 80 600 100 0 FreeSans 160 0 0 0 read[1]
+port 3 nsew signal input
+flabel metal2 s 880 80 900 100 0 FreeSans 160 0 0 0 read[2]
+port 4 nsew signal input
+flabel metal2 s 1180 80 1200 100 0 FreeSans 160 0 0 0 read[3]
+port 5 nsew signal input
+flabel metal2 s 1480 80 1500 100 0 FreeSans 160 0 0 0 read[4]
+port 6 nsew signal input
+flabel metal2 s 1780 80 1800 100 0 FreeSans 160 0 0 0 read[5]
+port 7 nsew signal input
+flabel metal2 s 2080 80 2100 100 0 FreeSans 160 0 0 0 read[6]
+port 8 nsew signal input
+flabel metal2 s 2380 80 2400 100 0 FreeSans 160 0 0 0 read[7]
+port 9 nsew signal input
+flabel metal2 s 2680 80 2700 100 0 FreeSans 160 0 0 0 read[8]
+port 10 nsew signal input
+flabel metal2 s 2980 80 3000 100 0 FreeSans 160 0 0 0 read[9]
+port 11 nsew signal input
+flabel metal2 s 3280 80 3300 100 0 FreeSans 160 0 0 0 read[10]
+port 12 nsew signal input
+flabel metal2 s 3580 80 3600 100 0 FreeSans 160 0 0 0 read[11]
+port 13 nsew signal input
+flabel metal2 s 3880 80 3900 100 0 FreeSans 160 0 0 0 read[12]
+port 14 nsew signal input
+flabel metal2 s 4180 80 4200 100 0 FreeSans 160 0 0 0 read[13]
+port 15 nsew signal input
+flabel metal2 s 4480 80 4500 100 0 FreeSans 160 0 0 0 read[14]
+port 16 nsew signal input
+flabel metal2 s 4780 80 4800 100 0 FreeSans 160 0 0 0 read[15]
+port 17 nsew signal input
+flabel metal2 s 5080 80 5100 100 0 FreeSans 160 0 0 0 read[16]
+port 18 nsew signal input
+flabel metal2 s 5380 80 5400 100 0 FreeSans 160 0 0 0 read[17]
+port 19 nsew signal input
+flabel metal2 s 5680 80 5700 100 0 FreeSans 160 0 0 0 read[18]
+port 20 nsew signal input
+flabel metal2 s 5980 80 6000 100 0 FreeSans 160 0 0 0 read[19]
+port 21 nsew signal input
+flabel metal2 s 6280 80 6300 100 0 FreeSans 160 0 0 0 read[20]
+port 22 nsew signal input
+flabel metal2 s 6580 80 6600 100 0 FreeSans 160 0 0 0 read[21]
+port 23 nsew signal input
+flabel metal2 s 6880 80 6900 100 0 FreeSans 160 0 0 0 read[22]
+port 24 nsew signal input
+flabel metal2 s 7180 80 7200 100 0 FreeSans 160 0 0 0 read[23]
+port 25 nsew signal input
+flabel metal2 s 7480 80 7500 100 0 FreeSans 160 0 0 0 read[24]
+port 26 nsew signal input
+flabel metal2 s 7780 80 7800 100 0 FreeSans 160 0 0 0 read[25]
+port 27 nsew signal input
+flabel metal2 s 8080 80 8100 100 0 FreeSans 160 0 0 0 read[26]
+port 28 nsew signal input
+flabel metal2 s 8380 80 8400 100 0 FreeSans 160 0 0 0 read[27]
+port 29 nsew signal input
+flabel metal2 s 8680 80 8700 100 0 FreeSans 160 0 0 0 read[28]
+port 30 nsew signal input
+flabel metal2 s 8980 80 9000 100 0 FreeSans 160 0 0 0 read[29]
+port 31 nsew signal input
+flabel metal2 s 9280 80 9300 100 0 FreeSans 160 0 0 0 read[30]
+port 32 nsew signal input
+flabel metal2 s 9580 80 9600 100 0 FreeSans 160 0 0 0 read[31]
+port 33 nsew signal input
+
+<< end >>
