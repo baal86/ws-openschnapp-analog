@@ -1,0 +1,74 @@
+library (ip_pixel_column_w) {
+delay_model : table_lookup;
+time_unit : "1ns";
+voltage_unit : "1V";
+current_unit : "1mA";
+pulling_resistance_unit : "1kohm";
+capacitive_load_unit (1, pf);
+voltage_map (vdd, 3.3);
+voltage_map (vss, 0.0);
+type (col_bus) {
+  base_type : array;
+  data_type : bit;
+  bit_width : 256;
+  bit_from  : 255;
+  bit_to    : 0;
+  downto    : true;
+}
+type (row_bus) {
+  base_type : array;
+  data_type : bit;
+  bit_width : 192;
+  bit_from  : 191;
+  bit_to    : 0;
+  downto    : true;
+}
+type (out_bus) {
+  base_type : array;
+  data_type : bit;
+  bit_width : 8;
+  bit_from  : 7;
+  bit_to    : 0;
+  downto    : true;
+}
+cell (ip_pixel_array) {
+    dont_touch : true;
+    dont_use   : true;
+pg_pin (vdd) {
+  pg_type : primary_power;
+  voltage_name : vdd;
+}
+pg_pin (vss) {
+  pg_type : primary_ground;
+  voltage_name : vss;
+}
+bus (col_reset) {
+  bus_type : col_bus;
+  direction : input;
+  capacitance : 0.70;     /* pF per bit */
+  max_transition : 5.0;   /* ns, design choice */
+}
+bus (col_select) {
+  bus_type : col_bus;
+  direction : input;
+  capacitance : 0.70;     /* pF per bit */
+  max_transition : 5.0;   /* ns, design choice */
+}
+bus (row_select) {
+  bus_type : row_bus;
+  direction : input;
+  capacitance : 1.4;     /* pF per bit */
+  max_transition : 5.0;   /* ns, design choice */
+}
+bus (sf_out) {
+  bus_type : out_bus;
+  direction : output;
+  capacitance : 0.0;     /* pF per bit */
+}
+bus (bus_out) {
+  bus_type : out_bus;
+  direction : output;
+  capacitance : 0.0;     /* pF per bit */
+}
+}
+}

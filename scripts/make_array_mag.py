@@ -3,8 +3,8 @@ import yaml
 import hashlib
 ts=int(time.time())
 
-with open("config.yaml", "rb") as f:
-    short_hash = hashlib.file_digest(f, "sha256").hexdigest()[:8]
+#with open("config.yaml", "rb") as f:
+#    short_hash = hashlib.file_digest(f, "sha256").hexdigest()[:8]
 
 with open("config.yaml", "r", encoding="utf-8") as file:
     config = yaml.safe_load(file)
@@ -21,13 +21,13 @@ BOTTOM_IP       = config["bottom"]["ip"]
 BOTTOM_HEIGHT   = int(config["bottom"]["height"] / SCALE)
 
 RIGHT_IP       = config["right"]["ip"]
-RIGHT_WIDTH    = int(config["rigth"]["width"] / SCALE)
+RIGHT_WIDTH    = int(config["right"]["width"] / SCALE)
 
 COLUMN_SW_IP    = config["column_switch"]["ip"]
 COLUMN_SW_IP_1ST= config["column_switch"]["ip_first"]
 COLUMN_SW_HEIGHT= int(config["column_switch"]["height"] / SCALE)
 
-with open(f"mag/pixel_array_{short_hash}.mag","w") as f:
+with open(f"mag/ip_pixel_array.mag","w") as f:
     f.write(f"magic\n")
     f.write(f"tech gf180mcuD\n")
     f.write(f"timestamp {ts}\n")
@@ -86,10 +86,10 @@ with open(f"mag/pixel_array_{short_hash}.mag","w") as f:
 
     for i in range(X*OUTPUTS):
         f.write(f"flabel metal2 s {80+i*300} -400 {120+i*300} -360 0 FreeSans 10 0 0 0 col_select[{i}]\n")
-        f.write(f"port {3+X+i} nsew signal input\n")
+        f.write(f"port {3+X*OUTPUTS+i} nsew signal input\n")
 
     for i in range(Y):
         f.write(f"flabel metal2 s {OUTPUTS*X*300+60} {i*300} {OUTPUTS*X*300+100} {i*300+40} 0 FreeSans 10 0 0 0 row_select[{i}]\n")
-        f.write(f"port {3+2*X+i} nsew signal input\n")
+        f.write(f"port {3+2*X*OUTPUTS+i} nsew signal input\n")
 
     f.write("<< end >>\n")

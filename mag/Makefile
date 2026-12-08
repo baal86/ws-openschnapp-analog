@@ -1,4 +1,4 @@
-PROJECT_NAME ?= ip_pixel_column_w
+PROJECT_NAME ?= ip_pixel_array
 MAGIC_RC := .magicrc
 
 .PHONY: lvs magic gds
