@@ -3,6 +3,7 @@ scale:    0.05    # magic internal units
 outputs:  8       # number of video outputs
 columns:  32      # columns per video output
 rows:     192      # number of rows
+rotate:   90
 
 pixel:
   ip: "ip_pixel_nd2ps"
