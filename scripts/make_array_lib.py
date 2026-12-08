@@ -70,14 +70,14 @@ with open(f"lib/ip_pixel_array.lib","w") as f:
     f.write(f'    dont_touch : true;\n')
     f.write(f'    dont_use   : true;\n')
 
-    f.write(f'pg_pin (vdd) {{\n')
+    f.write(f'pg_pin (VDD) {{\n')
     f.write(f'  pg_type : primary_power;\n')
-    f.write(f'  voltage_name : vdd;\n')
+    f.write(f'  voltage_name : VDD;\n')
     f.write(f'}}\n')
 
-    f.write(f'pg_pin (vss) {{\n')
+    f.write(f'pg_pin (VSS) {{\n')
     f.write(f'  pg_type : primary_ground;\n')
-    f.write(f'  voltage_name : vss;\n')
+    f.write(f'  voltage_name : VSS;\n')
     f.write(f'}}\n')
 
     f.write(f'bus (col_reset) {{\n')
@@ -107,7 +107,7 @@ with open(f"lib/ip_pixel_array.lib","w") as f:
     f.write(f'  capacitance : 0.0;     /* pF per bit */\n')
     f.write(f'}}\n')
 
-    f.write(f'bus (bus_out) {{\n')
+    f.write(f'bus (buf_out) {{\n')
     f.write(f'  bus_type : out_bus;\n')
     f.write(f'  direction : output;\n')
     f.write(f'  capacitance : 0.0;     /* pF per bit */\n')
