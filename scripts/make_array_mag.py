@@ -74,17 +74,17 @@ with open(f"mag/ip_pixel_array.mag","w") as f:
         f.write(f"use ip_current_source current_source_{o}\n")
         f.write(f"timestamp {ts}\n")
         f.write(f"transform {T(o*X*PITCH, Y*300+60)}\n") 
-        f.write(f"box 0 0 300 400\n")
+        f.write(f"box 0 0 300 600\n")
 
         f.write(f"use ip_pixel_nd2ps_dummy dummy_pixel_{o}\n")
         f.write(f"timestamp {ts}\n")
         f.write(f"transform {T(o*X*PITCH+PITCH, Y*300+60)}\n") 
-        f.write(f"box 0 0 300 400\n")
+        f.write(f"box 0 0 300 600\n")
 
         f.write(f"use ip_sigproc sigproc_{o}\n")
         f.write(f"timestamp {ts}\n")
         f.write(f"transform {T(o*X*PITCH+2*PITCH, Y*300+60)}\n") 
-        f.write(f"box 0 0 3300 400\n")
+        f.write(f"box 0 0 3300 600\n")
 
         f.write(f"use aux_frame_top frame_top_array_{o}\n")
         f.write(f"array 13 {X-1} {PITCH} 0 0 0\n")
@@ -131,11 +131,11 @@ with open(f"mag/ip_pixel_array.mag","w") as f:
         f.write(f"port {3+2*X*OUTPUTS+i} nsew signal input\n")
 
     for i in range(OUTPUTS):
-        f.write(f"flabel metal2 s {L(10+i*X*PITCH, Y*PITCH+60+380, 30+i*X*PITCH, Y*PITCH+60+400)} 0 FreeSans 10 {ROT} 0 0 sf_out[{i}]\n")
+        f.write(f"flabel metal2 s {L(10+i*X*PITCH, Y*PITCH+60+560, 30+i*X*PITCH, Y*PITCH+60+600)} 0 FreeSans 10 {ROT} 0 0 sf_out[{i}]\n")
         f.write(f"port {3+2*X*OUTPUTS+Y+i} nsew signal output\n")
 
     for i in range(OUTPUTS):
-        f.write(f"flabel metal2 s {L(i*X*PITCH+13*PITCH-30, Y*PITCH+60+380, i*X*PITCH+13*PITCH, Y*PITCH+60+400)} 0 FreeSans 10 {ROT} 0 0 buf_out[{i}]\n")
+        f.write(f"flabel metal2 s {L(i*X*PITCH+13*PITCH-30, Y*PITCH+60+560, i*X*PITCH+13*PITCH, Y*PITCH+60+600)} 0 FreeSans 10 {ROT} 0 0 buf_out[{i}]\n")
         f.write(f"port {3+2*X*OUTPUTS+Y+OUTPUTS+i} nsew signal output\n")
 
     f.write("<< end >>\n")

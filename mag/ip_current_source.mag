@@ -1,7 +1,7 @@
 magic
 tech gf180mcuD
 magscale 1 5
-timestamp 1796886695
+timestamp 1796896560
 << pwell >>
 rect 0 450 1500 2000
 rect 0 400 900 450
@@ -90,7 +90,8 @@ rect 1030 1140 1080 1170
 rect 1030 880 1080 910
 rect 250 90 330 120
 << metal2 >>
-rect 50 1950 150 2000
+rect 0 2800 200 3000
+rect 50 1950 150 2800
 rect 50 1850 1500 1950
 rect 50 950 150 1850
 rect 1000 1700 1500 1800
@@ -107,6 +108,9 @@ rect 240 120 340 130
 rect 240 90 250 120
 rect 330 90 340 120
 rect 240 80 340 90
+<< metal4 >>
+rect 0 2800 1500 3000
+rect 0 2500 1500 2700
 << metal5 >>
 rect 200 0 400 150
 use nfet_06v0_PJ828U  M1
