@@ -76,6 +76,11 @@ with open(f"mag/ip_pixel_array.mag","w") as f:
         f.write(f"transform {T(o*X*PITCH, Y*300+60)}\n") 
         f.write(f"box 0 0 300 400\n")
 
+        f.write(f"use ip_pixel_nd2ps_dummy dummy_pixel_{o}\n")
+        f.write(f"timestamp {ts}\n")
+        f.write(f"transform {T(o*X*PITCH+PITCH, Y*300+60)}\n") 
+        f.write(f"box 0 0 300 400\n")
+
     f.write(f"use {RIGHT_IP} frame_right_array\n")
     f.write(f"array 0 0 0 0 {Y-1} {PITCH}\n")
     f.write(f"timestamp {ts}\n")

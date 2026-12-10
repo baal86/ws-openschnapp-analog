@@ -1,7 +1,7 @@
 magic
 tech gf180mcuD
 magscale 1 5
-timestamp 1796722637
+timestamp 1796886901
 << pwell >>
 rect 0 0 1500 300
 << mvpsubdiff >>
@@ -120,6 +120,8 @@ rect 610 35 1500 65
 rect 575 30 1500 35
 rect 50 0 100 30
 rect 1450 0 1500 30
+<< metal4 >>
+rect 0 0 50 300
 << metal5 >>
 rect 0 0 1500 300
 use diode_nd2ps_06v0_E2JMKK  diode_nd2ps_06v0_E2JMKK_0

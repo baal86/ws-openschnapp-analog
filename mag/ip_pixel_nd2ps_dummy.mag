@@ -1,148 +1,53 @@
 magic
 tech gf180mcuD
-magscale 1 5
-timestamp 1796388824
+timestamp 1796886383
 << pwell >>
-rect 450 -890 1180 -670
-rect 450 -910 520 -890
-rect 560 -910 1180 -890
-rect 450 -1000 1180 -910
+rect 0 390 300 400
+rect 0 310 10 390
+rect 0 20 10 22
+rect 0 18 160 20
+rect 0 10 10 18
+rect 0 0 300 10
+<< mvpsubdiff >>
+rect 0 398 300 400
+rect 0 392 14 398
+rect 294 392 300 398
+rect 0 390 300 392
+rect 0 310 10 390
+rect 0 10 10 22
+rect 0 0 300 10
+<< mvpsubdiffcont >>
+rect 14 392 294 398
 << metal1 >>
-rect 400 490 450 500
-rect 1200 490 1900 500
-rect 400 400 1900 490
-rect 400 -650 500 400
-rect 400 -1000 440 -650
-rect 1050 -690 1100 -600
-rect 530 -695 980 -690
-rect 530 -715 650 -695
-rect 530 -720 555 -715
-rect 1010 -740 1110 -690
-rect 475 -765 515 -760
-rect 475 -825 480 -765
-rect 510 -825 515 -765
-rect 475 -830 515 -825
-rect 780 -840 850 -830
-rect 530 -855 600 -850
-rect 530 -895 555 -855
-rect 595 -895 600 -855
-rect 530 -900 600 -895
-rect 780 -880 790 -840
-rect 840 -880 850 -840
-rect 780 -935 850 -880
-rect 1010 -920 1040 -740
-rect 1130 -765 1170 -760
-rect 1130 -795 1135 -765
-rect 1165 -795 1170 -765
-rect 1130 -800 1170 -795
-rect 1140 -815 1170 -800
-rect 1125 -890 1170 -815
-rect 635 -950 980 -935
-rect 1080 -950 1110 -920
-rect 1850 -950 1900 400
-rect 635 -980 1110 -950
-rect 1200 -1000 1900 -950
-<< via1 >>
-rect 480 -825 510 -765
-rect 555 -895 595 -855
-rect 790 -880 840 -840
-rect 1135 -795 1165 -765
+rect 0 398 300 400
+rect 0 392 14 398
+rect 294 392 300 398
+rect 0 390 300 392
+rect 0 320 10 390
+rect 10 318 160 320
+rect 0 18 8 20
+rect 160 18 300 20
+rect 0 0 300 18
 << metal2 >>
-rect 400 400 1900 450
-rect 400 -650 500 400
-rect 900 -50 950 0
-rect 1350 -50 1400 0
-rect 900 -500 950 -450
-rect 1350 -500 1400 -450
-rect 400 -765 515 -760
-rect 400 -825 480 -765
-rect 510 -825 515 -765
-rect 1130 -765 1170 -760
-rect 1130 -795 1135 -765
-rect 1165 -795 1170 -765
-rect 1130 -800 1170 -795
-rect 400 -830 515 -825
-rect 400 -950 450 -830
-rect 780 -840 850 -830
-rect 550 -855 600 -850
-rect 550 -895 555 -855
-rect 595 -895 600 -855
-rect 780 -880 790 -840
-rect 840 -880 850 -840
-rect 780 -890 850 -880
-rect 550 -900 600 -895
-rect 1850 -900 1900 400
-rect 400 -1000 1900 -950
+rect 0 370 300 390
+rect 0 348 300 360
+rect 0 342 12 348
+rect 18 342 300 348
+rect 0 340 300 342
 << via2 >>
-rect 1135 -795 1165 -765
-rect 555 -895 595 -855
-rect 790 -880 840 -840
+rect 12 342 18 348
 << metal3 >>
-rect 450 -850 500 500
-rect 1130 -765 1170 -760
-rect 1130 -795 1135 -765
-rect 1165 -795 1170 -765
-rect 1130 -800 1170 -795
-rect 780 -840 850 -830
-rect 450 -855 600 -850
-rect 450 -895 555 -855
-rect 595 -895 600 -855
-rect 780 -880 790 -840
-rect 840 -880 850 -840
-rect 780 -890 850 -880
-rect 450 -900 600 -895
-rect 450 -1000 500 -900
-rect 1850 -1000 1900 500
-<< via3 >>
-rect 1135 -795 1165 -765
-rect 790 -880 840 -840
+rect 10 348 20 350
+rect 10 342 12 348
+rect 18 342 20 348
+rect 10 320 20 342
+rect 290 0 300 20
 << metal4 >>
-rect 400 -760 450 500
-rect 900 -50 950 0
-rect 1350 -50 1400 0
-rect 900 -500 950 -450
-rect 1350 -500 1400 -450
-rect 400 -765 1170 -760
-rect 400 -795 1135 -765
-rect 1165 -795 1170 -765
-rect 400 -800 1170 -795
-rect 400 -1000 450 -800
-rect 780 -840 850 -830
-rect 780 -880 790 -840
-rect 840 -880 850 -840
-rect 780 -890 850 -880
-<< via4 >>
-rect 790 -880 840 -840
+rect 0 0 10 30
 << metal5 >>
-rect 400 -840 1900 500
-rect 400 -880 790 -840
-rect 840 -880 1900 -840
-rect 400 -1000 1900 -880
-use diode_nd2ps_06v0_CUSTOM  D1
-timestamp 1790325955
-transform 1 0 1100 0 1 -100
-box -700 -900 800 600
-use nfet_06v0_569J58  M1
-timestamp 1790325955
-transform 0 1 1105 -1 0 -828
-box -147 -65 147 65
-use nfet_06v0_G9TRTN  M2
-timestamp 1790325955
-transform 0 1 820 -1 0 -825
-box -155 -225 155 225
-use nfet_06v0_XGQPTS  M3
-timestamp 1790325955
-transform 0 -1 535 1 0 -793
-box -117 -65 117 65
-<< labels >>
-flabel metal1 400 -650 450 -600 0 FreeSans 800 0 0 0 vsubs
-port 1 nsew power default
-flabel metal2 400 -850 450 -800 0 FreeSans 800 0 0 0 read
-port 2 nsew signal input
-flabel metal3 450 -900 500 -850 0 FreeSans 800 0 0 0 cl
-port 3 nsew signal bidirectional
-flabel metal4 400 -950 450 -900 0 FreeSans 800 0 0 0 reset
-port 4 nsew signal input
-flabel metal5 400 -1000 450 -950 0 FreeSans 800 0 0 0 vdd
-port 5 nsew power default
+rect 0 0 300 320
+use ip_pixel_nd2ps  ip_pixel_nd2ps_0
+timestamp 1796717422
+transform 1 0 0 0 1 20
+box 0 0 300 300
 << end >>
