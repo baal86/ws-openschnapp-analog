@@ -147,11 +147,11 @@ with open(f"mag/ip_pixel_array.mag","w") as f:
 
     for i in range(OUTPUTS):
         f.write(f"flabel metal2 s {L(10+i*X*PITCH, Y*PITCH+60+560, 30+i*X*PITCH, Y*PITCH+60+600)} 0 FreeSans 10 {ROT} 0 0 sf_out[{i}]\n")
-        f.write(f"port {3+2*X*OUTPUTS+Y+i} nsew signal output\n")
+        f.write(f"port {3+2*X*OUTPUTS+Y+i} nsew signal bidirectional\n")
 
     for i in range(OUTPUTS):
         f.write(f"flabel metal2 s {L(i*X*PITCH+13*PITCH-30, Y*PITCH+60+560, i*X*PITCH+13*PITCH, Y*PITCH+60+600)} 0 FreeSans 10 {ROT} 0 0 buf_out[{i}]\n")
-        f.write(f"port {3+2*X*OUTPUTS+Y+OUTPUTS+i} nsew signal output\n")
+        f.write(f"port {3+2*X*OUTPUTS+Y+OUTPUTS+i} nsew signal bidirectional\n")
 
     f.write(f"<< properties >>\n")
     f.write(f"string FIXED_BBOX {L(*BB)}\n")

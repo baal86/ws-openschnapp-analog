@@ -103,13 +103,13 @@ with open(f"lib/ip_pixel_array.lib","w") as f:
 
     f.write(f'bus (sf_out) {{\n')
     f.write(f'  bus_type : out_bus;\n')
-    f.write(f'  direction : output;\n')
+    f.write(f'  direction : inout;\n')
     f.write(f'  capacitance : 0.0;     /* pF per bit */\n')
     f.write(f'}}\n')
 
     f.write(f'bus (buf_out) {{\n')
     f.write(f'  bus_type : out_bus;\n')
-    f.write(f'  direction : output;\n')
+    f.write(f'  direction : inout;\n')
     f.write(f'  capacitance : 0.0;     /* pF per bit */\n')
     f.write(f'}}\n')
 
