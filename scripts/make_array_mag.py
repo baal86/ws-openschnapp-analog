@@ -47,6 +47,12 @@ with open(f"mag/ip_pixel_array.mag","w") as f:
     f.write(f"tech gf180mcuD\n")
     f.write(f"timestamp {ts}\n")
 
+    f.write(f"<< metal4 >>\n")
+    f.write(f"rect {L(0, -400, X*OUTPUTS*PITCH+100, -360)}\n")
+    f.write(f"rect {L(0, Y*PITCH+60+560, X*OUTPUTS*PITCH+100, Y*PITCH+60+600)}\n")
+    f.write(f"rect {L(0, -340, X*OUTPUTS*PITCH+100, -300)}\n")
+    f.write(f"rect {L(0, Y*PITCH+60+500, X*OUTPUTS*PITCH+100, Y*PITCH+60+540)}\n")
+
     for o in range(OUTPUTS):
         f.write(f"use {PIXEL_IP} pixel_array_{o}\n")
         f.write(f"array 0 {X-1} {PITCH} 0 {Y-1} {PITCH}\n")
@@ -138,4 +144,6 @@ with open(f"mag/ip_pixel_array.mag","w") as f:
         f.write(f"flabel metal2 s {L(i*X*PITCH+13*PITCH-30, Y*PITCH+60+560, i*X*PITCH+13*PITCH, Y*PITCH+60+600)} 0 FreeSans 10 {ROT} 0 0 buf_out[{i}]\n")
         f.write(f"port {3+2*X*OUTPUTS+Y+OUTPUTS+i} nsew signal output\n")
 
-    f.write("<< end >>\n")
+    f.write(f"<< properties >>\n")
+    f.write(f"string FIXED_BBOX {L(0,-400,X*OUTPUTS*PITCH+100,Y*PITCH+60+600)}")
+    f.write(f"<< end >>\n")
