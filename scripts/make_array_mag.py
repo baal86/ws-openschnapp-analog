@@ -90,7 +90,7 @@ with open(f"mag/ip_pixel_array.mag","w") as f:
         f.write(f"array 13 {X-1} {PITCH} 0 0 0\n")
         f.write(f"timestamp {ts}\n")
         f.write(f"transform {T(o*X*PITCH+13*PITCH, Y*300+60)}\n")
-        f.write(f"box 0 0 {3*PITCH} 600\n")
+        f.write(f"box 0 0 {PITCH} 600\n")
 
 
     f.write(f"use {RIGHT_IP} frame_right_array\n")
@@ -108,9 +108,15 @@ with open(f"mag/ip_pixel_array.mag","w") as f:
 
     f.write(f"flabel metal4 s {L(0, -400, X*OUTPUTS*PITCH+100, -360)} 0 FreeSans 10 {ROT} 0 0 VSS\n")
     f.write(f"port 1 nsew ground default\n")
+
+    f.write(f"flabel metal4 s {L(0, Y*PITCH+60+560, X*OUTPUTS*PITCH+100, Y*PITCH+60+600)} 0 FreeSans 10 {ROT} 0 0 VSS\n")
+    f.write(f"port 1 nsew ground default\n")
     
     f.write(f"flabel metal4 s {L(0, -340, X*OUTPUTS*PITCH+100, -300)} 0 FreeSans 10 {ROT} 0 0 VDD\n")
     f.write(f"port 2 nsew power default\n")
+
+    f.write(f"flabel metal4 s {L(0, Y*PITCH+60+500, X*OUTPUTS*PITCH+100, Y*PITCH+60+540)} 0 FreeSans 10 {ROT} 0 0 VDD\n")
+    f.write(f"port 2 nsew ground default\n")
 
     for i in range(X*OUTPUTS):
         f.write(f"flabel metal2 s {L(20+i*300, -400, 60+i*300, -360)} 0 FreeSans 10 {ROT} 0 0 col_reset[{i}]\n")
