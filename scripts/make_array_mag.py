@@ -27,20 +27,29 @@ COLUMN_SW_IP    = config["column_switch"]["ip"]
 COLUMN_SW_IP_1ST= config["column_switch"]["ip_first"]
 COLUMN_SW_HEIGHT= int(config["column_switch"]["height"] / SCALE)
 
+BB = (0, -400, X*OUTPUTS*PITCH+100, Y*PITCH+60+600)
+
 ROT = config.get("rotate", 0) % 360          # 0, 90, 180 or 270 (CCW)
-_R = {0: (1, 0, 0, 1), 90: (0, -1, 1, 0),
-      180: (-1, 0, 0, -1), 270: (0, 1, -1, 0)}[ROT]
+_R =    {  
+            0:      ( 1,  0,  0,  1 ), 
+            90:     ( 0, -1,  1,  0 ),
+            180:    (-1,  0,  0, -1 ), 
+            270:    ( 0,  1, -1,  0 )
+        }[ROT]
+
+a, b, d, e = _R
+
+OX = -min(a*x + b*y for x in (BB[0], BB[2]) for y in (BB[1], BB[3]))
+OY = -min(d*x + e*y for x in (BB[0], BB[2]) for y in (BB[1], BB[3]))
 
 def T(c, f_):
-    """Transform string for an unrotated placement at (c, f_), rotated by ROT."""
     a, b, d, e = _R
-    return f"{a} {b} {a*c + b*f_} {d} {e} {d*c + e*f_}"
+    return f"{a} {b} {a*c + b*f_ + OX} {d} {e} {d*c + e*f_ + OY}"
 
 def L(x1, y1, x2, y2):
-    """Label rect rotated by ROT, normalised to lower-left/upper-right."""
     a, b, d, e = _R
     xa, ya, xb, yb = a*x1 + b*y1, d*x1 + e*y1, a*x2 + b*y2, d*x2 + e*y2
-    return f"{min(xa, xb)} {min(ya, yb)} {max(xa, xb)} {max(ya, yb)}"
+    return f"{min(xa, xb)+OX} {min(ya, yb)+OY} {max(xa, xb)+OX} {max(ya, yb)+OY}"
 
 with open(f"mag/ip_pixel_array.mag","w") as f:
     f.write(f"magic\n")
@@ -79,23 +88,23 @@ with open(f"mag/ip_pixel_array.mag","w") as f:
 
         f.write(f"use ip_current_source current_source_{o}\n")
         f.write(f"timestamp {ts}\n")
-        f.write(f"transform {T(o*X*PITCH, Y*300+60)}\n") 
+        f.write(f"transform {T(o*X*PITCH, Y*PITCH+60)}\n") 
         f.write(f"box 0 0 300 600\n")
 
         f.write(f"use ip_pixel_nd2ps_dummy dummy_pixel_{o}\n")
         f.write(f"timestamp {ts}\n")
-        f.write(f"transform {T(o*X*PITCH+PITCH, Y*300+60)}\n") 
+        f.write(f"transform {T(o*X*PITCH+PITCH, Y*PITCH+60)}\n") 
         f.write(f"box 0 0 300 600\n")
 
         f.write(f"use ip_sigproc sigproc_{o}\n")
         f.write(f"timestamp {ts}\n")
-        f.write(f"transform {T(o*X*PITCH+2*PITCH, Y*300+60)}\n") 
+        f.write(f"transform {T(o*X*PITCH+2*PITCH, Y*PITCH+60)}\n") 
         f.write(f"box 0 0 3300 600\n")
 
         f.write(f"use aux_frame_top frame_top_array_{o}\n")
         f.write(f"array 13 {X-1} {PITCH} 0 0 0\n")
         f.write(f"timestamp {ts}\n")
-        f.write(f"transform {T(o*X*PITCH+13*PITCH, Y*300+60)}\n")
+        f.write(f"transform {T(o*X*PITCH+13*PITCH, Y*PITCH+60)}\n")
         f.write(f"box 0 0 {PITCH} 600\n")
 
 
@@ -122,18 +131,18 @@ with open(f"mag/ip_pixel_array.mag","w") as f:
     f.write(f"port 2 nsew power default\n")
 
     f.write(f"flabel metal4 s {L(0, Y*PITCH+60+500, X*OUTPUTS*PITCH+100, Y*PITCH+60+540)} 0 FreeSans 10 {ROT} 0 0 VDD\n")
-    f.write(f"port 2 nsew ground default\n")
+    f.write(f"port 2 nsew power default\n")
 
     for i in range(X*OUTPUTS):
-        f.write(f"flabel metal2 s {L(20+i*300, -400, 60+i*300, -360)} 0 FreeSans 10 {ROT} 0 0 col_reset[{i}]\n")
+        f.write(f"flabel metal2 s {L(20+i*PITCH, -400, 60+i*PITCH, -360)} 0 FreeSans 10 {ROT} 0 0 col_reset[{i}]\n")
         f.write(f"port {3+i} nsew signal input\n")
 
     for i in range(X*OUTPUTS):
-        f.write(f"flabel metal2 s {L(80+i*300, -400, 120+i*300, -360)} 0 FreeSans 10 {ROT} 0 0 col_select[{i}]\n")
+        f.write(f"flabel metal2 s {L(80+i*PITCH, -400, 120+i*PITCH, -360)} 0 FreeSans 10 {ROT} 0 0 col_select[{i}]\n")
         f.write(f"port {3+X*OUTPUTS+i} nsew signal input\n")
 
     for i in range(Y):
-        f.write(f"flabel metal2 s {L(OUTPUTS*X*300+60, i*300, OUTPUTS*X*300+100, i*300+40)} 0 FreeSans 10 {ROT} 0 0 row_select[{i}]\n")
+        f.write(f"flabel metal2 s {L(OUTPUTS*X*PITCH+60, i*PITCH, OUTPUTS*X*PITCH+100, i*PITCH+40)} 0 FreeSans 10 {ROT} 0 0 row_select[{i}]\n")
         f.write(f"port {3+2*X*OUTPUTS+i} nsew signal input\n")
 
     for i in range(OUTPUTS):
@@ -145,5 +154,5 @@ with open(f"mag/ip_pixel_array.mag","w") as f:
         f.write(f"port {3+2*X*OUTPUTS+Y+OUTPUTS+i} nsew signal output\n")
 
     f.write(f"<< properties >>\n")
-    f.write(f"string FIXED_BBOX {L(0,-400,X*OUTPUTS*PITCH+100,Y*PITCH+60+600)}")
+    f.write(f"string FIXED_BBOX {L(*BB)}\n")
     f.write(f"<< end >>\n")
