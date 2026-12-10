@@ -130,4 +130,12 @@ with open(f"mag/ip_pixel_array.mag","w") as f:
         f.write(f"flabel metal2 s {L(OUTPUTS*X*300+60, i*300, OUTPUTS*X*300+100, i*300+40)} 0 FreeSans 10 {ROT} 0 0 row_select[{i}]\n")
         f.write(f"port {3+2*X*OUTPUTS+i} nsew signal input\n")
 
+    for i in range(OUTPUTS):
+        f.write(f"flabel metal2 s {L(10+i*X*PITCH, Y*PITCH+60+380, 30+i*X*PITCH, Y*PITCH+60+400)} 0 FreeSans 10 {ROT} 0 0 sf_out[{i}]\n")
+        f.write(f"port {3+2*X*OUTPUTS+Y+i} nsew signal output\n")
+
+    for i in range(OUTPUTS):
+        f.write(f"flabel metal2 s {L(i*X*PITCH+13*PITCH-30, Y*PITCH+60+380, i*X*PITCH+13*PITCH, Y*PITCH+60+400)} 0 FreeSans 10 {ROT} 0 0 buf_out[{i}]\n")
+        f.write(f"port {3+2*X*OUTPUTS+Y+OUTPUTS+i} nsew signal output\n")
+
     f.write("<< end >>\n")
