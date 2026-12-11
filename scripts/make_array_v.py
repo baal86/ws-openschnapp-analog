@@ -38,7 +38,7 @@ with open(f"src/ip_pixel_array.v","w") as f:
     f.write(f"   inout wire [{OUTPUTS-1}:0] buf_out,\n")
     f.write(f"   input wire [{OUTPUTS*X-1}:0] col_reset,\n")
     f.write(f"   input wire [{OUTPUTS*X-1}:0] col_select,\n")
-    f.write(f"   input wire [{Y-1}:0] row_select,\n")
+    f.write(f"   input wire [{Y-1}:0] row_select\n")
     f.write(f");\n")
     f.write(f"endmodule\n")
     
