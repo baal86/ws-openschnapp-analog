@@ -13,8 +13,13 @@ cleanlvs:
 
 lvs: $(LVS_FILES)
 	sed -i "s/area='13.5u \* 13.5u '/area=0.16125n/" lvs/ip_pixel_nd2ps.lvs.spice
+
 	cp lvs/ip_pixel_nd2ps.lvs.spice lvs/ip_pixel_nd2ps_dummy.lvs.spice
 	sed -i 's/ip_pixel_nd2ps/ip_pixel_nd2ps_dummy/g' lvs/ip_pixel_nd2ps_dummy.lvs.spice
+
+	cp lvs/ip_column_switch.lvs.spice lvs/ip_column_switch_first.lvs.spice
+	sed -i 's/ip_column_switch/ip_column_switch_first/g' lvs/ip_column_switch_first.lvs.spice
+
 	sed -i -e '/col_select/! s/^\.subckt ip_pixel_nd2ps .*/& col_select/' \
 	       -e '/col_select/! s/^\*\.PININFO .*/& col_select:I/' \
 	       lvs/ip_pixel_nd2ps.lvs.spice

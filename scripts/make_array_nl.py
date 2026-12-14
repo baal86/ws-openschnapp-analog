@@ -51,7 +51,7 @@ with open(f"src/ip_pixel_array.nl.v","w") as f:
     for i in range(OUTPUTS):
             f.write(f"    ip_current_source current_source_{i}(.VDD(VDD), .VSUBS(VSS), .src_a(sf_out[{i}]), .src_b(dummy{i}));\n")
     f.write(f"\n")
-    
+
     for i in range(OUTPUTS):
         f.write(f"    ip_pixel_nd2ps_dummy dummy_pixel_{i}(.VDD(VDD), .VSUBS(VSS), .dummy(dummy[{i}]));\n")
     f.write(f"\n")
@@ -64,7 +64,7 @@ with open(f"src/ip_pixel_array.nl.v","w") as f:
 
     for o in range(OUTPUTS):
         for x in range(X):
-            f.write(f"    ip_column_switch column_switch_{o}_{x}(.VSUBS(VSS), .bus(sf_out[{o}]), .cl(col[{o*X+x}]), .en(col_select[{o*X+x}]));\n")
+            f.write(f"    ip_column_switch column_switch_{o}_{x}(.vss(VSS), .bus(sf_out[{o}]), .cl(col[{o*X+x}]), .en(col_select[{o*X+x}]));\n")
     f.write(f"\n")
 
     f.write(f"endmodule\n")
