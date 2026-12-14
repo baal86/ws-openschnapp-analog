@@ -1,6 +1,6 @@
 magic
 tech gf180mcuD
-timestamp 1797244753
+timestamp 1797251476
 << pwell >>
 rect 0 390 300 400
 rect 0 310 10 390
@@ -52,4 +52,11 @@ use ip_pixel_nd2ps  ip_pixel_nd2ps_0
 timestamp 1796717422
 transform 1 0 0 0 1 20
 box 0 0 300 300
+<< labels >>
+flabel metal2 s 0 440 20 460 0 FreeSans 160 0 0 0 dummy
+port 0 nsew
+flabel metal1 s 0 0 20 20 0 FreeSans 160 0 0 0 vss
+port 1 nsew
+flabel metal5 s 0 0 20 20 0 FreeSans 160 0 0 0 vdd
+port 2 nsew
 << end >>

@@ -5,7 +5,7 @@ set layout [readnet spice $project.lvs.spice]
 set source [readnet spice /dev/null]
 
 # top level GL verilog
-readnet verilog ../src/ip_pixel_array.v $source
+readnet verilog ../src/ip_pixel_array.nl.v $source
 
 # add any spice files of your analog blocks:
 # add any spice files of your analog blocks:

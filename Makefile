@@ -19,6 +19,7 @@ mag: config.yaml | dirs
 
 verilog: config.yaml | dirs
 	$(PYTHON) scripts/make_array_v.py
+	$(PYTHON) scripts/make_array_nl.py
 
 lib: config.yaml | dirs
 	$(PYTHON) scripts/make_array_lib.py
