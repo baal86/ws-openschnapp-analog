@@ -1,7 +1,7 @@
 magic
 tech gf180mcuD
 magscale 1 5
-timestamp 1797244753
+timestamp 1797264313
 << pwell >>
 rect 0 450 1500 2000
 rect 0 400 900 450
@@ -108,11 +108,29 @@ rect 240 120 340 130
 rect 240 90 250 120
 rect 330 90 340 120
 rect 240 80 340 90
+<< via2 >>
+rect 250 90 330 120
+<< metal3 >>
+rect 240 120 340 130
+rect 240 90 250 120
+rect 330 90 340 120
+rect 240 80 340 90
+<< via3 >>
+rect 250 90 330 120
 << metal4 >>
 rect 0 2800 1500 3000
 rect 0 2500 1500 2700
+rect 240 120 340 130
+rect 240 90 250 120
+rect 330 90 340 120
+rect 240 80 340 90
+<< via4 >>
+rect 250 90 330 120
 << metal5 >>
-rect 200 0 400 150
+rect 240 120 340 130
+rect 240 90 250 120
+rect 330 90 340 120
+rect 240 0 340 90
 use nfet_06v0_PJ828U  M1
 timestamp 1790325955
 transform 0 -1 1020 1 0 200
@@ -176,6 +194,6 @@ flabel metal2 1020 1130 1090 1180 0 FreeSans 160 0 0 0 src_b
 port 2 nsew signal bidirectional
 flabel metal2 1020 870 1090 920 0 FreeSans 160 0 0 0 src_a
 port 3 nsew signal bidirectional
-flabel metal2 240 80 340 130 0 FreeSans 160 180 0 0 vdd
+flabel metal5 240 80 340 130 0 FreeSans 160 180 0 0 vdd
 port 0 nsew power default
 << end >>
