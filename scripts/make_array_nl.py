@@ -59,7 +59,7 @@ with open(f"src/ip_pixel_array.nl.v","w") as f:
     for o in range(OUTPUTS):
         for x in range(X):
             for y in range(Y):
-                f.write(f"    ip_pixel_nd2ps pixel_{o}_{x}_{y}(.VDD(VDD), .VSUBS(VSS), .reset(col_reset[{o*X+x}]), .read(row_select[{y}]), .cl(col[{o*X+x}]));\n")
+                f.write(f"    ip_pixel_nd2ps pixel_{o}_{x}_{y}(.vdd(VDD), .vss(VSS), .reset(col_reset[{o*X+x}]), .read(row_select[{y}]), .cl(col[{o*X+x}]));\n")
     f.write(f"\n")
 
     for o in range(OUTPUTS):
