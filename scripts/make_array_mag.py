@@ -66,19 +66,19 @@ with open(f"mag/ip_pixel_array.mag","w") as f:
         f.write(f"use {PIXEL_IP} pixel_array_{o}\n")
         f.write(f"array 0 {X-1} {PITCH} 0 {Y-1} {PITCH}\n")
         f.write(f"timestamp {ts}\n")
-        f.write(f"transform {T(o*X*PITCH, 0)}\n")    
+        f.write(f"transform {T(o*X*PITCH, 0)}\n")
         f.write(f"box 0 0 {PITCH} {PITCH}\n")
 
         f.write(f"use {BOTTOM_IP} frame_bottom_array_{o}\n")
         f.write(f"array 0 {X-1} {PITCH} 0 0 0\n")
         f.write(f"timestamp {ts}\n")
-        f.write(f"transform {T(o*X*PITCH, -BOTTOM_HEIGHT)}\n") 
+        f.write(f"transform {T(o*X*PITCH, -BOTTOM_HEIGHT)}\n")
         f.write(f"box 0 0 {PITCH} {BOTTOM_HEIGHT}\n")
 
         f.write(f"use {COLUMN_SW_IP_1ST} column_switch_first_{o}\n")
         f.write(f"timestamp {ts}\n")
-        f.write(f"transform {T(o*X*PITCH, Y*PITCH)}\n") 
-        f.write(f"box 0 0 {PITCH} {COLUMN_SW_HEIGHT}\n")   
+        f.write(f"transform {T(o*X*PITCH, Y*PITCH)}\n")
+        f.write(f"box 0 0 {PITCH} {COLUMN_SW_HEIGHT}\n")
 
         f.write(f"use {COLUMN_SW_IP} column_switch_array_{o}\n")
         f.write(f"array 1 {X-1} {PITCH} 0 0 0\n")
@@ -88,17 +88,17 @@ with open(f"mag/ip_pixel_array.mag","w") as f:
 
         f.write(f"use ip_current_source current_source_{o}\n")
         f.write(f"timestamp {ts}\n")
-        f.write(f"transform {T(o*X*PITCH, Y*PITCH+60)}\n") 
+        f.write(f"transform {T(o*X*PITCH, Y*PITCH+60)}\n")
         f.write(f"box 0 0 300 600\n")
 
         f.write(f"use ip_pixel_nd2ps_dummy dummy_pixel_{o}\n")
         f.write(f"timestamp {ts}\n")
-        f.write(f"transform {T(o*X*PITCH+PITCH, Y*PITCH+60)}\n") 
+        f.write(f"transform {T(o*X*PITCH+PITCH, Y*PITCH+60)}\n")
         f.write(f"box 0 0 300 600\n")
 
         f.write(f"use ip_sigproc sigproc_{o}\n")
         f.write(f"timestamp {ts}\n")
-        f.write(f"transform {T(o*X*PITCH+2*PITCH, Y*PITCH+60)}\n") 
+        f.write(f"transform {T(o*X*PITCH+2*PITCH, Y*PITCH+60)}\n")
         f.write(f"box 0 0 3300 600\n")
 
         f.write(f"use aux_frame_top frame_top_array_{o}\n")
@@ -111,12 +111,12 @@ with open(f"mag/ip_pixel_array.mag","w") as f:
     f.write(f"use {RIGHT_IP} frame_right_array\n")
     f.write(f"array 0 0 0 0 {Y-1} {PITCH}\n")
     f.write(f"timestamp {ts}\n")
-    f.write(f"transform {T(X*OUTPUTS*PITCH, 0)}\n")   
+    f.write(f"transform {T(X*OUTPUTS*PITCH, 0)}\n")
     f.write(f"box 0 0 {RIGHT_WIDTH} {PITCH}\n")
 
     f.write(f"use aux_frame_bottom_right frame_bottom_right\n")
     f.write(f"timestamp {ts}\n")
-    f.write(f"transform {T(X*OUTPUTS*PITCH, -400)}\n")  
+    f.write(f"transform {T(X*OUTPUTS*PITCH, -400)}\n")
     f.write(f"box 0 0 100 400\n")
 
     f.write(f"<< labels >>\n")
@@ -126,7 +126,7 @@ with open(f"mag/ip_pixel_array.mag","w") as f:
 
     f.write(f"flabel metal4 s {L(0, Y*PITCH+60+560, X*OUTPUTS*PITCH+100, Y*PITCH+60+600)} 0 FreeSans 10 {ROT} 0 0 VSS\n")
     f.write(f"port 1 nsew ground default\n")
-    
+
     f.write(f"flabel metal4 s {L(0, -340, X*OUTPUTS*PITCH+100, -300)} 0 FreeSans 10 {ROT} 0 0 VDD\n")
     f.write(f"port 2 nsew power default\n")
 
@@ -146,11 +146,11 @@ with open(f"mag/ip_pixel_array.mag","w") as f:
         f.write(f"port {3+2*X*OUTPUTS+i} nsew signal input\n")
 
     for i in range(OUTPUTS):
-        f.write(f"flabel metal2 s {L(i*X*PITCH, Y*PITCH+60+540, 60+i*X*PITCH, Y*PITCH+60+600)} 0 FreeSans 10 {ROT} 0 0 sf_out[{i}]\n")
+        f.write(f"flabel metal2 s {L(i*X*PITCH+10, Y*PITCH+60+550, 50+i*X*PITCH, Y*PITCH+60+590)} 0 FreeSans 10 {ROT} 0 0 sf_out[{i}]\n")
         f.write(f"port {3+2*X*OUTPUTS+Y+i} nsew signal bidirectional\n")
 
     for i in range(OUTPUTS):
-        f.write(f"flabel metal2 s {L(i*X*PITCH+13*PITCH-60, Y*PITCH+60+540, i*X*PITCH+13*PITCH, Y*PITCH+60+600)} 0 FreeSans 10 {ROT} 0 0 buf_out[{i}]\n")
+        f.write(f"flabel metal2 s {L(i*X*PITCH+13*PITCH-50, Y*PITCH+60+550, i*X*PITCH+13*PITCH - 10, Y*PITCH+60+590)} 0 FreeSans 10 {ROT} 0 0 buf_out[{i}]\n")
         f.write(f"port {3+2*X*OUTPUTS+Y+OUTPUTS+i} nsew signal bidirectional\n")
 
     f.write(f"<< properties >>\n")
