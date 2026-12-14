@@ -1,0 +1,20 @@
+v {xschem version=3.4.7 file_version=1.2}
+G {}
+K {}
+V {}
+S {}
+E {}
+N -110 100 0 100 {lab=cl}
+N 0 100 0 150 {lab=cl}
+N -80 260 -0 260 {lab=vss}
+N 0 210 0 260 {lab=vss}
+N -120 260 -80 260 {lab=vss}
+C {lab_wire.sym} -40 260 0 0 {name=p1 sig_type=std_logic lab=vss}
+C {lab_wire.sym} -20 100 0 0 {name=p2 sig_type=std_logic lab=row_read}
+C {ipin.sym} -110 100 0 0 {name=p6 lab=row_read}
+C {iopin.sym} -120 260 2 0 {name=p8 lab=vss}
+C {symbols/diode_nd2ps_06v0.sym} 0 180 2 0 {name=D1
+model=diode_nd2ps_06v0
+r_w=0.5u
+r_l=0.5u
+m=1}

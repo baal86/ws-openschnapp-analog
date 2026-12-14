@@ -1,7 +1,7 @@
 magic
 tech gf180mcuD
 magscale 1 5
-timestamp 1796721064
+timestamp 1797263241
 << pwell >>
 rect 0 360 300 1500
 rect 0 230 60 360
@@ -53,4 +53,9 @@ use diode_nd2ps_06v0_E2JMKK  D2
 timestamp 1790325955
 transform 1 0 123 0 1 293
 box -113 -113 113 113
+<< labels >>
+flabel metal2 s 300 0 500 200 0 FreeSans 800 0 0 0 row_read
+port 0 nsew
+flabel metal1 s 300 1300 500 1500 0 FreeSans 800 0 0 0 vss
+port 1 nsew
 << end >>

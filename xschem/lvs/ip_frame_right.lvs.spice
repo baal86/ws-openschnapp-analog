@@ -1,0 +1,5 @@
+** sch_path: /home/nixos/projects/ws-openschnapp-1x1/openschnapp/xschem/ip_frame_right.sch
+.subckt ip_frame_right row_read vss
+*.PININFO row_read:I vss:B
+D1 vss row_read diode_nd2ps_06v0 area='0.5u * 0.5u ' pj='2*0.5u + 2*0.5u ' m=1
+.ends
