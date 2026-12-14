@@ -56,6 +56,10 @@ with open(f"src/ip_pixel_array.nl.v","w") as f:
         f.write(f"    ip_pixel_nd2ps_dummy dummy_pixel_{i}(.vdd(VDD), .vss(VSS), .dummy(dummy[{i}]) .reset(col_reset[{i*X+1}]);\n")
     f.write(f"\n")
 
+    for i in range(Y):
+        f.write(f"    ip_frame_right frame_right_{i}(.vss(VSS), .row_read(row_select[{i}]));\n")
+    f.write(f"\n")
+
     for o in range(OUTPUTS):
         for x in range(X):
             for y in range(Y):
