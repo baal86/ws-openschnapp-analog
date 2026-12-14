@@ -5,14 +5,14 @@ V {}
 S {}
 E {}
 N -410 -640 -30 -640 {lab=VDD}
-N -450 400 -130 400 {lab=VSUBS}
+N -450 400 -130 400 {lab=vss}
 N -430 -640 -410 -640 {lab=VDD}
 N 250 -20 280 -20 {lab=INN}
 N -30 -640 490 -640 {lab=VDD}
 N -70 -20 -40 -20 {lab=INP}
-N -130 400 500 400 {lab=VSUBS}
-N -390 340 -390 400 {lab=VSUBS}
-N -250 340 -250 400 {lab=VSUBS}
+N -130 400 500 400 {lab=vss}
+N -390 340 -390 400 {lab=vss}
+N -250 340 -250 400 {lab=vss}
 N -350 200 -290 200 {lab=NBIAS}
 N -250 230 -250 270 {lab=#net1}
 N -250 270 -250 280 {lab=#net1}
@@ -37,7 +37,7 @@ N -180 -470 -180 -410 {lab=PBIAS}
 N -250 -410 -180 -410 {lab=PBIAS}
 N -120 -440 -120 -410 {lab=COMMON}
 N -120 -410 110 -410 {lab=COMMON}
-N 210 330 210 360 {lab=VSUBS}
+N 210 330 210 360 {lab=vss}
 N 0 100 0 180 {lab=COMP}
 N 210 100 210 140 {lab=#net6}
 N 0 10 0 40 {lab=COMP}
@@ -51,17 +51,17 @@ N 210 -180 210 -150 {lab=COMMON_}
 N -0 -180 -0 -150 {lab=COMMON_}
 N -0 -90 -0 -50 {lab=COMMON_}
 N 210 -90 210 -50 {lab=COMMON_}
-N 0 330 0 340 {lab=VSUBS}
+N 0 330 0 340 {lab=vss}
 N 210 -150 210 -90 {lab=COMMON_}
 N -0 -150 -0 -90 {lab=COMMON_}
 N 110 -250 110 -180 {lab=COMMON_}
 N 110 -410 110 -320 {lab=COMMON}
-N 210 360 210 400 {lab=VSUBS}
-N 0 340 0 400 {lab=VSUBS}
+N 210 360 210 400 {lab=vss}
+N 0 340 0 400 {lab=vss}
 N 460 -640 460 -600 {lab=VDD}
 N 410 180 420 180 {lab=COMP}
 N 460 -240 460 150 {lab=OUTP}
-N 460 210 460 400 {lab=VSUBS}
+N 460 210 460 400 {lab=vss}
 N -390 -120 -390 -110 {lab=#net7}
 N -390 -390 -390 -320 {lab=#net7}
 N -390 -640 -390 -450 {lab=VDD}
@@ -85,12 +85,12 @@ N 360 -520 420 -520 {lab=PBIAS}
 N 460 -490 460 -430 {lab=#net8}
 N 460 -430 460 -300 {lab=#net8}
 N -390 -320 -390 -120 {lab=#net7}
-N -410 -170 -410 -80 {lab=vsubs}
+N -410 -170 -410 -80 {lab=vss}
 N 380 140 380 180 {lab=COMP}
 N 380 60 380 80 {lab=OUTP}
 N 380 60 460 60 {lab=OUTP}
 C {iopin.sym} -430 -640 2 0 {name=p8 lab=VDD}
-C {iopin.sym} -450 400 2 0 {name=p9 lab=VSUBS}
+C {iopin.sym} -450 400 2 0 {name=p9 lab=vss}
 C {ipin.sym} -70 -20 0 0 {name=p6 lab=INP}
 C {ipin.sym} 280 -20 2 0 {name=p7 lab=INN}
 C {opin.sym} 600 -160 0 0 {name=p3 lab=OUTP}
@@ -127,7 +127,7 @@ spiceprefix=X
 C {symbols/nfet3_03v3.sym} -370 310 0 1 {name=M3
 L=2u
 W=6u
-body=vsubs
+body=vss
 nf=1
 m=2
 ad="'int((nf+1)/2) * W/nf * 0.18u'"
@@ -142,7 +142,7 @@ spiceprefix=X
 C {symbols/nfet3_03v3.sym} -270 310 0 0 {name=M4
 L=2u
 W=6u
-body=vsubs
+body=vss
 nf=1
 m=1
 ad="'int((nf+1)/2) * W/nf * 0.18u'"
@@ -157,7 +157,7 @@ spiceprefix=X
 C {symbols/nfet3_03v3.sym} -370 200 0 1 {name=M7
 L=0.5u
 W=6u
-body=vsubs
+body=vss
 nf=1
 m=4
 ad="'int((nf+1)/2) * W/nf * 0.18u'"
@@ -172,7 +172,7 @@ spiceprefix=X
 C {symbols/nfet3_03v3.sym} -270 200 0 0 {name=M8
 L=0.5u
 W=6u
-body=vsubs
+body=vss
 nf=1
 m=4
 ad="'int((nf+1)/2) * W/nf * 0.18u'"
@@ -247,7 +247,7 @@ spiceprefix=X
 C {symbols/nfet3_03v3.sym} 20 300 0 1 {name=M13
 L=5u
 W=6u
-body=vsubs
+body=vss
 nf=1
 m=1
 ad="'int((nf+1)/2) * W/nf * 0.18u'"
@@ -262,7 +262,7 @@ spiceprefix=X
 C {symbols/nfet3_03v3.sym} 190 300 0 0 {name=M14
 L=5u
 W=6u
-body=vsubs
+body=vss
 nf=1
 m=1
 ad="'int((nf+1)/2) * W/nf * 0.18u'"
@@ -293,7 +293,7 @@ spiceprefix=X
 C {symbols/nfet3_03v3.sym} 440 180 0 0 {name=M18
 L=0.5u
 W=12u
-body=vsubs
+body=vss
 nf=1
 m=4
 ad="'int((nf+1)/2) * W/nf * 0.18u'"
@@ -320,7 +320,7 @@ C {lab_wire.sym} 50 -410 0 0 {name=p13 sig_type=std_logic lab=COMMON}
 C {ammeter.sym} 110 -280 0 0 {name=Vmeas2 savecurrent=false spice_ignore=0}
 C {lab_wire.sym} 330 180 0 0 {name=p2 sig_type=std_logic lab=COMP}
 C {ammeter.sym} 460 -270 0 0 {name=Vmeas3 savecurrent=false spice_ignore=0}
-C {lab_wire.sym} -410 -150 3 0 {name=p1 sig_type=std_logic lab=vsubs}
+C {lab_wire.sym} -410 -150 3 0 {name=p1 sig_type=std_logic lab=vss}
 C {lab_wire.sym} 100 -520 0 0 {name=p15 sig_type=std_logic lab=PBIAS}
 C {lab_wire.sym} 80 -180 0 0 {name=p16 sig_type=std_logic lab=COMMON_}
 C {symbols/cap_mim_2f0fF.sym} 380 110 0 0 {name=C2

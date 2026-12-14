@@ -604,14 +604,14 @@ timestamp 1790325955
 transform 1 0 590 0 1 861
 box -50 -661 50 661
 << labels >>
-flabel metal1 50 1600 600 1700 0 FreeSans 400 0 0 0 vsubs
-port 6 nsew
-flabel metal3 4850 950 4950 1200 0 FreeSans 400 0 0 0 INP
-port 8 nsew
-flabel metal3 4850 550 4950 800 0 FreeSans 400 0 0 0 INN
-port 10 nsew
-flabel metal2 5100 600 5160 1150 0 FreeSans 800 0 0 0 OUTP
-port 11 nsew
+flabel metal1 50 1600 600 1700 0 FreeSans 400 0 0 0 vss
+port 0 nsew power default
 flabel metal5 s 0 0 350 150 0 FreeSans 800 0 0 0 vdd
-port 12 nsew
+port 1 nsew power default
+flabel metal3 4850 950 4950 1200 0 FreeSans 400 0 0 0 INP
+port 2 nsew signal input
+flabel metal3 4850 550 4950 800 0 FreeSans 400 0 0 0 INN
+port 3 nsew signal input
+flabel metal2 5100 600 5160 1150 0 FreeSans 800 0 0 0 OUTP
+port 4 nsew signal output
 << end >>
