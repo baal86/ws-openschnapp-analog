@@ -1,7 +1,15 @@
 ** sch_path: /home/nixos/projects/ws-openschnapp-1x1/openschnapp/xschem/ip_pixel_nd2ps_dummy.sch
-.subckt ip_pixel_nd2ps_dummy vdd reset read vss cl
+.subckt ip_pixel_nd2ps_dummy vdd vss reset dummy
+*.PININFO vdd:B vss:B reset:I dummy:O
+x1 vdd reset vdd vss dummy ip_pixel_nd2ps
+.ends
+
+* expanding   symbol:  ip_pixel_nd2ps.sym # of pins=5
+** sym_path: /home/nixos/projects/ws-openschnapp-1x1/openschnapp/xschem/ip_pixel_nd2ps.sym
+** sch_path: /home/nixos/projects/ws-openschnapp-1x1/openschnapp/xschem/ip_pixel_nd2ps.sch
+.subckt ip_pixel_nd2ps vdd reset read vss cl
 *.PININFO vdd:B vss:B reset:I read:I cl:O
-D2 vss siminj diode_nd2ps_06v0 area=0.16125n pj='2*13.5u + 2*13.5u ' m=1
+D2 vss siminj diode_nd2ps_06v0 area='13.5u * 13.5u ' pj='2*13.5u + 2*13.5u ' m=1
 XM4 vdd siminj sfout vss nfet_06v0 L=1.9u W=3.5u nf=1 ad='int((nf+1)/2) * W/nf * 0.18u' as='int((nf+2)/2) * W/nf * 0.18u' pd='2*int((nf+1)/2) * (W/nf + 0.18u)'
 + ps='2*int((nf+2)/2) * (W/nf + 0.18u)' nrd='0.18u / W' nrs='0.18u / W' sa=0 sb=0 sd=0 m=1 par=1
 XM2 vdd reset siminj vss nfet_06v0 L=1.3u W=0.30u nf=1 ad='int((nf+1)/2) * W/nf * 0.18u' as='int((nf+2)/2) * W/nf * 0.18u' pd='2*int((nf+1)/2) * (W/nf + 0.18u)'
@@ -9,3 +17,4 @@ XM2 vdd reset siminj vss nfet_06v0 L=1.3u W=0.30u nf=1 ad='int((nf+1)/2) * W/nf 
 XM1 sfout read cl vss nfet_06v0 L=0.7u W=0.30u nf=1 ad='int((nf+1)/2) * W/nf * 0.18u' as='int((nf+2)/2) * W/nf * 0.18u' pd='2*int((nf+1)/2) * (W/nf + 0.18u)'
 + ps='2*int((nf+2)/2) * (W/nf + 0.18u)' nrd='0.18u / W' nrs='0.18u / W' sa=0 sb=0 sd=0 m=1 par=1
 .ends
+

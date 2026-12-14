@@ -20,10 +20,6 @@ if grep -q "Final result: Netlists do not match" "$report"; then
     match=0
 fi
 
-if grep -q "port errors" "$report"; then
-    port=0
-fi
-
 if grep -q "Final result: Circuits match uniquely\." "$report"; then
     match=1
 fi

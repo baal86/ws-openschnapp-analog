@@ -1,6 +1,6 @@
 magic
 tech gf180mcuD
-timestamp 1797251476
+timestamp 1797262646
 << pwell >>
 rect 0 390 300 400
 rect 0 310 10 390
@@ -36,18 +36,34 @@ rect 0 440 300 442
 rect 0 410 300 430
 << via2 >>
 rect 12 442 18 448
+rect 162 22 168 28
 << metal3 >>
 rect 10 448 20 450
 rect 10 442 12 448
 rect 18 442 20 448
 rect 10 320 20 442
+rect 160 28 170 30
+rect 160 22 162 28
+rect 168 22 170 28
+rect 160 20 170 22
 rect 290 0 300 20
+<< via3 >>
+rect 162 22 168 28
 << metal4 >>
 rect 0 560 300 600
 rect 0 500 300 540
 rect 0 0 10 30
+rect 160 28 170 30
+rect 160 22 162 28
+rect 168 22 170 28
+rect 160 20 170 22
+<< via4 >>
+rect 162 22 168 28
 << metal5 >>
-rect 0 0 300 320
+rect 0 28 300 320
+rect 0 22 162 28
+rect 168 22 300 28
+rect 0 0 300 22
 use ip_pixel_nd2ps  ip_pixel_nd2ps_0
 timestamp 1796717422
 transform 1 0 0 0 1 20
@@ -59,4 +75,6 @@ flabel metal1 s 0 0 20 20 0 FreeSans 160 0 0 0 vss
 port 1 nsew
 flabel metal5 s 0 0 20 20 0 FreeSans 160 0 0 0 vdd
 port 2 nsew
+flabel metal4 s 0 20 10 30 0 FreeSans 800 0 0 0 reset
+port 4 nsew signal input
 << end >>
