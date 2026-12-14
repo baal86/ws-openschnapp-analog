@@ -49,7 +49,7 @@ with open(f"src/ip_pixel_array.nl.v","w") as f:
     f.write(f"\n")
 
     for i in range(OUTPUTS):
-            f.write(f"    ip_current_source current_source_{i}(.VDD(VDD), .VSUBS(VSS), .src_a(sf_out[{i}]), .src_b(dummy{i}));\n")
+            f.write(f"    ip_current_source current_source_{i}(.vdd(VDD), .vss(VSS), .src_a(sf_out[{i}]), .src_b(dummy{i}));\n")
     f.write(f"\n")
 
     for i in range(OUTPUTS):

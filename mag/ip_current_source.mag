@@ -170,12 +170,12 @@ timestamp 1790325955
 transform 1 0 710 0 1 1261
 box -50 -361 50 361
 << labels >>
-flabel metal1 790 50 1270 100 0 FreeSans 160 0 0 0 vsubs
-port 1 nsew
+flabel metal1 790 50 1270 100 0 FreeSans 160 0 0 0 vss
+port 1 nsew power default
 flabel metal2 1020 1130 1090 1180 0 FreeSans 160 0 0 0 src_b
-port 2 nsew
+port 2 nsew signal bidirectional
 flabel metal2 1020 870 1090 920 0 FreeSans 160 0 0 0 src_a
-port 3 nsew
-flabel metal2 240 80 340 130 0 FreeSans 160 180 0 0 VDD
-port 0 nsew
+port 3 nsew signal bidirectional
+flabel metal2 240 80 340 130 0 FreeSans 160 180 0 0 vdd
+port 0 nsew power default
 << end >>
