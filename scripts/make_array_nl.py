@@ -45,7 +45,7 @@ with open(f"src/ip_pixel_array.nl.v","w") as f:
     f.write(f"\n")
 
     for i in range(OUTPUTS):
-        f.write(f"    ip_sigproc sigproc_{i}(.VDD(VDD), .VSUBS(VSS), .REF(dummy{i}), .SIG(sf_out[{i}]), .OUTP(buf_out[{i}]));\n")
+        f.write(f"    ip_sigproc sigproc_{i}(.vdd(VDD), .vss(VSS), .REF(dummy{i}), .SIG(sf_out[{i}]), .OUTP(buf_out[{i}]));\n")
     f.write(f"\n")
 
     for i in range(OUTPUTS):
