@@ -1,7 +1,7 @@
 CONFIG ?=
 PYTHON ?= python
 
-.PHONY: all dirs mag verilog lib gds clean
+.PHONY: all dirs mag verilog lib gds clean lvs
 
 all: gds verilog lib lvs
 
