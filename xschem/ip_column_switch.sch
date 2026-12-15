@@ -22,8 +22,8 @@ C {iopin.sym} -140 260 2 0 {name=p8 lab=vss}
 C {opin.sym} 140 0 0 0 {name=p9 lab=bus}
 C {symbols/diode_nd2ps_03v3.sym} 0 180 2 0 {name=D2
 model=diode_nd2ps_03v3
-r_w=0.5
-r_l=0.5
+r_w=0.5u
+r_l=0.5u
 m=1}
 C {symbols/nfet3_03v3.sym} 0 20 3 0 {name=M2
 L=0.7u
