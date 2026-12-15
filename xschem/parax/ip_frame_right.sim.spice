@@ -1,0 +1,9 @@
+* NGSPICE file created from ip_frame_right_parax.ext - technology: gf180mcuD
+
+.subckt ip_frame_right_parax row_read vss
+D0 vss row_read diode_nd2ps_06v0 pj=2u area=0.25p
+C0 m5_0_0# row_read 0.14132f
+C1 row_read vss 1.30326f
+C2 m5_0_0# vss 1.78993f ; **FLOATING
+.ends
+

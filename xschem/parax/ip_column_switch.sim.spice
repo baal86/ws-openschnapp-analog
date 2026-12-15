@@ -1,13 +1,28 @@
 * NGSPICE file created from ip_column_switch_parax.ext - technology: gf180mcuD
 
-.subckt ip_column_switch_parax vsubs bus en cl
-X0 bus en cl vsubs nfet_06v0 ad=0.22p pd=1.88u as=0.22p ps=1.88u w=0.5u l=0.7u
-X1 cl en bus vsubs nfet_06v0 ad=0.22p pd=1.88u as=0.22p ps=1.88u w=0.5u l=0.7u
-D0 vsubs en diode_nd2ps_06v0 pj=2u area=0.25p
-C0 en bus 0.75868f
-C1 cl en 0.20666f
-C2 cl bus 0.31159f
-C3 bus vsubs 2.41238f
-C4 cl vsubs 1.36602f
+.subckt ip_column_switch_parax vss bus cl en
+X0 bus en cl vss nfet_06v0 ad=0.22p pd=1.88u as=0.22p ps=1.88u w=0.5u l=0.7u
+X1 cl en bus vss nfet_06v0 ad=0.22p pd=1.88u as=0.22p ps=1.88u w=0.5u l=0.7u
+D0 vss en diode_nd2ps_06v0 pj=2u area=0.25p
+C0 m1_200_270# m5_0_0# 0
+C1 m1_200_270# en 0.01723f
+C2 m1_200_270# cl 0
+C3 m1_200_270# bus 0.00786f
+C4 m4_0_0# m5_0_0# 0.15532f
+C5 m4_0_0# en 0.0037f
+C6 m4_0_0# cl 0.03358f
+C7 m4_0_0# bus 0.13088f
+C8 m5_0_0# en 0.12748f
+C9 m5_0_0# cl 0.06284f
+C10 m5_0_0# bus 0.43729f
+C11 en cl 0.22679f
+C12 en bus 1.68993f
+C13 cl bus 0.61461f
+C14 bus vss 1.1145f
+C15 cl vss 0.42157f
+C16 en vss 1.63627f
+C17 m5_0_0# vss 1.22167f ; **FLOATING
+C18 m4_0_0# vss 0.17932f ; **FLOATING
+C19 m1_200_270# vss 0.07548f ; **FLOATING
 .ends
 
