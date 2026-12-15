@@ -13,6 +13,7 @@ if {[string match "*.gds" $project]} {
 flatten
 
 extract do local
+extract warn all 
 extract unique notopports
 extract all
 

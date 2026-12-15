@@ -12,6 +12,8 @@ N -140 260 -80 260 {lab=vss}
 N 0 100 0 150 {lab=en}
 N -80 260 -0 260 {lab=vss}
 N 0 210 0 260 {lab=vss}
+N -60 210 -60 260 {lab=vss}
+N -60 0 -60 150 {lab=cl}
 C {lab_wire.sym} -90 260 0 0 {name=p1 sig_type=std_logic lab=vss}
 C {lab_wire.sym} -110 0 0 0 {name=p2 sig_type=std_logic lab=cl}
 C {lab_wire.sym} 110 0 0 0 {name=p3 sig_type=std_logic lab=bus}
@@ -40,3 +42,8 @@ sa=0 sb=0 sd=0
 model=nfet_03v3
 spiceprefix=X
 }
+C {symbols/diode_nd2ps_03v3.sym} -60 180 2 0 {name=D1
+model=diode_nd2ps_03v3
+r_w=0.5u
+r_l=0.5u
+m=1}

@@ -1,9 +1,9 @@
 magic
 tech gf180mcuD
 magscale 1 5
-timestamp 1797337572
+timestamp 1797342337
 << nwell >>
-rect 1950 0 5500 1670
+rect 1950 50 5500 1670
 << pwell >>
 rect 1570 1700 1620 1740
 rect 50 1642 1950 1700

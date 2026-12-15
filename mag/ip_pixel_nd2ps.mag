@@ -1,7 +1,7 @@
 magic
 tech gf180mcuD
 magscale 1 5
-timestamp 1797329555
+timestamp 1797341402
 << pwell >>
 rect 50 0 780 330
 << metal1 >>
@@ -158,4 +158,6 @@ flabel metal4 0 50 50 100 0 FreeSans 800 0 0 0 reset
 port 4 nsew signal input
 flabel metal5 0 0 50 50 0 FreeSans 800 0 0 0 vdd
 port 5 nsew power default
+flabel metal3 s 1450 0 1500 50 0 FreeSans 800 0 0 0 col_select
+port 6 nsew signal bidirectional
 << end >>
