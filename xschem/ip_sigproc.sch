@@ -1,9 +1,8 @@
-v {xschem version=3.4.8RC file_version=1.3}
+v {xschem version=3.4.7 file_version=1.2}
 G {}
 K {}
 V {}
 S {}
-F {}
 E {}
 N 250 -80 320 -80 {lab=ref}
 N -160 -100 -70 -100 {lab=sig}
@@ -57,7 +56,7 @@ spiceprefix=X
 m=1}
 C {symbols/ppolyf_u_1k.sym} 570 -100 1 0 {name=R2
 W=10e-6
-L=5e-6
+L=2.5e-6
 model=ppolyf_u_1k
 spiceprefix=X
 m=1}

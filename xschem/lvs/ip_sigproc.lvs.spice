@@ -5,7 +5,7 @@ x1 vdd vss sig s1_out s1_out ip_amplifier
 x2 vdd vss ref s2_fb s2_out ip_amplifier
 XR4 s1_out s2_fb vss ppolyf_u_1k r_width=1e-6 r_length=15e-6 m=1
 XR1 s2_fb s2_out vss ppolyf_u_1k r_width=1e-6 r_length=150e-6 m=1
-XR2 s2_out outp vss ppolyf_u_1k r_width=10e-6 r_length=5e-6 m=1
+XR2 s2_out outp vss ppolyf_u_1k r_width=10e-6 r_length=2.5e-6 m=1
 .ends
 
 * expanding   symbol:  ip_amplifier.sym # of pins=5
