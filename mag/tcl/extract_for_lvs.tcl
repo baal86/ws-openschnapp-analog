@@ -2,6 +2,8 @@
 set project [lindex $argv $argc-1]
 box 0 0 0 0
 
+addpath cells
+
 if {[string match "*.gds" $project]} {
     gds read $project
 } else {

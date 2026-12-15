@@ -1,0 +1,54 @@
+magic
+tech gf180mcuD
+magscale 1 10
+timestamp 1797329277
+<< error_p >>
+rect -160 -47 -149 -1
+rect 92 -47 103 -1
+<< pwell >>
+rect -186 -122 186 122
+<< nmos >>
+rect -70 -54 70 6
+<< ndiff >>
+rect -162 6 -90 12
+rect 90 6 162 12
+rect -162 -1 -70 6
+rect -162 -47 -149 -1
+rect -103 -47 -70 -1
+rect -162 -54 -70 -47
+rect 70 -1 162 6
+rect 70 -47 103 -1
+rect 149 -47 162 -1
+rect 70 -54 162 -47
+rect -162 -60 -90 -54
+rect 90 -60 162 -54
+<< ndiffc >>
+rect -149 -47 -103 -1
+rect 103 -47 149 -1
+<< polysilicon >>
+rect -70 85 70 98
+rect -70 39 -57 85
+rect 57 39 70 85
+rect -70 6 70 39
+rect -70 -98 70 -54
+<< polycontact >>
+rect -57 39 57 85
+<< metal1 >>
+rect -68 39 -57 85
+rect 57 39 68 85
+rect -160 -47 -149 -1
+rect -103 -47 -92 -1
+rect 92 -47 103 -1
+rect 149 -47 160 -1
+<< labels >>
+rlabel ndiffc -126 -24 -126 -24 0 D
+port 1 nsew
+rlabel ndiffc 126 -24 126 -24 0 S
+port 2 nsew
+rlabel polycontact 0 62 0 62 0 G
+port 3 nsew
+<< properties >>
+string gencell nfet_03v3
+string library gf180mcu
+string parameters w 0.3 l 0.7 m 1 nf 1 diffcov 100 polycov 100 guard 0 glc 0 grc 0 gtc 0 gbc 0 tbcov 100 rlcov 100 topc 1 botc 0 poverlap 0 doverlap 1 lmin 0.28 wmin 0.22 class mosfet full_metal 0 viasrc 0 viadrn 0 viagate 0 viagb 0 viagr 0 viagl 0 viagt 0 doports 1 compatible {nfet_03v3 nfet_05v0 nfet_06v0 nfet_06v0_nvt}
+<< end >>

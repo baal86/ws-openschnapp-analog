@@ -1,12 +1,9 @@
 magic
 tech gf180mcuD
 magscale 1 5
-timestamp 1797327328
+timestamp 1797329555
 << pwell >>
-rect 50 110 780 330
-rect 50 90 120 110
-rect 160 90 780 110
-rect 50 0 780 90
+rect 50 0 780 330
 << metal1 >>
 rect 0 1490 50 1500
 rect 800 1490 1500 1500
@@ -19,10 +16,9 @@ rect 0 360 10 390
 rect 40 360 100 390
 rect 0 350 100 360
 rect 0 0 40 350
-rect 130 305 580 310
+rect 130 285 580 310
 rect 650 305 700 400
-rect 130 285 250 305
-rect 130 280 155 285
+rect 130 280 255 285
 rect 610 260 710 305
 rect 75 235 115 240
 rect 75 175 80 235
@@ -37,11 +33,12 @@ rect 380 120 390 160
 rect 440 120 450 160
 rect 380 65 450 120
 rect 610 80 640 260
-rect 725 235 770 240
+rect 730 235 770 240
 rect 725 205 735 235
 rect 765 205 770 235
-rect 725 110 770 205
-rect 235 50 580 65
+rect 725 115 770 205
+rect 730 110 770 115
+rect 235 50 575 65
 rect 680 50 710 70
 rect 1450 50 1500 1400
 rect 235 20 710 50
@@ -134,22 +131,22 @@ rect 440 120 800 160
 rect 0 50 800 120
 rect 1450 50 1500 1400
 rect 0 0 1500 50
-use diode_nd2ps_06v0_CUSTOM  D1
-timestamp 1797326176
+use diode_nd2ps_03v3_CUSTOM  diode_nd2ps_03v3_CUSTOM_0 ~/projects/ws-openschnapp-1x1/openschnapp/mag/cells
+timestamp 1797329008
 transform 1 0 700 0 1 900
 box -700 -900 800 600
-use nfet_06v0_569J58  M1
-timestamp 1790325955
-transform 0 1 705 -1 0 167
-box -147 -65 147 65
-use nfet_06v0_G9TRTN  M2
-timestamp 1790325955
-transform 0 1 420 -1 0 175
-box -155 -225 155 225
-use nfet_06v0_XGQPTS  M3
-timestamp 1790325955
-transform 0 -1 135 1 0 207
-box -117 -65 117 65
+use nfet_03v3_KNGVW9  nfet_03v3_KNGVW9_0
+timestamp 1797329277
+transform 0 1 706 -1 0 173
+box -123 -61 123 61
+use nfet_03v3_NXK54U  nfet_03v3_NXK54U_0
+timestamp 1797329277
+transform 0 1 421 -1 0 171
+box -151 -221 151 221
+use nfet_03v3_RVD657  nfet_03v3_RVD657_0
+timestamp 1797329277
+transform 0 -1 136 1 0 203
+box -93 -61 93 61
 << labels >>
 flabel metal1 0 350 50 400 0 FreeSans 800 0 0 0 vss
 port 1 nsew power default

@@ -37,7 +37,7 @@ def is_primitive(name):
 
 
 # Find IP layout files.
-ip_files = sorted(HERE.glob("ip_*.mag"))
+ip_files = sorted(HERE.rglob("ip_*.mag"))
 
 used_primitives = set()
 
@@ -62,10 +62,9 @@ for mag_file in ip_files:
 # cells do not count as "superfluous".
 available_primitives = {
     p.stem
-    for p in HERE.glob("*.mag")
+    for p in HERE.rglob("*.mag")
     if is_primitive(p.stem)
 }
-
 missing = sorted(used_primitives - available_primitives)
 superfluous = sorted(available_primitives - used_primitives)
 

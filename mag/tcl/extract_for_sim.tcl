@@ -1,4 +1,7 @@
 set project [lindex $argv $argc-1]
+
+addpath cells
+
 load $project.mag
 flatten tt_um_flat
 load tt_um_flat

@@ -1,9 +1,8 @@
-v {xschem version=3.4.8RC file_version=1.3}
+v {xschem version=3.4.7 file_version=1.2}
 G {}
 K {}
 V {}
 S {}
-F {}
 E {}
 N -80 -80 20 -80 {lab=reset}
 N 60 60 60 120 {lab=vss}
@@ -28,13 +27,22 @@ C {opin.sym} 440 20 0 0 {name=p7 lab=cl
 }
 C {lab_wire.sym} 280 20 0 0 {name=p8 sig_type=std_logic lab=sfout}
 C {lab_wire.sym} -20 -30 0 0 {name=p6 sig_type=std_logic lab=siminj}
-C {symbols/diode_nd2ps_06v0.sym} 60 30 2 0 {name=D2
-model=diode_nd2ps_06v0
-r_w=13.5u
-r_l=13.5u
-area=0.166n
-m=1}
-C {symbols/nfet3_06v0.sym} 180 -30 0 0 {name=M4
+C {symbols/nfet3_03v3.sym} 40 -80 0 0 {name=M3
+L=1.3u
+W=0.3u
+body=vss
+nf=1
+m=1
+ad="'int((nf+1)/2) * W/nf * 0.18u'"
+pd="'2*int((nf+1)/2) * (W/nf + 0.18u)'"
+as="'int((nf+2)/2) * W/nf * 0.18u'"
+ps="'2*int((nf+2)/2) * (W/nf + 0.18u)'"
+nrd="'0.18u / W'" nrs="'0.18u / W'"
+sa=0 sb=0 sd=0
+model=nfet_03v3
+spiceprefix=X
+}
+C {symbols/nfet3_03v3.sym} 180 -30 0 0 {name=M2
 L=1.9u
 W=3.5u
 body=vss
@@ -46,27 +54,12 @@ as="'int((nf+2)/2) * W/nf * 0.18u'"
 ps="'2*int((nf+2)/2) * (W/nf + 0.18u)'"
 nrd="'0.18u / W'" nrs="'0.18u / W'"
 sa=0 sb=0 sd=0
-model=nfet_06v0
+model=nfet_03v3
 spiceprefix=X
 }
-C {symbols/nfet3_06v0.sym} 40 -80 0 0 {name=M2
-L=1.3u
-W=0.30u
-body=vss
-nf=1
-m=1
-ad="'int((nf+1)/2) * W/nf * 0.18u'"
-pd="'2*int((nf+1)/2) * (W/nf + 0.18u)'"
-as="'int((nf+2)/2) * W/nf * 0.18u'"
-ps="'2*int((nf+2)/2) * (W/nf + 0.18u)'"
-nrd="'0.18u / W'" nrs="'0.18u / W'"
-sa=0 sb=0 sd=0
-model=nfet_06v0
-spiceprefix=X
-}
-C {symbols/nfet3_06v0.sym} 370 40 3 0 {name=M1
+C {symbols/nfet3_03v3.sym} 370 40 3 0 {name=M4
 L=0.7u
-W=0.30u
+W=0.3u
 body=vss
 nf=1
 m=1
@@ -76,6 +69,11 @@ as="'int((nf+2)/2) * W/nf * 0.18u'"
 ps="'2*int((nf+2)/2) * (W/nf + 0.18u)'"
 nrd="'0.18u / W'" nrs="'0.18u / W'"
 sa=0 sb=0 sd=0
-model=nfet_06v0
+model=nfet_03v3
 spiceprefix=X
 }
+C {symbols/diode_nd2ps_03v3.sym} 60 30 2 0 {name=D1
+model=diode_nd2ps_03v3
+r_w=13.5u
+r_l=13.5u
+m=1}

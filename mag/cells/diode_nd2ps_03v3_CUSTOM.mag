@@ -1,10 +1,7 @@
 magic
 tech gf180mcuD
-timestamp 1797326176
-<< pwell >>
-rect -140 110 160 120
-rect -140 -180 -130 110
-<< mvpsubdiff >>
+timestamp 1797330266
+<< psubdiff >>
 rect -140 118 160 120
 rect -140 112 -126 118
 rect 154 112 160 118
@@ -13,16 +10,16 @@ rect -140 106 -130 110
 rect -140 -174 -138 106
 rect -132 -174 -130 106
 rect -140 -180 -130 -174
-<< mvpsubdiffcont >>
+<< psubdiffcont >>
 rect -126 112 154 118
 rect -138 -174 -132 106
-<< mvndiode >>
-rect -122 -102 152 102
-rect -122 -108 -8 -102
-rect -2 -108 152 -102
-rect -122 -110 152 -108
-rect 20 -172 152 -110
-<< mvndiodec >>
+<< ndiode >>
+rect -124 -102 154 104
+rect -124 -108 -8 -102
+rect -2 -108 154 -102
+rect -124 -110 154 -108
+rect 18 -174 154 -110
+<< ndiodec >>
 rect -8 -108 -2 -102
 << metal1 >>
 rect -138 118 -132 120
@@ -36,7 +33,7 @@ rect -10 -110 0 -108
 rect -138 -180 -132 -174
 << properties >>
 string FIXED_BBOX -140 -180 160 120
-string gencell diode_nd2ps_06v0
+string gencell diode_nd2ps_03v3
 string library gf180mcu
 string parameters w 13.5 l 13.5 area 161.25 peri 54.0 nx 1 ny 1 dummy 0 lmin 0.45 wmin 0.45 class diode elc 1 erc 1 etc 1 ebc 0 doverlap 0 full_metal 0 compatible {diode_nd2ps_03v3 diode_nd2ps_06v0}
 << end >>
