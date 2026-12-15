@@ -1,20 +1,18 @@
 magic
 tech gf180mcuD
 magscale 1 5
-timestamp 1797249947
-<< error_s >>
-rect 16450 280 16492 1420
+timestamp 1797327614
 << pwell >>
 rect 15750 1700 16500 1750
 rect 16450 50 16500 1700
 rect 6900 0 8850 50
+rect 13950 0 14200 50
 rect 15750 0 16500 50
 << psubdiff >>
 rect 14100 1710 14110 1740
 rect 15750 1700 16500 1750
 rect 16450 50 16500 1700
 rect 6900 0 8850 50
-rect 14100 10 14110 40
 rect 15750 0 16500 50
 << metal1 >>
 rect 0 1950 16500 2000
@@ -173,11 +171,11 @@ timestamp 1790325955
 transform 0 -1 16111 1 0 850
 box -500 -311 500 311
 use ip_amplifier  X1
-timestamp 1797248951
+timestamp 1797327614
 transform 1 0 0 0 1 0
 box 0 0 6900 1750
 use ip_amplifier  X2
-timestamp 1797248951
+timestamp 1797327614
 transform 1 0 8850 0 1 0
 box 0 0 6900 1750
 << labels >>
