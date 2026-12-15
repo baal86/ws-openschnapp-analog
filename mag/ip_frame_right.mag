@@ -1,61 +1,38 @@
 magic
 tech gf180mcuD
-magscale 1 5
-timestamp 1797263241
-<< pwell >>
-rect 0 360 300 1500
-rect 0 230 60 360
-rect 190 230 300 360
-rect 0 0 300 230
-<< mvpsubdiff >>
-rect 0 400 300 1500
-rect 0 370 60 400
-rect 190 370 300 400
-rect 0 360 300 370
-rect 0 350 60 360
-rect 0 230 10 350
-rect 40 230 60 350
-rect 190 350 300 360
-rect 190 230 210 350
-rect 240 230 300 350
-rect 0 0 300 230
-<< mvpsubdiffcont >>
-rect 60 370 190 400
-rect 10 230 40 350
-rect 210 230 240 350
+timestamp 1797331517
+<< psubdiff >>
+rect 0 70 60 300
+rect 0 48 14 70
+rect 36 48 60 70
+rect 0 0 60 48
 << metal1 >>
-rect 0 400 500 1500
-rect 0 370 60 400
-rect 190 370 500 400
-rect 0 350 40 370
-rect 0 230 10 350
-rect 210 350 500 370
-rect 0 50 40 230
-rect 100 145 150 320
-rect 100 105 105 145
-rect 145 105 150 145
-rect 100 100 150 105
-rect 240 230 500 350
-rect 210 50 500 230
-rect 0 0 500 50
+rect 0 70 100 300
+rect 0 14 14 70
+rect 20 29 30 64
+rect 20 21 21 29
+rect 29 21 30 29
+rect 20 20 30 21
+rect 36 14 100 70
+rect 0 0 100 14
 << via1 >>
-rect 105 105 145 145
+rect 21 21 29 29
 << metal2 >>
-rect 100 145 150 150
-rect 100 105 105 145
-rect 145 105 150 145
-rect 100 50 150 105
-rect 300 50 500 200
-rect 0 0 500 50
+rect 20 29 30 30
+rect 20 21 21 29
+rect 29 21 30 29
+rect 20 10 30 21
+rect 60 10 100 40
+rect 0 0 100 10
 << metal5 >>
-rect 0 0 500 1500
-use diode_nd2ps_06v0_E2JMKK  D2
-timestamp 1790325955
-transform 1 0 123 0 1 293
-box -113 -113 113 113
+rect 0 0 100 300
+use diode_nd2ps_03v3_3SC829  diode_nd2ps_03v3_3SC829_0
+timestamp 1797331401
+transform 1 0 25 0 1 59
+box -21 -21 21 21
 << labels >>
-flabel metal2 s 300 0 500 200 0 FreeSans 800 0 0 0 row_read
+flabel metal2 s 60 0 100 40 0 FreeSans 160 0 0 0 row_read
 port 0 nsew
-flabel metal1 s 300 1300 500 1500 0 FreeSans 800 0 0 0 vss
+flabel metal1 s 60 260 100 300 0 FreeSans 160 0 0 0 vss
 port 1 nsew
 << end >>

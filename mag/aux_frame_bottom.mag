@@ -1,14 +1,12 @@
 magic
 tech gf180mcuD
-timestamp 1796720411
-<< pwell >>
-rect 0 390 300 400
-<< mvpsubdiff >>
+timestamp 1797335178
+<< psubdiff >>
 rect 0 398 300 400
 rect 0 392 16 398
 rect 294 392 300 398
 rect 0 390 300 392
-<< mvpsubdiffcont >>
+<< psubdiffcont >>
 rect 16 392 294 398
 << metal1 >>
 rect 0 398 10 400
