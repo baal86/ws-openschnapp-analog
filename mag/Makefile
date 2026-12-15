@@ -53,7 +53,7 @@ drc:
 	magic -rcfile $(MAGIC_RC) -noconsole -dnull tcl/drc.tcl $(PROJECT_NAME)
 
 klayout_drc:
-	klayout -b -r $(PDK_ROOT)/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc -rd input=../gds/$(PROJECT_NAME).gds -rd report=../gds/$(PROJECT_NAME).lyrdb
+	klayout -b -r ../../gf180mcu/gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc -rd input=../gds/$(PROJECT_NAME).gds -rd report=../gds/$(PROJECT_NAME).lyrdb
 
 klayout_density:
 	klayout -b -r tcl/check_density.py -rd gdsfile=../gds/tt_um_baal86_openschnapp.gds
