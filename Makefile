@@ -27,6 +27,9 @@ lib: config.yaml | dirs
 gds: mag
 	$(MAKE) -C mag cleangds gds
 
+lvs: mag verilog
+	$(MAKE) -C mag cleanlvs lvs
+
 clean:
 	rm -rf src gds lef lib
 	rm -f mag/ip_pixel_array.mag
