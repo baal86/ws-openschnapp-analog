@@ -3,7 +3,7 @@ PYTHON ?= python
 
 .PHONY: all dirs mag verilog lib gds clean
 
-all: gds verilog lib
+all: gds verilog lib lvs
 
 dirs:
 	mkdir -p src gds lef lib
