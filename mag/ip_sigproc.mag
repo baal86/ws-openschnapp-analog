@@ -1,12 +1,11 @@
 magic
 tech gf180mcuD
 magscale 1 5
-timestamp 1797335425
+timestamp 1797337750
 << pwell >>
 rect 15750 1700 16500 1750
 rect 16450 50 16500 1700
 rect 6900 0 8850 50
-rect 13950 0 14200 50
 rect 15750 0 16500 50
 << psubdiff >>
 rect 14100 1710 14110 1740
@@ -163,7 +162,7 @@ use ppolyf_u_1k_3VBTFY  ppolyf_u_1k_3VBTFY_9
 timestamp 1790325955
 transform 0 -1 7911 1 0 1400
 box -50 -811 50 811
-use ppolyf_u_1k_S3EX2G  ppolyf_u_1k_S3EX2G_0
+use ppolyf_u_1k_S3EX2G  ppolyf_u_1k_S3EX2G_0 cells
 timestamp 1797335365
 transform 0 -1 16086 1 0 850
 box -500 -186 500 186
@@ -172,11 +171,11 @@ timestamp 1790325955
 transform 0 1 7911 -1 0 200
 box -50 -811 50 811
 use ip_amplifier  X1
-timestamp 1797327614
+timestamp 1797337572
 transform 1 0 0 0 1 0
 box 0 0 6900 1750
 use ip_amplifier  X2
-timestamp 1797327614
+timestamp 1797337572
 transform 1 0 8850 0 1 0
 box 0 0 6900 1750
 << labels >>
