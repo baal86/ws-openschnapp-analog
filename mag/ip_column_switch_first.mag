@@ -1,7 +1,7 @@
 magic
 tech gf180mcuD
 magscale 1 5
-timestamp 1797340684
+timestamp 1797501659
 << pwell >>
 rect 0 0 1500 300
 << psubdiff >>
@@ -74,9 +74,9 @@ rect 185 35 215 65
 rect 510 35 540 65
 rect 1030 110 1080 160
 << metal2 >>
-rect 50 240 150 300
-rect 50 110 60 240
-rect 140 110 150 240
+rect 50 230 150 300
+rect 50 110 60 230
+rect 140 110 150 230
 rect 425 195 1085 240
 rect 50 100 150 110
 rect 230 170 300 175
@@ -119,15 +119,15 @@ rect 1025 35 1030 65
 rect 1080 35 1085 65
 rect 1025 30 1085 35
 << via2 >>
-rect 60 110 140 240
+rect 60 110 140 230
 rect 350 140 380 170
 rect 185 35 215 65
 rect 510 35 540 65
 rect 1030 35 1080 65
 << metal3 >>
-rect 50 240 1500 250
-rect 50 110 60 240
-rect 140 170 1500 240
+rect 50 230 1500 250
+rect 50 110 60 230
+rect 140 170 1500 230
 rect 140 140 350 170
 rect 380 140 1500 170
 rect 140 110 1500 140
@@ -172,4 +172,8 @@ flabel metal3 50 0 100 70 0 FreeSans 800 0 0 0 cl
 port 2 nsew signal bidirectional
 flabel metal3 1450 0 1500 70 0 FreeSans 800 0 0 0 en
 port 3 nsew signal input
+flabel metal5 s 0 0 50 50 0 FreeSans 800 0 0 0 vdd
+port 4 nsew
+flabel metal4 s 0 50 50 100 0 FreeSans 800 0 0 0 reset
+port 5 nsew
 << end >>

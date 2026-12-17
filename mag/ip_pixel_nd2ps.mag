@@ -1,7 +1,7 @@
 magic
 tech gf180mcuD
 magscale 1 5
-timestamp 1797341402
+timestamp 1797502321
 << pwell >>
 rect 50 0 780 330
 << metal1 >>
@@ -132,18 +132,18 @@ rect 0 50 800 120
 rect 1450 50 1500 1400
 rect 0 0 1500 50
 use diode_nd2ps_03v3_CUSTOM  diode_nd2ps_03v3_CUSTOM_0 ~/projects/ws-openschnapp-1x1/openschnapp/mag/cells
-timestamp 1797330266
-transform 1 0 700 0 1 900
-box -700 -900 800 600
-use nfet_03v3_KNGVW9  nfet_03v3_KNGVW9_0
+timestamp 1797502288
+transform 1 0 0 0 1 0
+box 0 0 1500 1500
+use nfet_03v3_KNGVW9  nfet_03v3_KNGVW9_0 cells
 timestamp 1797329277
 transform 0 1 706 -1 0 173
 box -123 -61 123 61
-use nfet_03v3_NXK54U  nfet_03v3_NXK54U_0
+use nfet_03v3_NXK54U  nfet_03v3_NXK54U_0 cells
 timestamp 1797329277
 transform 0 1 421 -1 0 171
 box -151 -221 151 221
-use nfet_03v3_RVD657  nfet_03v3_RVD657_0
+use nfet_03v3_RVD657  nfet_03v3_RVD657_0 cells
 timestamp 1797329277
 transform 0 -1 136 1 0 203
 box -93 -61 93 61

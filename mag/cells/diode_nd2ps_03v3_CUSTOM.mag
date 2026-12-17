@@ -1,38 +1,38 @@
 magic
 tech gf180mcuD
-timestamp 1797330266
+timestamp 1797502288
 << psubdiff >>
-rect -140 118 160 120
-rect -140 112 -126 118
-rect 154 112 160 118
-rect -140 110 160 112
-rect -140 106 -130 110
-rect -140 -174 -138 106
-rect -132 -174 -130 106
-rect -140 -180 -130 -174
+rect 0 298 300 300
+rect 0 292 14 298
+rect 294 292 300 298
+rect 0 290 300 292
+rect 0 286 10 290
+rect 0 6 2 286
+rect 8 6 10 286
+rect 0 0 10 6
 << psubdiffcont >>
-rect -126 112 154 118
-rect -138 -174 -132 106
+rect 14 292 294 298
+rect 2 6 8 286
 << ndiode >>
-rect -124 -102 154 104
-rect -124 -108 -8 -102
-rect -2 -108 154 -102
-rect -124 -110 154 -108
-rect 18 -174 154 -110
+rect 16 78 294 284
+rect 16 72 132 78
+rect 138 72 294 78
+rect 16 70 294 72
+rect 158 6 294 70
 << ndiodec >>
-rect -8 -108 -2 -102
+rect 132 72 138 78
 << metal1 >>
-rect -138 118 -132 120
-rect -140 112 -126 118
-rect 154 112 160 118
-rect -138 106 -132 112
-rect -10 -102 0 -100
-rect -10 -108 -8 -102
-rect -2 -108 0 -102
-rect -10 -110 0 -108
-rect -138 -180 -132 -174
+rect 2 298 8 300
+rect 0 292 14 298
+rect 294 292 300 298
+rect 2 286 8 292
+rect 130 78 140 80
+rect 130 72 132 78
+rect 138 72 140 78
+rect 130 70 140 72
+rect 2 0 8 6
 << properties >>
-string FIXED_BBOX -140 -180 160 120
+string FIXED_BBOX 0 0 300 300
 string gencell diode_nd2ps_03v3
 string library gf180mcu
 string parameters w 13.5 l 13.5 area 161.25 peri 54.0 nx 1 ny 1 dummy 0 lmin 0.45 wmin 0.45 class diode elc 1 erc 1 etc 1 ebc 0 doverlap 0 full_metal 0 compatible {diode_nd2ps_03v3 diode_nd2ps_06v0}
