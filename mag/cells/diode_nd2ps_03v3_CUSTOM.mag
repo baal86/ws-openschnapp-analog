@@ -1,6 +1,6 @@
 magic
 tech gf180mcuD
-timestamp 1797502288
+timestamp 1797519920
 << psubdiff >>
 rect 0 298 300 300
 rect 0 292 14 298
@@ -14,11 +14,11 @@ rect 0 0 10 6
 rect 14 292 294 298
 rect 2 6 8 286
 << ndiode >>
-rect 16 78 294 284
-rect 16 72 132 78
-rect 138 72 294 78
-rect 16 70 294 72
-rect 158 6 294 70
+rect 20 78 290 280
+rect 20 72 132 78
+rect 138 72 290 78
+rect 20 70 290 72
+rect 160 10 290 70
 << ndiodec >>
 rect 132 72 138 78
 << metal1 >>
