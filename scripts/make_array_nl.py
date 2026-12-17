@@ -53,7 +53,7 @@ with open(f"src/ip_pixel_array.nl.v","w") as f:
     f.write(f"\n")
 
     for i in range(OUTPUTS):
-        f.write(f"    ip_pixel_nd2ps_dummy dummy_pixel_{i}(.vdd(VDD), .vss(VSS), .dummy(dummy[{i}]), .reset(col_reset[{i*X+1}]));\n")
+        f.write(f"    ip_pixel_nd2ps_dummy dummy_pixel_{i}(.vdd(VDD), .vss(VSS), .dummy(dummy[{i}]), .signal(sf_out[{i}]), .reset(col_reset[{i*X+1}]), .col_select(col_select[{i*X+1}]));\n")
     f.write(f"\n")
 
     for i in range(Y):
@@ -63,7 +63,7 @@ with open(f"src/ip_pixel_array.nl.v","w") as f:
     for o in range(OUTPUTS):
         for x in range(X):
             for y in range(Y):
-                f.write(f"    ip_pixel_nd2ps pixel_{o}_{x}_{y}(.vdd(VDD), .vss(VSS), .reset(col_reset[{o*X+x}]), .read(row_select[{y}]), .cl(col[{o*X+x}]));\n")
+                f.write(f"    ip_pixel_nd2ps pixel_{o}_{x}_{y}(.vdd(VDD), .vss(VSS), .reset(col_reset[{o*X+x}]), .read(row_select[{y}]), .cl(col[{o*X+x}]), .col_select(col_select[{o*X+x}]));\n")
     f.write(f"\n")
 
     for o in range(OUTPUTS):

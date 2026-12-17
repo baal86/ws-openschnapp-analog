@@ -19,6 +19,7 @@ N 370 60 370 80 {lab=read}
 N -80 120 60 120 {lab=vss}
 N -80 -190 200 -190 {lab=vdd}
 N 60 -190 60 -160 {lab=vdd}
+N -80 -260 60 -260 {lab=col_select}
 C {iopin.sym} -80 -190 2 0 {name=p1 lab=vdd}
 C {iopin.sym} -80 120 2 0 {name=p2 lab=vss}
 C {ipin.sym} -80 -80 0 0 {name=p4 lab=reset}
@@ -77,3 +78,6 @@ model=diode_nd2ps_03v3
 r_w=13.5u
 r_l=13.5u
 m=1}
+C {ipin.sym} -80 -260 0 0 {name=p3 lab=col_select}
+C {lab_wire.sym} 0 -260 0 0 {name=p9 sig_type=std_logic lab=col_select}
+C {noconn.sym} 60 -260 2 0 {name=l1}

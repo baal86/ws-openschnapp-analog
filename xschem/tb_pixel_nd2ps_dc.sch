@@ -1,9 +1,8 @@
-v {xschem version=3.4.8RC file_version=1.3}
+v {xschem version=3.4.7 file_version=1.2}
 G {}
 K {}
 V {}
 S {}
-F {}
 E {}
 B 2 140 160 940 560 {flags=graph
 y1=1.1e-09
@@ -44,10 +43,10 @@ N 530 0 530 30 {lab=GND}
 N 530 -230 530 -120 {lab=VDD}
 N 490 -130 490 -120 {lab=VDD}
 N 490 -130 530 -130 {lab=VDD}
-N 700 -220 760 -220 {lab=GND}
+N 700 -220 760 -220 {lab=#net2}
 N 700 -180 760 -180 {lab=VDD}
 N 1040 -200 1040 -190 {lab=OUT_PARAX}
-N 1040 -130 1040 -120 {lab=#net2}
+N 1040 -130 1040 -120 {lab=#net3}
 N 960 -200 1040 -200 {lab=OUT_PARAX}
 N 860 -70 860 -60 {lab=GND}
 N 860 -100 860 -70 {lab=GND}
@@ -58,6 +57,8 @@ N 1060 -130 1060 -120 {lab=VDD}
 N 1060 -130 1100 -130 {lab=VDD}
 N 290 -310 290 -300 {lab=VDD}
 N 860 -310 860 -300 {lab=VDD}
+N 180 -260 190 -260 {lab=#net4}
+N 750 -260 760 -260 {lab=#net5}
 C {devices/launcher.sym} -435 -95 0 0 {name=h1
 descr="Load Waveforms"
 tclcommand="
@@ -134,3 +135,5 @@ C {gnd.sym} 700 -220 1 0 {name=l10 lab=GND}
 C {vdd.sym} 860 -310 0 0 {name=l11 lab=VDD}
 C {vdd.sym} 1100 -230 0 0 {name=l12 lab=VDD}
 C {vdd.sym} 700 -180 3 0 {name=l13 lab=VDD}
+C {noconn.sym} 180 -260 0 0 {name=l14}
+C {noconn.sym} 750 -260 0 0 {name=l15}

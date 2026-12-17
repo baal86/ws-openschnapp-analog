@@ -1,6 +1,6 @@
 magic
 tech gf180mcuD
-timestamp 1797341534
+timestamp 1797494402
 << pwell >>
 rect 10 10 156 20
 << psubdiff >>
@@ -14,6 +14,10 @@ rect 0 0 300 10
 << psubdiffcont >>
 rect 14 392 294 398
 << metal1 >>
+rect 60 590 120 600
+rect 60 570 70 590
+rect 110 570 120 590
+rect 60 400 120 570
 rect 0 398 300 400
 rect 0 392 14 398
 rect 294 392 300 398
@@ -23,38 +27,74 @@ rect 10 318 160 320
 rect 0 18 8 20
 rect 160 18 300 20
 rect 0 0 300 18
+<< via1 >>
+rect 70 570 110 590
 << metal2 >>
+rect 60 590 120 600
+rect 60 570 70 590
+rect 110 570 120 590
+rect 60 560 120 570
 rect 0 448 300 460
 rect 0 442 12 448
 rect 18 442 300 448
 rect 0 440 300 442
 rect 0 410 300 430
 << via2 >>
+rect 70 570 110 590
 rect 12 442 18 448
 rect 162 22 168 28
 << metal3 >>
+rect 60 590 120 600
+rect 60 570 70 590
+rect 110 570 120 590
+rect 60 560 120 570
+rect 180 530 240 540
+rect 180 510 190 530
+rect 230 510 240 530
 rect 10 448 20 450
 rect 10 442 12 448
 rect 18 442 20 448
 rect 10 320 20 442
+rect 180 360 240 510
+rect 180 340 190 360
+rect 230 340 240 360
+rect 180 330 240 340
 rect 160 28 170 30
 rect 160 22 162 28
 rect 168 22 170 28
 rect 160 20 170 22
 rect 290 0 300 20
 << via3 >>
+rect 70 570 110 590
+rect 190 510 230 530
+rect 190 340 230 360
 rect 162 22 168 28
 << metal4 >>
-rect 0 560 300 600
-rect 0 500 300 540
+rect 0 590 300 600
+rect 0 570 70 590
+rect 110 570 300 590
+rect 0 560 300 570
+rect 0 530 300 540
+rect 0 510 190 530
+rect 230 510 300 530
+rect 0 500 300 510
+rect 180 360 240 370
+rect 180 340 190 360
+rect 230 340 240 360
+rect 180 330 240 340
 rect 0 0 10 30
 rect 160 28 170 30
 rect 160 22 162 28
 rect 168 22 170 28
 rect 160 20 170 22
 << via4 >>
+rect 190 340 230 360
 rect 162 22 168 28
 << metal5 >>
+rect 180 360 240 370
+rect 180 340 190 360
+rect 230 340 240 360
+rect 180 320 240 340
 rect 0 28 300 320
 rect 0 22 162 28
 rect 168 22 300 28
@@ -76,4 +116,8 @@ flabel metal4 s 0 500 40 540 0 FreeSans 160 0 0 0 vdd
 port 2 nsew power default
 flabel metal4 s 0 20 10 30 0 FreeSans 800 0 0 0 reset
 port 3 nsew signal input
+flabel metal3 s 290 0 300 10 0 FreeSans 160 0 0 0 col_select
+port 4 nsew
+flabel metal2 s 20 410 40 430 0 FreeSans 160 0 0 0 signal
+port 5 nsew
 << end >>

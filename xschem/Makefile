@@ -17,11 +17,6 @@ lvs: $(LVS_FILES)
 	cp lvs/ip_column_switch.lvs.spice lvs/ip_column_switch_first.lvs.spice
 	sed -i 's/ip_column_switch/ip_column_switch_first/g' lvs/ip_column_switch_first.lvs.spice
 
-	sed -i -e '/col_select/! s/^\.subckt ip_pixel_nd2ps .*/& col_select/' \
-	       -e '/col_select/! s/^\*\.PININFO .*/& col_select:I/' \
-	       lvs/ip_pixel_nd2ps.lvs.spice
-
-
 lvs/%.lvs.spice: %.sch
 	xschem -x -q $< --command "set lvs_netlist 0; set top_is_subckt 1; xschem netlist -file $*.lvs.spice"
 	mv simulation/$*.lvs.spice lvs/$*.lvs.spice
