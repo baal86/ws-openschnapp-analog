@@ -1,3 +1,3 @@
 | units: 0.5 tech: gf180mcuD format: MIT
-x row_read vss l=0 w=0 x=196 y=536 diode_nd2ps_06v0
-R vss 54
+x row_read vss l=0 w=0 x=200 y=540 diode_nd2ps_03v3
+R vss 51

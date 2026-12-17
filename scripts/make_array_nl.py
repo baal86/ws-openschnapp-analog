@@ -57,7 +57,7 @@ with open(f"src/ip_pixel_array.nl.v","w") as f:
     f.write(f"\n")
 
     for i in range(Y):
-        f.write(f"    ip_frame_right frame_right_{i}(.vss(VSS), .row_read(row_select[{i}]));\n")
+        f.write(f"    ip_frame_right frame_right_{i}(.vdd(VDD), .vss(VSS), .row_read(row_select[{i}]));\n")
     f.write(f"\n")
 
     for o in range(OUTPUTS):
@@ -68,7 +68,7 @@ with open(f"src/ip_pixel_array.nl.v","w") as f:
 
     for o in range(OUTPUTS):
         for x in range(X):
-            f.write(f"    ip_column_switch column_switch_{o}_{x}(.vss(VSS), .bus(sf_out[{o}]), .cl(col[{o*X+x}]), .en(col_select[{o*X+x}]));\n")
+            f.write(f"    ip_column_switch column_switch_{o}_{x}(.vdd(VDD), .vss(VSS), .bus(sf_out[{o}]), .cl(col[{o*X+x}]), .en(col_select[{o*X+x}]), .reset(col_reset[{o*X+x}]) );\n")
     f.write(f"\n")
 
     f.write(f"endmodule\n")

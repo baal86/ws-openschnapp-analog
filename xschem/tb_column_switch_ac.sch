@@ -1,9 +1,8 @@
-v {xschem version=3.4.8RC file_version=1.3}
+v {xschem version=3.4.7 file_version=1.2}
 G {}
 K {}
 V {}
 S {}
-F {}
 E {}
 B 2 460 -970 1260 -570 {flags=graph
 y2=1
@@ -76,6 +75,10 @@ N 1080 130 1080 150 {lab=GND}
 N 1080 40 1080 70 {lab=bus_parax}
 N 1010 130 1010 150 {lab=GND}
 N 1010 40 1010 70 {lab=bus_parax}
+N -110 -20 -100 -20 {lab=#net3}
+N 0 -70 0 -60 {lab=#net4}
+N 610 -20 620 -20 {lab=#net5}
+N 720 -70 720 -60 {lab=#net6}
 C {ip_column_switch.sym} 0 -20 0 0 {name=x1}
 C {gnd.sym} 0 -390 0 0 {name=l2 lab=GND}
 C {symbols/nfet3_03v3.sym} 0 -430 3 0 {name=M1
@@ -240,3 +243,7 @@ value=5p
 footprint=1206
 device="ceramic capacitor"}
 C {gnd.sym} 1010 150 0 0 {name=l14 lab=GND}
+C {noconn.sym} -110 -20 0 0 {name=l15}
+C {noconn.sym} 0 -70 1 0 {name=l16}
+C {noconn.sym} 610 -20 0 0 {name=l17}
+C {noconn.sym} 720 -70 1 0 {name=l18}

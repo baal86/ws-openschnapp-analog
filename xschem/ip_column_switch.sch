@@ -14,6 +14,9 @@ N -80 260 -0 260 {lab=vss}
 N 0 210 0 260 {lab=vss}
 N -60 210 -60 260 {lab=vss}
 N -60 0 -60 150 {lab=cl}
+N -140 -150 -80 -150 {lab=vdd}
+N -80 -150 0 -150 {lab=vdd}
+N -140 -120 -0 -120 {lab=reset}
 C {lab_wire.sym} -90 260 0 0 {name=p1 sig_type=std_logic lab=vss}
 C {lab_wire.sym} -110 0 0 0 {name=p2 sig_type=std_logic lab=cl}
 C {lab_wire.sym} 110 0 0 0 {name=p3 sig_type=std_logic lab=bus}
@@ -47,3 +50,9 @@ model=diode_nd2ps_03v3
 r_w=0.5u
 r_l=0.5u
 m=1}
+C {lab_wire.sym} -40 -150 0 0 {name=p5 sig_type=std_logic lab=vdd}
+C {iopin.sym} -140 -150 2 0 {name=p10 lab=vdd}
+C {noconn.sym} 0 -150 2 0 {name=l1}
+C {lab_wire.sym} -40 -120 0 0 {name=p11 sig_type=std_logic lab=reset}
+C {ipin.sym} -140 -120 0 0 {name=p12 lab=reset}
+C {noconn.sym} 0 -120 2 0 {name=l2}

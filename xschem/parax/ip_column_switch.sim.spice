@@ -1,28 +1,30 @@
 * NGSPICE file created from ip_column_switch_parax.ext - technology: gf180mcuD
 
-.subckt ip_column_switch_parax vss bus cl en
-X0 bus en cl vss nfet_06v0 ad=0.22p pd=1.88u as=0.22p ps=1.88u w=0.5u l=0.7u
-X1 cl en bus vss nfet_06v0 ad=0.22p pd=1.88u as=0.22p ps=1.88u w=0.5u l=0.7u
-D0 vss en diode_nd2ps_06v0 pj=2u area=0.25p
-C0 m1_200_270# m5_0_0# 0
-C1 m1_200_270# en 0.01723f
-C2 m1_200_270# cl 0
-C3 m1_200_270# bus 0.00786f
-C4 m4_0_0# m5_0_0# 0.15532f
-C5 m4_0_0# en 0.0037f
-C6 m4_0_0# cl 0.03358f
-C7 m4_0_0# bus 0.13088f
-C8 m5_0_0# en 0.12748f
-C9 m5_0_0# cl 0.06284f
-C10 m5_0_0# bus 0.43729f
-C11 en cl 0.22679f
-C12 en bus 1.68993f
-C13 cl bus 0.61461f
-C14 bus vss 1.1145f
-C15 cl vss 0.42157f
-C16 en vss 1.63627f
-C17 m5_0_0# vss 1.22167f ; **FLOATING
-C18 m4_0_0# vss 0.17932f ; **FLOATING
-C19 m1_200_270# vss 0.07548f ; **FLOATING
+.subckt ip_column_switch_parax vss bus cl en vdd reset
+D0 vss.t0 cl diode_nd2ps_03v3 pj=2u area=0.25p
+X0 bus en cl vss.t4 nfet_03v3 ad=0.22p pd=1.88u as=0.22p ps=1.88u w=0.5u l=0.7u
+X1 cl en bus vss.t4 nfet_03v3 ad=0.22p pd=1.88u as=0.22p ps=1.88u w=0.5u l=0.7u
+D1 vss.t2 en diode_nd2ps_03v3 pj=2u area=0.25p
+R0 vss.t0 vss.t4 46.4377
+R1 vss.t2 vss.t4 94.9174
+R2 vss.t2 vss.t0 91.7219
+R3 vss.t0 vss 12.4565
+R4 vss.t4 vss 12.7538
+R5 vss.t2 vss 12.5534
+C0 en cl 0.29311f
+C1 en bus 1.44112f
+C2 en reset 0.0028f
+C3 en vdd 0.09758f
+C4 cl bus 0.74588f
+C5 cl reset 0.03505f
+C6 cl vdd 0.08817f
+C7 bus reset 0.13088f
+C8 bus vdd 0.4523f
+C9 reset vdd 0.15532f
+C10 vdd vss 1.22753f
+C11 reset vss 0.17939f
+C12 bus vss 1.22666f
+C13 cl vss 0.8791f
+C14 en vss 2.09293f
 .ends
 

@@ -1,19 +1,26 @@
 | units: 0.5 tech: gf180mcuD format: MIT
-x a_200_900# vss l=0 w=0 x=200 y=900 diode_nd2ps_06v0
-x a_200_900# vdd a_258_744# vss s=61600,1576 d=61600,1576 l=380 w=700 x=466 y=360 nfet_06v0
-x reset vdd a_200_900# vss s=8784,408 d=8784,408 l=260 w=60 x=1356 y=414 nfet_06v0
-x vdd dummy a_258_744# vss s=8784,408 d=8784,408 l=140 w=60 x=264 y=544 nfet_06v0
-R reset 15
-= reset ip_pixel_nd2ps_0.reset
-C dummy0 2.7
-R dummy 20
-= dummy ip_pixel_nd2ps_0.cl
-C vdd0 5.3
-R vdd 91
-= vdd ip_pixel_nd2ps_0.vdd
-= vdd ip_pixel_nd2ps_0.read
+x ip_pixel_nd2ps_0.nfet_03v3_NXK54U_0.G vss l=0 w=0 x=160 y=900 diode_nd2ps_03v3
+x vdd dummy ip_pixel_nd2ps_0.nfet_03v3_RVD657_0.S vss s=6384,328 d=6384,328 l=140 w=60 x=266 y=536 nfet_03v3
+x reset vdd ip_pixel_nd2ps_0.nfet_03v3_NXK54U_0.G vss s=6384,328 d=6384,328 l=260 w=60 x=1358 y=416 nfet_03v3
+x ip_pixel_nd2ps_0.nfet_03v3_NXK54U_0.G vdd ip_pixel_nd2ps_0.nfet_03v3_RVD657_0.S vss s=61600,1576 d=61600,1576 l=380 w=700 x=468 y=352 nfet_03v3
 R vss 903
 = vss ip_pixel_nd2ps_0.vss
-R a_258_744# 77
-C a_200_900#0 3.1
-R a_200_900# 31
+R reset 15
+= reset ip_pixel_nd2ps_0.nfet_03v3_KNGVW9_0.G
+= reset ip_pixel_nd2ps_0.reset
+C dummy0 2.7
+R dummy 16
+= dummy ip_pixel_nd2ps_0.nfet_03v3_RVD657_0.D
+= dummy ip_pixel_nd2ps_0.cl
+C vdd0 5.3
+R vdd 87
+= vdd ip_pixel_nd2ps_0.nfet_03v3_KNGVW9_0.S
+= vdd ip_pixel_nd2ps_0.nfet_03v3_NXK54U_0.S
+= vdd ip_pixel_nd2ps_0.nfet_03v3_RVD657_0.G
+= vdd ip_pixel_nd2ps_0.vdd
+= vdd ip_pixel_nd2ps_0.read
+R ip_pixel_nd2ps_0.nfet_03v3_RVD657_0.S 72
+= ip_pixel_nd2ps_0.nfet_03v3_RVD657_0.S ip_pixel_nd2ps_0.nfet_03v3_NXK54U_0.D
+C ip_pixel_nd2ps_0.nfet_03v3_NXK54U_0.G0 3.4
+R ip_pixel_nd2ps_0.nfet_03v3_NXK54U_0.G 27
+= ip_pixel_nd2ps_0.nfet_03v3_NXK54U_0.G ip_pixel_nd2ps_0.nfet_03v3_KNGVW9_0.D
