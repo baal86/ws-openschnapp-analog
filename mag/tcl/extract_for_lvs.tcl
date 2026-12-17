@@ -10,10 +10,14 @@ if {[string match "*.gds" $project]} {
     load $project.mag
 }
 
-flatten
+set cell [file rootname [file tail $project]]
+flatten __flat
+load __flat
+cellname delete $cell
+cellname rename __flat $cell
 
 extract do local
-extract warn all 
+extract warn all
 extract unique notopports
 extract all
 

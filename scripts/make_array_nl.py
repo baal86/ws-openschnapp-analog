@@ -60,7 +60,7 @@ with open(f"src/ip_pixel_array.nl.v","w") as f:
             for y in range(Y):
                 f.write(f"    ip_pixel_nd2ps pixel_{i}_{x}_{y}(.vdd(VDD), .vss(VSS), .reset(col_reset[{i*X+x}]), .read(row_select[{y}]), .cl(col[{i*X+x}]), .col_select(col_select[{i*X+x}]));\n")
 
-        f.write(f"    ip_column_switch_first column_switch_first_{i}(.vdd(VDD), .vss(VSS), .bus(sf_out[{i}]), .cl(col[{i*X+x}]), .en(col_select[{i*X+x}]), .reset(col_reset[{i*X+x}]) );\n")    
+        f.write(f"    ip_column_switch_first column_switch_first_{i}(.vdd(VDD), .vss(VSS), .bus(sf_out[{i}]), .cl(col[{i*X}]), .en(col_select[{i*X}]), .reset(col_reset[{i*X}]) );\n")    
         for x in range(1,X):
             f.write(f"    ip_column_switch column_switch_{i}_{x}(.vdd(VDD), .vss(VSS), .bus(sf_out[{i}]), .cl(col[{i*X+x}]), .en(col_select[{i*X+x}]), .reset(col_reset[{i*X+x}]) );\n")
         f.write(f"\n")
