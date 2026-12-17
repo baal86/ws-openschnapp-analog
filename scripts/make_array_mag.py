@@ -1,7 +1,7 @@
 import time
 import yaml
 import hashlib
-ts=int(time.time())
+ts=0# int(time.time())
 
 #with open("config.yaml", "rb") as f:
 #    short_hash = hashlib.file_digest(f, "sha256").hexdigest()[:8]
