@@ -3,6 +3,7 @@ mag/*.report
 mag/*.lvs
 mag/*.lvs.spice
 mag/*.ext
+mag/cells/*.ext
 mag/ip_pixel_array.mag
 gds/
 lef/
