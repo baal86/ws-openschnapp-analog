@@ -1,13 +1,13 @@
 magic
 tech gf180mcuD
 magscale 1 5
-timestamp 1797508476
+timestamp 1797605006
 << pwell >>
-rect 6900 1950 8850 2000
-rect 15750 1700 16500 1750
-rect 16450 50 16500 1700
-rect 6900 0 8850 50
-rect 15750 0 16500 50
+rect 0 1750 16500 2000
+rect 1950 0 5500 50
+rect 6900 0 8900 1750
+rect 10800 0 14350 50
+rect 15700 0 16500 1750
 << psubdiff >>
 rect 6900 1990 8850 2000
 rect 6900 1960 6910 1990
@@ -172,7 +172,7 @@ rect 7600 110 7610 190
 rect 8190 110 8200 190
 rect 7600 50 8200 110
 rect 0 0 16500 50
-use ppolyf_u_1k_3VBTFY  ppolyf_u_1k_3VBTFY_0
+use ppolyf_u_1k_3VBTFY  ppolyf_u_1k_3VBTFY_0 cells
 timestamp 1790325955
 transform 0 -1 7911 1 0 950
 box -50 -811 50 811
