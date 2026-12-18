@@ -1,12 +1,12 @@
 magic
 tech gf180mcuD
 magscale 1 10
-timestamp 1790325955
+timestamp 1797595712
 << pwell >>
-rect -190 -600 190 600
-<< hvnmos >>
+rect -182 -592 182 592
+<< nmos >>
 rect -70 -524 70 476
-<< mvndiff >>
+<< ndiff >>
 rect -158 463 -70 476
 rect -158 -511 -145 463
 rect -99 -511 -70 463
@@ -15,7 +15,7 @@ rect 70 463 158 476
 rect 70 -511 99 463
 rect 145 -511 158 463
 rect 70 -524 158 -511
-<< mvndiffc >>
+<< ndiffc >>
 rect -145 -511 -99 463
 rect 99 -511 145 463
 << polysilicon >>
@@ -33,8 +33,15 @@ rect -145 463 -99 474
 rect -145 -522 -99 -511
 rect 99 463 145 474
 rect 99 -522 145 -511
+<< labels >>
+rlabel ndiffc -122 -24 -122 -24 0 D
+port 1 nsew
+rlabel ndiffc 122 -24 122 -24 0 S
+port 2 nsew
+rlabel polycontact 0 532 0 532 0 G
+port 3 nsew
 << properties >>
-string gencell nfet_06v0
+string gencell nfet_03v3
 string library gf180mcu
-string parameters w 5 l 0.7 m 1 nf 1 diffcov 100 polycov 100 guard 0 glc 0 grc 0 gtc 0 gbc 0 tbcov 100 rlcov 100 topc 1 botc 0 poverlap 0 doverlap 1 lmin 0.7 wmin 0.3 class mosfet full_metal 0 compatible {nfet_03v3 nfet_05v0 nfet_06v0 nfet_06v0_nvt}
+string parameters w 5 l 0.7 m 1 nf 1 diffcov 100 polycov 100 guard 0 glc 0 grc 0 gtc 0 gbc 0 tbcov 100 rlcov 100 topc 1 botc 0 poverlap 0 doverlap 1 lmin 0.28 wmin 0.22 class mosfet full_metal 0 viasrc 0 viadrn 0 viagate 0 viagb 0 viagr 0 viagl 0 viagt 0 doports 1 compatible {nfet_03v3 nfet_05v0 nfet_06v0 nfet_06v0_nvt}
 << end >>

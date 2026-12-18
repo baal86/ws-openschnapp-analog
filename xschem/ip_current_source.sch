@@ -1,9 +1,8 @@
-v {xschem version=3.4.8RC file_version=1.3}
+v {xschem version=3.4.7 file_version=1.2}
 G {}
 K {}
 V {}
 S {}
-F {}
 E {}
 N 150 -430 290 -430 {lab=src_a}
 N 70 -160 70 -100 {lab=refin}
@@ -43,7 +42,73 @@ C {ipin.sym} 290 -430 0 1 {name=p3 lab=src_a}
 C {lab_wire.sym} -70 -520 0 1 {name=p7 sig_type=std_logic lab=vss}
 C {lab_wire.sym} 60 -270 0 0 {name=p13 sig_type=std_logic lab=refin}
 C {ipin.sym} 660 -430 0 1 {name=p1 lab=src_b}
-C {symbols/nfet3_06v0.sym} 20 -100 0 1 {name=M8
+C {symbols/ppolyf_u_1k.sym} 0 -520 0 0 {name=R1
+W=1e-6
+L=42e-6
+model=ppolyf_u_1k
+spiceprefix=X
+m=1}
+C {symbols/nfet3_03v3.sym} 500 -270 0 0 {name=M1
+L=0.7u
+W=5u
+body=vss
+nf=1
+m=2
+ad="'int((nf+1)/2) * W/nf * 0.18u'"
+pd="'2*int((nf+1)/2) * (W/nf + 0.18u)'"
+as="'int((nf+2)/2) * W/nf * 0.18u'"
+ps="'2*int((nf+2)/2) * (W/nf + 0.18u)'"
+nrd="'0.18u / W'" nrs="'0.18u / W'"
+sa=0 sb=0 sd=0
+model=nfet_03v3
+spiceprefix=X
+}
+C {symbols/nfet3_03v3.sym} 130 -270 0 0 {name=M2
+L=0.7u
+W=5u
+body=vss
+nf=1
+m=2
+ad="'int((nf+1)/2) * W/nf * 0.18u'"
+pd="'2*int((nf+1)/2) * (W/nf + 0.18u)'"
+as="'int((nf+2)/2) * W/nf * 0.18u'"
+ps="'2*int((nf+2)/2) * (W/nf + 0.18u)'"
+nrd="'0.18u / W'" nrs="'0.18u / W'"
+sa=0 sb=0 sd=0
+model=nfet_03v3
+spiceprefix=X
+}
+C {symbols/nfet3_03v3.sym} 500 -100 0 0 {name=M3
+L=5u
+W=0.5u
+body=vss
+nf=1
+m=1
+ad="'int((nf+1)/2) * W/nf * 0.18u'"
+pd="'2*int((nf+1)/2) * (W/nf + 0.18u)'"
+as="'int((nf+2)/2) * W/nf * 0.18u'"
+ps="'2*int((nf+2)/2) * (W/nf + 0.18u)'"
+nrd="'0.18u / W'" nrs="'0.18u / W'"
+sa=0 sb=0 sd=0
+model=nfet_03v3
+spiceprefix=X
+}
+C {symbols/nfet3_03v3.sym} 130 -100 0 0 {name=M4
+L=5u
+W=0.5u
+body=vss
+nf=1
+m=1
+ad="'int((nf+1)/2) * W/nf * 0.18u'"
+pd="'2*int((nf+1)/2) * (W/nf + 0.18u)'"
+as="'int((nf+2)/2) * W/nf * 0.18u'"
+ps="'2*int((nf+2)/2) * (W/nf + 0.18u)'"
+nrd="'0.18u / W'" nrs="'0.18u / W'"
+sa=0 sb=0 sd=0
+model=nfet_03v3
+spiceprefix=X
+}
+C {symbols/nfet3_03v3.sym} 20 -100 0 1 {name=M5
 L=1u
 W=5u
 body=vss
@@ -55,72 +120,6 @@ as="'int((nf+2)/2) * W/nf * 0.18u'"
 ps="'2*int((nf+2)/2) * (W/nf + 0.18u)'"
 nrd="'0.18u / W'" nrs="'0.18u / W'"
 sa=0 sb=0 sd=0
-model=nfet_06v0
+model=nfet_03v3
 spiceprefix=X
 }
-C {symbols/nfet3_06v0.sym} 130 -270 0 0 {name=M5
-L=0.7u
-W=5u
-body=vss
-nf=1
-m=2
-ad="'int((nf+1)/2) * W/nf * 0.18u'"
-pd="'2*int((nf+1)/2) * (W/nf + 0.18u)'"
-as="'int((nf+2)/2) * W/nf * 0.18u'"
-ps="'2*int((nf+2)/2) * (W/nf + 0.18u)'"
-nrd="'0.18u / W'" nrs="'0.18u / W'"
-sa=0 sb=0 sd=0
-model=nfet_06v0
-spiceprefix=X
-}
-C {symbols/nfet3_06v0.sym} 500 -270 0 0 {name=M3
-L=0.7u
-W=5u
-body=vss
-nf=1
-m=2
-ad="'int((nf+1)/2) * W/nf * 0.18u'"
-pd="'2*int((nf+1)/2) * (W/nf + 0.18u)'"
-as="'int((nf+2)/2) * W/nf * 0.18u'"
-ps="'2*int((nf+2)/2) * (W/nf + 0.18u)'"
-nrd="'0.18u / W'" nrs="'0.18u / W'"
-sa=0 sb=0 sd=0
-model=nfet_06v0
-spiceprefix=X
-}
-C {symbols/nfet3_06v0.sym} 130 -100 0 0 {name=M4
-L=5u
-W=0.5u
-body=vss
-nf=1
-m=1
-ad="'int((nf+1)/2) * W/nf * 0.18u'"
-pd="'2*int((nf+1)/2) * (W/nf + 0.18u)'"
-as="'int((nf+2)/2) * W/nf * 0.18u'"
-ps="'2*int((nf+2)/2) * (W/nf + 0.18u)'"
-nrd="'0.18u / W'" nrs="'0.18u / W'"
-sa=0 sb=0 sd=0
-model=nfet_06v0
-spiceprefix=X
-}
-C {symbols/nfet3_06v0.sym} 500 -100 0 0 {name=M7
-L=5u
-W=0.5u
-body=vss
-nf=1
-m=1
-ad="'int((nf+1)/2) * W/nf * 0.18u'"
-pd="'2*int((nf+1)/2) * (W/nf + 0.18u)'"
-as="'int((nf+2)/2) * W/nf * 0.18u'"
-ps="'2*int((nf+2)/2) * (W/nf + 0.18u)'"
-nrd="'0.18u / W'" nrs="'0.18u / W'"
-sa=0 sb=0 sd=0
-model=nfet_06v0
-spiceprefix=X
-}
-C {symbols/ppolyf_u_1k_6p0.sym} 0 -520 0 0 {name=R5
-W=1e-6
-L=42e-6
-model=ppolyf_u_1k_6p0
-spiceprefix=X
-m=1}

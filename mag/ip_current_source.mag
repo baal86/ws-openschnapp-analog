@@ -1,7 +1,7 @@
 magic
 tech gf180mcuD
 magscale 1 5
-timestamp 1797494647
+timestamp 1797595712
 << pwell >>
 rect 0 450 1500 2000
 rect 0 400 900 450
@@ -57,16 +57,16 @@ rect 240 820 340 930
 rect 380 820 480 930
 rect 520 820 620 930
 rect 660 890 760 930
-rect 720 310 750 890
-rect 870 450 910 930
-rect 1010 910 1100 930
-rect 1010 880 1030 910
-rect 1080 880 1100 910
 rect 1260 920 1290 1010
 rect 1320 1080 1340 1090
 rect 1450 1080 1500 1950
 rect 1320 970 1500 1080
 rect 1380 920 1420 930
+rect 1010 910 1100 920
+rect 720 310 750 890
+rect 870 450 910 910
+rect 1010 880 1030 910
+rect 1080 880 1100 910
 rect 1260 890 1420 920
 rect 1010 450 1100 880
 rect 1220 860 1230 870
@@ -169,61 +169,61 @@ rect 200 120 500 250
 rect 200 90 250 120
 rect 330 90 500 120
 rect 200 0 500 90
-use nfet_06v0_PJ828U  M1
-timestamp 1790325955
-transform 0 -1 1020 1 0 200
-box -110 -300 110 300
-use nfet_06v0_EXM5W3  M2
-timestamp 1790325955
-transform 1 0 955 0 1 700
-box -95 -300 95 300
-use nfet_06v0_EXM5W3  M3
-timestamp 1790325955
-transform -1 0 1155 0 -1 1350
-box -95 -300 95 300
-use nfet_06v0_ULQ6TN  M4
-timestamp 1790325955
-transform 0 1 1355 -1 0 690
-box -310 -75 310 75
-use nfet_06v0_EXM5W3  M5
-timestamp 1790325955
-transform 1 0 1155 0 1 700
-box -95 -300 95 300
-use nfet_06v0_EXM5W3  M6
-timestamp 1790325955
-transform -1 0 955 0 -1 1350
-box -95 -300 95 300
-use nfet_06v0_ULQ6TN  M7
-timestamp 1790325955
-transform 0 1 1355 -1 0 1360
-box -310 -75 310 75
-use ppolyf_u_1k_6p0_L3QVMB  ppolyf_u_1k_6p0_L3QVMB_0
-timestamp 1790325955
-transform 1 0 290 0 1 491
-box -50 -361 50 361
-use ppolyf_u_1k_6p0_L3QVMB  ppolyf_u_1k_6p0_L3QVMB_1
-timestamp 1790325955
-transform 1 0 430 0 1 491
-box -50 -361 50 361
-use ppolyf_u_1k_6p0_L3QVMB  ppolyf_u_1k_6p0_L3QVMB_2
-timestamp 1790325955
-transform 1 0 570 0 1 491
-box -50 -361 50 361
-use ppolyf_u_1k_6p0_L3QVMB  ppolyf_u_1k_6p0_L3QVMB_3
-timestamp 1790325955
+use nfet_03v3_4AYEPQ  nfet_03v3_4AYEPQ_0
+timestamp 1797595467
+transform 0 -1 1016 1 0 196
+box -106 -296 106 296
+use nfet_03v3_HXPCB8  nfet_03v3_HXPCB8_0
+timestamp 1797595712
+transform -1 0 951 0 -1 1356
+box -91 -296 91 296
+use nfet_03v3_HXPCB8  nfet_03v3_HXPCB8_1
+timestamp 1797595712
+transform -1 0 1151 0 -1 1356
+box -91 -296 91 296
+use nfet_03v3_HXPCB8  nfet_03v3_HXPCB8_2
+timestamp 1797595712
+transform 1 0 951 0 1 686
+box -91 -296 91 296
+use nfet_03v3_HXPCB8  nfet_03v3_HXPCB8_3
+timestamp 1797595712
+transform 1 0 1151 0 1 686
+box -91 -296 91 296
+use nfet_03v3_KNTWPA  nfet_03v3_KNTWPA_0
+timestamp 1797595712
+transform 0 1 1351 -1 0 1356
+box -306 -71 306 71
+use nfet_03v3_KNTWPA  nfet_03v3_KNTWPA_3
+timestamp 1797595712
+transform 0 1 1351 -1 0 696
+box -306 -71 306 71
+use ppolyf_u_1k_L3QVMB  ppolyf_u_1k_L3QVMB_0
+timestamp 1797595362
 transform 1 0 290 0 1 1261
 box -50 -361 50 361
-use ppolyf_u_1k_6p0_L3QVMB  ppolyf_u_1k_6p0_L3QVMB_4
-timestamp 1790325955
+use ppolyf_u_1k_L3QVMB  ppolyf_u_1k_L3QVMB_1
+timestamp 1797595362
 transform 1 0 430 0 1 1261
 box -50 -361 50 361
-use ppolyf_u_1k_6p0_L3QVMB  ppolyf_u_1k_6p0_L3QVMB_5
-timestamp 1790325955
+use ppolyf_u_1k_L3QVMB  ppolyf_u_1k_L3QVMB_2
+timestamp 1797595362
 transform 1 0 570 0 1 1261
 box -50 -361 50 361
-use ppolyf_u_1k_6p0_L3QVMB  ppolyf_u_1k_6p0_L3QVMB_6
-timestamp 1790325955
+use ppolyf_u_1k_L3QVMB  ppolyf_u_1k_L3QVMB_3
+timestamp 1797595362
 transform 1 0 710 0 1 1261
+box -50 -361 50 361
+use ppolyf_u_1k_L3QVMB  ppolyf_u_1k_L3QVMB_4
+timestamp 1797595362
+transform 1 0 290 0 1 491
+box -50 -361 50 361
+use ppolyf_u_1k_L3QVMB  ppolyf_u_1k_L3QVMB_5
+timestamp 1797595362
+transform 1 0 430 0 1 491
+box -50 -361 50 361
+use ppolyf_u_1k_L3QVMB  ppolyf_u_1k_L3QVMB_6
+timestamp 1797595362
+transform 1 0 570 0 1 491
 box -50 -361 50 361
 << labels >>
 flabel metal5 240 80 340 130 0 FreeSans 160 180 0 0 vdd
