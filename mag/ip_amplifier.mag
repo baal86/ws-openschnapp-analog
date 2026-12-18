@@ -600,7 +600,7 @@ box -50 -661 50 661
 << labels >>
 flabel metal1 50 1600 600 1700 0 FreeSans 400 0 0 0 vss
 port 0 nsew power default
-flabel metal5 s 0 0 350 150 0 FreeSans 800 0 0 0 vdd
+flabel metal5 s 10 10 340 140 0 FreeSans 800 0 0 0 vdd
 port 1 nsew power default
 flabel metal3 4850 950 4950 1200 0 FreeSans 400 0 0 0 INP
 port 2 nsew signal input
