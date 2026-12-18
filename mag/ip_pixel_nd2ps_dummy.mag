@@ -1,6 +1,6 @@
 magic
 tech gf180mcuD
-timestamp 1797600173
+timestamp 1797600996
 << pwell >>
 rect 10 10 156 20
 << psubdiff >>
@@ -105,7 +105,7 @@ rect 0 28 300 70
 rect 0 22 162 28
 rect 168 22 300 28
 rect 0 0 300 22
-use ip_pixel_nd2ps ip_pixel_nd2ps_dd
+use ip_pixel_nd2ps  ip_pixel_nd2ps_dd
 timestamp 1797582730
 transform 1 0 0 0 1 20
 box 0 0 300 300
@@ -116,9 +116,9 @@ flabel metal4 s 10 570 40 590 0 FreeSans 160 0 0 0 vss
 port 1 nsew power default
 flabel metal4 s 10 510 40 530 0 FreeSans 160 0 0 0 vdd
 port 2 nsew power default
-flabel metal4 s 0 20 10 30 0 FreeSans 800 0 0 0 reset
+flabel metal4 s 2 12 8 18 0 FreeSans 160 0 0 0 reset
 port 3 nsew signal input
-flabel metal3 s 290 0 300 10 0 FreeSans 160 0 0 0 col_select
+flabel metal3 s 292 2 298 8 0 FreeSans 160 0 0 0 col_select
 port 4 nsew
 flabel metal2 s 25 414 35 425 0 FreeSans 160 0 0 0 signal
 port 5 nsew
