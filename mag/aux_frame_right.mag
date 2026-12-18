@@ -1,0 +1,36 @@
+magic
+tech gf180mcuD
+timestamp 1797582233
+<< psubdiff >>
+rect 0 0 10 300
+<< metal1 >>
+rect 0 0 100 300
+<< metal2 >>
+rect 60 10 100 40
+rect 0 8 30 10
+rect 0 2 22 8
+rect 28 2 30 8
+rect 0 0 30 2
+rect 40 8 100 10
+rect 40 2 42 8
+rect 48 2 100 8
+rect 40 0 100 2
+<< via2 >>
+rect 22 2 28 8
+rect 42 2 48 8
+<< metal3 >>
+rect 20 8 50 10
+rect 20 2 22 8
+rect 28 2 42 8
+rect 48 2 50 8
+rect 20 0 50 2
+<< metal5 >>
+rect 0 0 100 300
+<< labels >>
+flabel metal2 s 60 0 100 40 0 FreeSans 160 0 0 0 row_read
+port 0 nsew
+flabel metal1 s 60 260 100 300 0 FreeSans 160 0 0 0 vss
+port 1 nsew
+flabel metal5 s 10 280 20 290 0 FreeSans 160 0 0 0 vdd
+port 2 nsew
+<< end >>

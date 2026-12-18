@@ -1,6 +1,6 @@
 magic
 tech gf180mcuD
-timestamp 1797494402
+timestamp 1797582847
 << pwell >>
 rect 10 10 156 20
 << psubdiff >>
@@ -59,6 +59,9 @@ rect 180 360 240 510
 rect 180 340 190 360
 rect 230 340 240 360
 rect 180 330 240 340
+rect 110 86 166 106
+rect 156 74 166 86
+rect 160 66 166 74
 rect 160 28 170 30
 rect 160 22 162 28
 rect 168 22 170 28
@@ -95,12 +98,15 @@ rect 180 360 240 370
 rect 180 340 190 360
 rect 230 340 240 360
 rect 180 320 240 340
-rect 0 28 300 320
+rect 0 102 300 320
+rect 0 70 114 102
+rect 164 70 300 102
+rect 0 28 300 70
 rect 0 22 162 28
 rect 168 22 300 28
 rect 0 0 300 22
 use ip_pixel_nd2ps  ip_pixel_nd2ps_0
-timestamp 1797502321
+timestamp 1797582730
 transform 1 0 0 0 1 20
 box 0 0 300 300
 << labels >>

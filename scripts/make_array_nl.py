@@ -44,23 +44,18 @@ with open(f"src/ip_pixel_array.nl.v","w") as f:
     f.write(f"    wire [{OUTPUTS*X-1}:0] col;\n")
     f.write(f"\n")
 
-    f.write(f"    // === ROW SELECT ===\n")
-    for j in range(Y):
-        f.write(f"    ip_frame_right frame_right_{j}(.vdd(VDD), .vss(VSS), .row_read(row_select[{j}]));\n")
-    f.write(f"\n")
-
     for i in range(OUTPUTS):
         f.write(f"    // === OUTPUT{i} ===\n")
         f.write(f"    ip_sigproc sigproc_{i}(.vdd(VDD), .vss(VSS), .REF(dummy[{i}]), .SIG(sf_out[{i}]), .OUTP(buf_out[{i}]));\n")
         f.write(f"    ip_current_source current_source_{i}(.vdd(VDD), .vss(VSS), .src_a(sf_out[{i}]), .src_b(dummy[{i}]));\n")
         f.write(f"    ip_pixel_nd2ps_dummy dummy_pixel_{i}(.vdd(VDD), .vss(VSS), .dummy(dummy[{i}]), .signal(sf_out[{i}]), .reset(col_reset[{i*X+1}]), .col_select(col_select[{i*X+1}]));\n")
         f.write(f"\n")
-        
+
         for x in range(X):
             for y in range(Y):
                 f.write(f"    ip_pixel_nd2ps pixel_{i}_{x}_{y}(.vdd(VDD), .vss(VSS), .reset(col_reset[{i*X+x}]), .read(row_select[{y}]), .cl(col[{i*X+x}]), .col_select(col_select[{i*X+x}]));\n")
 
-        f.write(f"    ip_column_switch_first column_switch_first_{i}(.vdd(VDD), .vss(VSS), .bus(sf_out[{i}]), .cl(col[{i*X}]), .en(col_select[{i*X}]), .reset(col_reset[{i*X}]) );\n")    
+        f.write(f"    ip_column_switch_first column_switch_first_{i}(.vdd(VDD), .vss(VSS), .bus(sf_out[{i}]), .cl(col[{i*X}]), .en(col_select[{i*X}]), .reset(col_reset[{i*X}]) );\n")
         for x in range(1,X):
             f.write(f"    ip_column_switch column_switch_{i}_{x}(.vdd(VDD), .vss(VSS), .bus(sf_out[{i}]), .cl(col[{i*X+x}]), .en(col_select[{i*X+x}]), .reset(col_reset[{i*X+x}]) );\n")
         f.write(f"\n")

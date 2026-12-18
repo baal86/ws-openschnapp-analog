@@ -30,10 +30,10 @@ COLUMN_SW_HEIGHT= int(config["column_switch"]["height"] / SCALE)
 BB = (0, -400, X*OUTPUTS*PITCH+100, Y*PITCH+60+600)
 
 ROT = config.get("rotate", 0) % 360          # 0, 90, 180 or 270 (CCW)
-_R =    {  
-            0:      ( 1,  0,  0,  1 ), 
+_R =    {
+            0:      ( 1,  0,  0,  1 ),
             90:     ( 0, -1,  1,  0 ),
-            180:    (-1,  0,  0, -1 ), 
+            180:    (-1,  0,  0, -1 ),
             270:    ( 0,  1, -1,  0 )
         }[ROT]
 
