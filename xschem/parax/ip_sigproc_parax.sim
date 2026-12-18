@@ -125,7 +125,7 @@ C vdd0 184.4
 R vdd 10988
 = vdd X2.vdd
 = vdd X1.vdd
-R vss 5041
+R vss 5328
 = vss X2.vss
 = vss X1.vss
 R a_31922_700# 4000

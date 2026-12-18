@@ -1,31 +1,48 @@
 | units: 0.5 tech: gf180mcuD format: MIT
-x a_1040_382# a_1040_1582# a_760_260# vss s=24400,644 d=24400,644 l=1200 w=200 x=1040 y=382 ppolyf_u_1k_6p0
-x a_1320_1800# a_1752_876# vss vss s=8800,376 d=8800,376 l=1000 w=100 x=2636 y=880 nfet_06v0
-x a_760_1922# a_480_3122# a_760_1582# vss s=24400,644 d=24400,644 l=1200 w=200 x=760 y=1922 ppolyf_u_1k_6p0
-x a_1320_1800# src_b a_1752_2224# vss s=88000,2176 d=88000,2176 l=140 w=1000 x=2240 y=2224 nfet_06v0
-x a_480_1922# a_480_3122# a_480_1582# vss s=24400,644 d=24400,644 l=1200 w=200 x=480 y=1922 ppolyf_u_1k_6p0
-x a_760_382# a_760_1582# a_760_260# vss s=24400,644 d=24400,644 l=1200 w=200 x=760 y=382 ppolyf_u_1k_6p0
-x a_1320_1800# src_a a_1752_876# vss s=88000,2176 d=88000,2176 l=140 w=1000 x=2240 y=876 nfet_06v0
-x a_1320_1800# vss a_1320_1800# vss s=88000,2176 d=88000,2176 l=200 w=1000 x=1564 y=300 nfet_06v0
-x a_1320_1800# vss a_1752_2224# vss s=8800,376 d=8800,376 l=1000 w=100 x=2636 y=2220 nfet_06v0
-x a_480_382# a_480_1582# vdd vss s=24400,644 d=24400,644 l=1200 w=200 x=480 y=382 ppolyf_u_1k_6p0
-x a_1320_1800# a_1752_876# src_a vss s=88000,2176 d=88000,2176 l=140 w=1000 x=1840 y=876 nfet_06v0
-x a_1320_1922# a_1040_3122# a_1320_1800# vss s=24400,644 d=24400,644 l=1200 w=200 x=1320 y=1922 ppolyf_u_1k_6p0
-x a_1320_1800# a_1752_2224# src_b vss s=88000,2176 d=88000,2176 l=140 w=1000 x=1840 y=2224 nfet_06v0
-x a_1040_1922# a_1040_3122# a_1040_1582# vss s=24400,644 d=24400,644 l=1200 w=200 x=1040 y=1922 ppolyf_u_1k_6p0
-C src_a0 5.0
+x a_760_1922# a_480_3122# a_760_1582# vss s=24400,644 d=24400,644 l=1200 w=200 x=760 y=1922 ppolyf_u_1k
+x nfet_03v3_KNTWPA_3.G nfet_03v3_KNTWPA_3.S src_a vss s=88000,2176 d=88000,2176 l=140 w=1000 x=1832 y=848 nfet_03v3
+x nfet_03v3_KNTWPA_3.G nfet_03v3_KNTWPA_0.D src_b vss s=88000,2176 d=88000,2176 l=140 w=1000 x=1832 y=2236 nfet_03v3
+x a_480_1922# a_480_3122# a_480_1582# vss s=24400,644 d=24400,644 l=1200 w=200 x=480 y=1922 ppolyf_u_1k
+x a_760_382# a_760_1582# a_760_260# vss s=24400,644 d=24400,644 l=1200 w=200 x=760 y=382 ppolyf_u_1k
+x nfet_03v3_KNTWPA_3.G nfet_03v3_KNTWPA_3.S vss vss s=8800,376 d=8800,376 l=1000 w=100 x=2628 y=892 nfet_03v3
+x nfet_03v3_KNTWPA_3.G vss nfet_03v3_KNTWPA_3.G vss s=88000,2176 d=88000,2176 l=200 w=1000 x=1556 y=292 nfet_03v3
+x nfet_03v3_KNTWPA_3.G src_b nfet_03v3_KNTWPA_0.D vss s=88000,2176 d=88000,2176 l=140 w=1000 x=2232 y=2236 nfet_03v3
+x nfet_03v3_KNTWPA_3.G vss nfet_03v3_KNTWPA_0.D vss s=8800,376 d=8800,376 l=1000 w=100 x=2628 y=2212 nfet_03v3
+x a_480_382# a_480_1582# vdd vss s=24400,644 d=24400,644 l=1200 w=200 x=480 y=382 ppolyf_u_1k
+x nfet_03v3_KNTWPA_3.G src_a nfet_03v3_KNTWPA_3.S vss s=88000,2176 d=88000,2176 l=140 w=1000 x=2232 y=848 nfet_03v3
+x a_1320_1922# a_1040_3122# nfet_03v3_KNTWPA_3.G vss s=24400,644 d=24400,644 l=1200 w=200 x=1320 y=1922 ppolyf_u_1k
+x a_1040_1922# a_1040_3122# a_1040_1582# vss s=24400,644 d=24400,644 l=1200 w=200 x=1040 y=1922 ppolyf_u_1k
+x a_1040_382# a_1040_1582# a_760_260# vss s=24400,644 d=24400,644 l=1200 w=200 x=1040 y=382 ppolyf_u_1k
+C src_a0 5.2
 R src_a 162
-R vdd 13
+= src_a nfet_03v3_HXPCB8_2.S
+= src_a nfet_03v3_HXPCB8_3.D
+C vdd0 4.8
+R vdd 14
 R src_b 159
-R vss 1064
+= src_b nfet_03v3_HXPCB8_0.D
+= src_b nfet_03v3_HXPCB8_1.S
+R vss 1062
+= vss nfet_03v3_4AYEPQ_0.D
+= vss nfet_03v3_KNTWPA_0.S
+= vss nfet_03v3_KNTWPA_3.D
 R a_1040_382# 6000
 R a_760_260# 47
 R a_760_382# 6000
 R a_480_382# 6000
-R a_1752_876# 182
+R nfet_03v3_KNTWPA_3.S 182
+= nfet_03v3_KNTWPA_3.S nfet_03v3_HXPCB8_2.D
+= nfet_03v3_KNTWPA_3.S nfet_03v3_HXPCB8_3.S
 R a_1320_1922# 6000
-C a_1320_1800#0 6.0
-R a_1320_1800# 524
+C nfet_03v3_KNTWPA_3.G0 6.0
+R nfet_03v3_KNTWPA_3.G 524
+= nfet_03v3_KNTWPA_3.G nfet_03v3_4AYEPQ_0.G
+= nfet_03v3_KNTWPA_3.G nfet_03v3_4AYEPQ_0.S
+= nfet_03v3_KNTWPA_3.G nfet_03v3_HXPCB8_0.G
+= nfet_03v3_KNTWPA_3.G nfet_03v3_HXPCB8_1.G
+= nfet_03v3_KNTWPA_3.G nfet_03v3_HXPCB8_2.G
+= nfet_03v3_KNTWPA_3.G nfet_03v3_HXPCB8_3.G
+= nfet_03v3_KNTWPA_3.G nfet_03v3_KNTWPA_0.G
 R a_1040_1582# 46
 R a_1040_1922# 6000
 R a_1040_3122# 47
@@ -34,4 +51,6 @@ R a_760_1922# 6000
 R a_480_1582# 46
 R a_480_1922# 6000
 R a_480_3122# 47
-R a_1752_2224# 182
+R nfet_03v3_KNTWPA_0.D 182
+= nfet_03v3_KNTWPA_0.D nfet_03v3_HXPCB8_0.S
+= nfet_03v3_KNTWPA_0.D nfet_03v3_HXPCB8_1.D

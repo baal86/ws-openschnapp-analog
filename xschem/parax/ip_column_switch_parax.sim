@@ -1,16 +1,13 @@
 | units: 0.5 tech: gf180mcuD format: MIT
-x cl vss l=0 w=0 x=1450 y=220 diode_nd2ps_03v3
-x en cl bus vss s=8800,376 d=8800,376 l=140 w=100 x=462 y=118 nfet_03v3
-x en bus cl vss s=8800,376 d=8800,376 l=140 w=100 x=852 y=118 nfet_03v3
-x en vss l=0 w=0 x=2060 y=220 diode_nd2ps_03v3
-R bus 38
-= bus nfet_03v3_DA67AK_0.D
-= bus nfet_03v3_DA67AK_1.S
+x en cl bus vss s=8800,376 d=13400,360 l=140 w=100 x=632 y=176 nfet_03v3
+x en bus cl vss s=13400,360 d=8800,376 l=140 w=100 x=992 y=176 nfet_03v3
 R cl 40
-= cl nfet_03v3_DA67AK_0.S
-= cl nfet_03v3_DA67AK_1.D
-C en0 2.1
-R en 51
+= cl nfet_03v3_DA67AK_0.D
+= cl nfet_03v3_DA67AK_1.S
+R bus 17
+= bus nfet_03v3_DA67AK_0.S
+= bus nfet_03v3_DA67AK_1.D
+R en 50
 = en nfet_03v3_DA67AK_0.G
 = en nfet_03v3_DA67AK_1.G
-R vss 284
+R vss 248
