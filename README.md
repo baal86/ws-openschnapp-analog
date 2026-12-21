@@ -81,14 +81,15 @@ of scaling an existing layout.
 ## IP library organisation
 
 - `technologies/<technology>/technology.yaml`: Magic technology name, file
-  coordinate unit, and logical-layer to Magic-layer map. Optional `pdk`,
+  coordinate unit. Optional `pdk`,
   `magic.rcfile`, and `netgen_setup` select PDK installation paths (relative
   to PDK_ROOT or absolute). Defaults match the open_pdks directory convention.
 - `technologies/<technology>/<family>/family.yaml`: architecture, X/Y pixel
   pitch, supply voltages,
   physical cell footprints, macro access windows, and Liberty integration
   estimates. Optional cell `pins` maps architecture pin names to physical
-  schematic pin names. Cell geometry and access windows use micrometres.
+  schematic pin names. Cell geometry and access windows use micrometres;
+  each access window specifies its actual Magic layer name.
 - `technologies/<technology>/<family>/mag/`: source layout cells and Magic
   startup file. The optional family `layout_dir` selects another source path.
 - `technologies/<technology>/<family>/xschem/`: source schematics and

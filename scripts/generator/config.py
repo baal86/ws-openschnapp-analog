@@ -45,7 +45,6 @@ def nm(value):
 class Technology:
     name: str
     unit_nm: int
-    layers: dict
     pdk: str
     magicrc: str
     netgen_setup: str
@@ -110,7 +109,7 @@ def load_family(technology, family, technology_root=None):
     fpath = root / technology / family / "family.yaml"
     f = read_yaml(fpath)
     pdk = identifier(t.get("pdk", technology))
-    tech = Technology(identifier(t["magic"]["name"]), nm(t["magic"]["unit_um"]), t["layers"],
+    tech = Technology(identifier(t["magic"]["name"]), nm(t["magic"]["unit_um"]),
                       pdk, t["magic"].get("rcfile", f"{pdk}/libs.tech/magic/{pdk}.magicrc"),
                       t.get("netgen_setup", f"{pdk}/libs.tech/netgen/{pdk}_setup.tcl"))
     if tech.unit_nm <= 0:
@@ -160,7 +159,7 @@ def load_config(path, technology_root=None):
             rect = tuple(map(nm, a["rect_um"]))
             if len(rect) != 4 or not (0 <= rect[0] < rect[2] <= size[0] and 0 <= rect[1] < rect[3] <= size[1]):
                 raise ValueError(f"{role}.{port}: access window outside footprint")
-            accesses[port] = Access(tech.layers[a["layer"]], rect)
+            accesses[port] = Access(identifier(a["layer"]), rect)
         for value in (*size, *(v for a in accesses.values() for v in a.rect)):
             tech.units(value)
         cells[role] = Cell(identifier(definition["name"]), size, accesses,
