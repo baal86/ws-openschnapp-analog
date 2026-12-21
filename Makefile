@@ -1,40 +1,40 @@
 CONFIG ?= config.yaml
 PYTHON ?= python
+BUILD_DIR ?= build
+TECHNOLOGY_ROOT ?= technologies
+PROJECT_NAME ?=
+TECHNOLOGY ?=
+FAMILY ?=
+GEN = $(PYTHON) scripts/generate.py --config "$(CONFIG)" --output "$(BUILD_DIR)" --technology-root "$(TECHNOLOGY_ROOT)"
+EDA_GEN = $(GEN) $(if $(strip $(PROJECT_NAME)),--project-name "$(PROJECT_NAME)") $(if $(strip $(TECHNOLOGY)),--technology "$(TECHNOLOGY)") $(if $(strip $(FAMILY)),--family "$(FAMILY)")
 
-.PHONY: all dirs mag verilog lib gds clean lvs
+.NOTPARALLEL:
+.PHONY: all generate mag verilog lib prepare-eda gds lvs gdslvs drc magic clean
+all: gds lvs
 
-all: gds verilog lib lvs
+generate:
+	$(GEN)
 
-dirs:
-	mkdir -p src gds lef lib
+mag:
+	$(GEN) --views mag
 
-ifneq ($(abspath $(CONFIG)),$(abspath config.yaml))
-.PHONY: config.yaml
-config.yaml: $(CONFIG)
-	cmp -s $< $@ || cp $< $@
-endif
+verilog:
+	$(GEN) --views v nl
 
+lib:
+	$(GEN) --views lib
 
-mag: config.yaml | dirs
-	$(PYTHON) scripts/make_array_mag.py
+prepare-eda:
+	$(EDA_GEN)
 
-verilog: config.yaml | dirs
-	$(PYTHON) scripts/make_array_v.py
-	$(PYTHON) scripts/make_array_nl.py
+gds lvs drc: prepare-eda
+	$(EDA_GEN) --eda $@
 
-lib: config.yaml | dirs
-	$(PYTHON) scripts/make_array_lib.py
+gdslvs: gds
+	$(EDA_GEN) --eda gdslvs
 
-gds: mag
-	$(MAKE) -C mag cleangds gds
-
-lvs: mag verilog
-	$(MAKE) -C mag cleanlvs lvs
+magic:
+	$(EDA_GEN) --eda magic
 
 clean:
-	rm -rf src gds lef lib
-	rm -f mag/ip_pixel_array.mag
-	$(MAKE) -C mag cleangds
-ifneq ($(abspath $(CONFIG)),$(abspath config.yaml))
-	rm -f config.yaml
-endif
+	$(PYTHON) scripts/clean_build.py --output "$(BUILD_DIR)"

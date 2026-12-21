@@ -1,13 +1,21 @@
-mag/*.txt
-mag/*.report
-mag/*.lvs
-mag/*.lvs.spice
-mag/*.ext
-mag/cells/*.ext
-mag/ip_pixel_array.mag
-gds/
-lef/
-lib/
-src/
-xschem/simulation
+build/
 config.yaml
+__pycache__/
+*.pyc
+
+# Local artifacts from manual leaf-cell editing / verification.
+technologies/*/*/mag/*.ext
+technologies/*/*/mag/cells/**/*.ext
+technologies/*/*/mag/*.txt
+technologies/*/*/mag/*.report
+technologies/*/*/mag/*.lvs
+technologies/*/*/mag/*.lvs.spice
+technologies/*/*/mag/*.nodes
+technologies/*/*/xschem/simulation/
+
+# Legacy in-place builds from earlier generator versions.
+/mag/ip_pixel_array.mag
+/gds/
+/lef/
+/lib/
+/src/
