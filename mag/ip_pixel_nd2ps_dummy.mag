@@ -1,18 +1,18 @@
 magic
 tech gf180mcuD
-timestamp 1797605122
+timestamp 1797838568
 << pwell >>
 rect 0 310 300 400
 rect 0 20 10 310
 rect 0 10 156 20
 rect 0 0 300 10
 << psubdiff >>
-rect 0 20 2 320
 rect 0 398 300 400
 rect 0 392 14 398
 rect 294 392 300 398
 rect 0 390 300 392
 rect 0 320 10 390
+rect 0 20 2 320
 rect 0 10 10 20
 rect 0 0 300 10
 << psubdiffcont >>
@@ -43,10 +43,10 @@ rect 0 442 12 448
 rect 18 442 300 448
 rect 0 440 300 442
 rect 0 410 300 430
+rect 76 30 90 42
 << via2 >>
 rect 70 570 110 590
 rect 12 442 18 448
-rect 162 22 168 28
 << metal3 >>
 rect 60 590 120 600
 rect 60 570 70 590
@@ -63,19 +63,11 @@ rect 180 360 240 510
 rect 180 340 190 360
 rect 230 340 240 360
 rect 180 330 240 340
-rect 110 86 166 106
-rect 156 74 166 86
-rect 160 66 166 74
-rect 160 28 170 30
-rect 160 22 162 28
-rect 168 22 170 28
-rect 160 20 170 22
 rect 290 0 300 20
 << via3 >>
 rect 70 570 110 590
 rect 190 510 230 530
 rect 190 340 230 360
-rect 162 22 168 28
 << metal4 >>
 rect 0 590 300 600
 rect 0 570 70 590
@@ -90,27 +82,20 @@ rect 180 340 190 360
 rect 230 340 240 360
 rect 180 330 240 340
 rect 0 0 10 30
-rect 160 28 170 30
-rect 160 22 162 28
-rect 168 22 170 28
-rect 160 20 170 22
+rect 160 20 170 30
 << via4 >>
 rect 190 340 230 360
-rect 162 22 168 28
 << metal5 >>
 rect 180 360 240 370
 rect 180 340 190 360
 rect 230 340 240 360
 rect 180 320 240 340
-rect 0 102 300 320
-rect 0 70 114 102
-rect 164 70 300 102
-rect 0 28 300 70
+rect 0 28 300 320
 rect 0 22 162 28
 rect 168 22 300 28
 rect 0 0 300 22
 use ip_pixel_nd2ps  ip_pixel_nd2ps_dd
-timestamp 1797604700
+timestamp 1797838292
 transform 1 0 0 0 1 20
 box 0 0 300 300
 << labels >>
@@ -120,9 +105,9 @@ flabel metal4 s 10 570 40 590 0 FreeSans 160 0 0 0 vss
 port 1 nsew power default
 flabel metal4 s 10 510 40 530 0 FreeSans 160 0 0 0 vdd
 port 2 nsew power default
-flabel metal4 s 2 12 8 18 0 FreeSans 160 0 0 0 reset
+flabel metal4 s 2 12 8 18 0 FreeSans 160 0 0 0 col_select
 port 3 nsew signal input
-flabel metal3 s 292 2 298 8 0 FreeSans 160 0 0 0 col_select
+flabel metal3 s 292 2 298 8 0 FreeSans 160 0 0 0 reset
 port 4 nsew
 flabel metal2 s 25 414 35 425 0 FreeSans 160 0 0 0 signal
 port 5 nsew
