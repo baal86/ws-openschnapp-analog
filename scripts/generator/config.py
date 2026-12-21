@@ -93,10 +93,36 @@ class Config:
         return self.columns // self.outputs
 
 
+@dataclass(frozen=True)
+class FamilySelection:
+    technology: Technology
+    family: str
+    layout_dir: Path
+    schematic_dir: Path
+
+
+def load_family(technology, family, technology_root=None):
+    """Resolve source IP and PDK without requiring a sensor configuration."""
+    root = Path(technology_root or ROOT / "technologies").resolve()
+    for value in (technology, family):
+        identifier(value)
+    t = read_yaml(root / technology / "technology.yaml")
+    fpath = root / technology / family / "family.yaml"
+    f = read_yaml(fpath)
+    pdk = identifier(t.get("pdk", technology))
+    tech = Technology(identifier(t["magic"]["name"]), nm(t["magic"]["unit_um"]), t["layers"],
+                      pdk, t["magic"].get("rcfile", f"{pdk}/libs.tech/magic/{pdk}.magicrc"),
+                      t.get("netgen_setup", f"{pdk}/libs.tech/netgen/{pdk}_setup.tcl"))
+    if tech.unit_nm <= 0:
+        raise ValueError("Magic coordinate unit must be positive")
+    layout_dir = (fpath.parent / f.get("layout_dir", "mag")).resolve()
+    schematic_dir = (fpath.parent / f.get("schematic_dir", "xschem")).resolve()
+    return FamilySelection(tech, family, layout_dir, schematic_dir), f
+
+
 def load_config(path, technology_root=None):
     raw = read_yaml(path)
     legacy = "array" not in raw
-    root = Path(technology_root or ROOT / "technologies").resolve()
     if legacy:
         keys(raw, "pitch scale outputs columns rows rotate pixel bottom right column_switch sigproc current_source frame", "legacy config")
         technology, family = "gf180mcuD", "nd2ps_15um"
@@ -119,17 +145,8 @@ def load_config(path, technology_root=None):
         raise ValueError("Total columns must be divisible by outputs")
     if type(rotation) is not int or rotation % 90:
         raise ValueError("Rotation must be a multiple of 90 degrees")
-    for value in (technology, family):
-        identifier(value)
-    t = read_yaml(root / technology / "technology.yaml")
-    fpath = root / technology / family / "family.yaml"
-    f = read_yaml(fpath)
-    pdk = identifier(t.get("pdk", technology))
-    tech = Technology(identifier(t["magic"]["name"]), nm(t["magic"]["unit_um"]), t["layers"],
-                      pdk, t["magic"].get("rcfile", f"{pdk}/libs.tech/magic/{pdk}.magicrc"),
-                      t.get("netgen_setup", f"{pdk}/libs.tech/netgen/{pdk}_setup.tcl"))
-    if tech.unit_nm <= 0:
-        raise ValueError("Magic coordinate unit must be positive")
+    selection, f = load_family(technology, family, technology_root)
+    tech = selection.technology
     pitch = tuple(map(nm, f["pitch_um"]))
     if len(pitch) != 2 or min(pitch) <= 0:
         raise ValueError("Pitch must contain two positive dimensions")
@@ -167,8 +184,8 @@ def load_config(path, technology_root=None):
                 raise ValueError(f"Legacy {role}.{dim} differs from family footprint")
     for value in pitch:
         tech.units(value)
-    layout_dir = (fpath.parent / f.get("layout_dir", "mag")).resolve()
-    schematic_dir = (fpath.parent / f.get("schematic_dir", "xschem")).resolve()
+    layout_dir = selection.layout_dir
+    schematic_dir = selection.schematic_dir
     if name in {c.name for c in cells.values()}:
         raise ValueError("Macro name collides with an IP cell")
     for c in cells.values():

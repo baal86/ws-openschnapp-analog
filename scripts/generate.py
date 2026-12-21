@@ -10,7 +10,7 @@ import subprocess
 import sys
 import yaml
 
-from generator.config import ROOT, identifier, load_config
+from generator.config import ROOT, identifier, load_config, load_family
 from generator.nd2ps import compile_sensor
 from generator.backends import magic, verilog, liberty
 from generator.output import MARKER, MANAGED_DIRS, MANAGED_FILES, validate_output
@@ -27,10 +27,11 @@ def write_if_changed(path, content):
 
 def stage(c, output):
     output = validate_output(output, c.layout_dir, c.schematic_dir)
+    macro_name = getattr(c, "name", None)
     # Stage only source files required by the existing Magic/Netgen flow.
     sources = {}
     for src in c.layout_dir.glob("*.mag"):
-        if src.name == c.name + ".mag":
+        if macro_name and src.name == macro_name + ".mag":
             raise ValueError(f"Macro name collides with source layout: {src}")
         sources[Path("mag") / src.name] = src
     for src in (c.layout_dir / "cells").rglob("*.mag"):
@@ -44,10 +45,17 @@ def stage(c, output):
         sources[Path("xschem/lvs") / src.name] = src
     marker = output / MARKER
     identity = {"technology": c.technology.name, "family": c.family,
-                "name": c.name, "layout_dir": str(c.layout_dir), "schematic_dir": str(c.schematic_dir)}
+                "name": macro_name, "layout_dir": str(c.layout_dir), "schematic_dir": str(c.schematic_dir)}
     if marker.exists():
         previous = json.loads(marker.read_text())
-        if previous["identity"] != identity or set(previous["sources"]) != set(map(str,sources)):
+        previous_identity = previous["identity"]
+        if macro_name is None:
+            # Leaf-only builds do not know the macro name; retain an existing one.
+            identity["name"] = previous_identity["name"]
+        elif previous_identity["name"] is None:
+            # A leaf-only directory can subsequently host the configured macro.
+            previous_identity["name"] = macro_name
+        if previous_identity != identity or set(previous["sources"]) != set(map(str,sources)):
             raise ValueError("Staged family or source set changed; use a fresh build directory")
     elif output.exists():
         # A default build/ may also contain isolated build/<variant>/ directories.
@@ -105,21 +113,26 @@ def main(argv=None):
     parser.add_argument("--technology-root", type=Path)
     parser.add_argument("--views", nargs="+", choices=["mag","v","nl","lib"], default=["mag","v","nl","lib"])
     parser.add_argument("--project-name", help="Select a family layout cell instead of generating the array")
-    parser.add_argument("--eda", choices=["gds","lvs","gdslvs","drc"])
+    parser.add_argument("--technology", help="Select a technology directly for leaf-cell work")
+    parser.add_argument("--family", help="Select an IP family directly for leaf-cell work")
+    parser.add_argument("--eda", choices=["gds","lvs","gdslvs","drc","magic"])
     args = parser.parse_args(argv)
     try:
-        c = load_config(args.config,args.technology_root)
-        project = identifier(args.project_name) if args.project_name else c.name
-        leaf = project != c.name
+        direct = bool(args.technology or args.family)
+        if direct:
+            if not (args.technology and args.family and args.project_name):
+                raise ValueError("Direct family selection requires --technology, --family and --project-name")
+            c, _ = load_family(args.technology,args.family,args.technology_root)
+            project = identifier(args.project_name)
+            leaf = True
+        else:
+            c = load_config(args.config,args.technology_root)
+            project = identifier(args.project_name) if args.project_name else c.name
+            leaf = project != c.name
         if leaf and not (c.layout_dir / f"{project}.mag").is_file():
             raise ValueError(f"No layout cell {project!r} in {c.layout_dir}")
-        output = validate_output(args.output, c.layout_dir, c.schematic_dir)
+        output = args.output.resolve()
         if args.eda:
-            marker = output / MARKER
-            if not marker.is_file():
-                raise ValueError("Prepare the build before invoking EDA")
-            if not (output / "mag" / f"{project}.mag").is_file():
-                raise ValueError(f"Layout {project!r} is not staged; prepare the build first")
             env = dict(os.environ)
             if env.get("PDK") and env["PDK"] != c.technology.pdk:
                 raise ValueError("PDK environment disagrees with selected technology")
@@ -135,8 +148,28 @@ def main(argv=None):
                 raise ValueError(f"Missing PDK Magic startup: {env['ARRAY_MAGICRC']}")
             if args.eda in ("lvs","gdslvs") and not Path(env["ARRAY_NETGEN_SETUP"]).is_file():
                 raise ValueError(f"Missing PDK Netgen setup: {env['ARRAY_NETGEN_SETUP']}")
-            subprocess.run([os.environ.get("MAKE","make"),"-C",str(output/"mag"),
-                            f"PROJECT_NAME={project}",args.eda],env=env,check=True)
+            if args.eda == "magic":
+                if leaf:
+                    # Edit the authoritative source cell, never a staged copy.
+                    directory = c.layout_dir
+                else:
+                    # The array is generated IP; open its build copy.
+                    output = validate_output(output, c.layout_dir, c.schematic_dir)
+                    generate(c,compile_sensor(c),output,args.views)
+                    directory = output / "mag"
+                if not (directory / ".magicrc").is_file():
+                    raise ValueError(f"Missing family Magic startup file: {directory / '.magicrc'}")
+                subprocess.run(["magic","-d","CAIRO","-rcfile",".magicrc",f"{project}.mag"],
+                               cwd=directory,env=env,check=True)
+            else:
+                output = validate_output(output, c.layout_dir, c.schematic_dir)
+                marker = output / MARKER
+                if not marker.is_file():
+                    raise ValueError("Prepare the build before invoking EDA")
+                if not (output / "mag" / f"{project}.mag").is_file():
+                    raise ValueError(f"Layout {project!r} is not staged; prepare the build first")
+                subprocess.run([os.environ.get("MAKE","make"),"-C",str(output/"mag"),
+                                f"PROJECT_NAME={project}",args.eda],env=env,check=True)
         elif leaf:
             stage(c,output)
         else:

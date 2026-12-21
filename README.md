@@ -100,12 +100,16 @@ of scaling an existing layout.
 
 ### Working on leaf IP
 
-Open a source cell directly in Magic from its family directory:
+Open a source cell directly in Magic with its family's startup file:
 
 ```sh
-cd technologies/gf180mcuD/nd2ps_15um/mag
-magic -rcfile .magicrc ip_pixel_nd2ps.mag
+PROJECT_NAME=ip_sigproc make magic
 ```
+
+This opens the original layout in the family's source directory, not the
+staged copy in build/. With no PROJECT_NAME, make magic generates and
+opens the configured array in build/mag/. Manual edits to a generated
+array can be overwritten by subsequent generation.
 
 Xschem's existing family-local Makefile still regenerates the checked-in
 reference netlists and parasitic simulation snapshots. For ordinary leaf
@@ -122,8 +126,18 @@ PROJECT_NAME=ip_sigproc make gdslvs
 These commands refresh the copies of the family layout and reference
 netlists without generating the pixel array. Reports are written to
 `build/mag/` and GDS/LEF to `build/gds/` and `build/lef/`.
-Use CONFIG to select the appropriate family, if needed. With no
-PROJECT_NAME, the EDA targets operate on the configured array macro.
+Use CONFIG to select the appropriate family, if needed. Alternatively,
+select a family directly without a sensor configuration file:
+
+```sh
+make magic TECHNOLOGY=gf180mcuD FAMILY=nd2ps_15um PROJECT_NAME=ip_sigproc
+make lvs TECHNOLOGY=gf180mcuD FAMILY=nd2ps_15um PROJECT_NAME=ip_sigproc
+```
+
+Direct selection requires all three variables, ignores CONFIG, and works
+for magic, gds, lvs, gdslvs and drc. Use a separate BUILD_DIR when switching
+families, or clean the existing directory first. With no PROJECT_NAME,
+the EDA targets operate on the configured array macro.
 `make generate`, `make mag`, `make verilog` and `make lib` always generate
 the array views.
 

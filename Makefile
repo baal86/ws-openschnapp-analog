@@ -3,11 +3,13 @@ PYTHON ?= python
 BUILD_DIR ?= build
 TECHNOLOGY_ROOT ?= technologies
 PROJECT_NAME ?=
+TECHNOLOGY ?=
+FAMILY ?=
 GEN = $(PYTHON) scripts/generate.py --config "$(CONFIG)" --output "$(BUILD_DIR)" --technology-root "$(TECHNOLOGY_ROOT)"
-EDA_GEN = $(GEN) $(if $(strip $(PROJECT_NAME)),--project-name "$(PROJECT_NAME)")
+EDA_GEN = $(GEN) $(if $(strip $(PROJECT_NAME)),--project-name "$(PROJECT_NAME)") $(if $(strip $(TECHNOLOGY)),--technology "$(TECHNOLOGY)") $(if $(strip $(FAMILY)),--family "$(FAMILY)")
 
 .NOTPARALLEL:
-.PHONY: all generate mag verilog lib prepare-eda gds lvs gdslvs drc clean
+.PHONY: all generate mag verilog lib prepare-eda gds lvs gdslvs drc magic clean
 all: gds lvs
 
 generate:
@@ -30,6 +32,9 @@ gds lvs drc: prepare-eda
 
 gdslvs: gds
 	$(EDA_GEN) --eda gdslvs
+
+magic:
+	$(EDA_GEN) --eda magic
 
 clean:
 	$(PYTHON) scripts/clean_build.py --output "$(BUILD_DIR)"
