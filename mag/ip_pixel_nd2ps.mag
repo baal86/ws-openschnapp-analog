@@ -192,14 +192,14 @@ box -93 -61 93 61
 << labels >>
 flabel via1 10 360 40 390 0 FreeSans 800 0 0 0 vss
 port 1 nsew power default
-flabel metal2 s 110 10 140 40 0 FreeSans 800 0 0 0 read
+flabel metal2 s 110 10 140 40 0 FreeSans 800 0 0 0 row_select
 port 2 nsew signal input
-flabel metal3 60 110 90 140 0 FreeSans 800 0 0 0 cl
+flabel metal3 60 110 90 140 0 FreeSans 800 0 0 0 col
 port 3 nsew signal bidirectional
 flabel metal4 10 60 40 90 0 FreeSans 800 0 0 0 col_select
 port 4 nsew signal input
 flabel metal5 10 10 40 40 0 FreeSans 800 0 0 0 vdd
 port 5 nsew power default
-flabel metal3 s 1460 10 1490 40 0 FreeSans 800 0 0 0 reset
+flabel metal3 s 1460 10 1490 40 0 FreeSans 800 0 0 0 col_reset
 port 6 nsew signal bidirectional
 << end >>

@@ -4,7 +4,7 @@ K {}
 V {}
 S {}
 E {}
-N -80 -80 20 -80 {lab=reset}
+N -80 -80 20 -80 {lab=col_reset}
 N 60 60 60 120 {lab=vss}
 N 60 -50 60 0 {lab=siminj}
 N -80 -30 60 -30 {lab=siminj}
@@ -13,18 +13,18 @@ N 60 -30 160 -30 {lab=siminj}
 N 200 -190 200 -60 {lab=vdd}
 N 200 -0 200 20 {lab=sfout}
 N 200 20 340 20 {lab=sfout}
-N 400 20 440 20 {lab=cl}
-N -80 80 370 80 {lab=read}
-N 370 60 370 80 {lab=read}
+N 400 20 440 20 {lab=col}
+N -80 80 370 80 {lab=row_select}
+N 370 60 370 80 {lab=row_select}
 N -80 120 60 120 {lab=vss}
 N -80 -190 200 -190 {lab=vdd}
 N 60 -190 60 -160 {lab=vdd}
 N -80 -260 60 -260 {lab=col_select}
 C {iopin.sym} -80 -190 2 0 {name=p1 lab=vdd}
 C {iopin.sym} -80 120 2 0 {name=p2 lab=vss}
-C {ipin.sym} -80 -80 0 0 {name=p4 lab=reset}
-C {ipin.sym} -80 80 0 0 {name=p5 lab=read}
-C {opin.sym} 440 20 0 0 {name=p7 lab=cl
+C {ipin.sym} -80 -80 0 0 {name=p4 lab=col_reset}
+C {ipin.sym} -80 80 0 0 {name=p5 lab=row_select}
+C {opin.sym} 440 20 0 0 {name=p7 lab=col
 }
 C {lab_wire.sym} 280 20 0 0 {name=p8 sig_type=std_logic lab=sfout}
 C {lab_wire.sym} -20 -30 0 0 {name=p6 sig_type=std_logic lab=siminj}
