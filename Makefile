@@ -9,7 +9,7 @@ GEN = $(PYTHON) scripts/generate.py --config "$(CONFIG)" --output "$(BUILD_DIR)"
 EDA_GEN = $(GEN) $(if $(strip $(PROJECT_NAME)),--project-name "$(PROJECT_NAME)") $(if $(strip $(TECHNOLOGY)),--technology "$(TECHNOLOGY)") $(if $(strip $(FAMILY)),--family "$(FAMILY)")
 
 .NOTPARALLEL:
-.PHONY: all generate mag verilog lib prepare-eda gds lvs gdslvs drc magic klayout_drc gds2png clean
+.PHONY: all generate mag verilog lib prepare-eda gds lvs drc magic klayout_drc clean
 all: gds lvs
 
 generate:
@@ -30,7 +30,7 @@ prepare-eda:
 gds lvs drc: prepare-eda
 	$(EDA_GEN) --eda $@
 
-gdslvs klayout_drc gds2png: gds
+klayout_drc: gds
 	$(EDA_GEN) --eda $@
 
 magic:
