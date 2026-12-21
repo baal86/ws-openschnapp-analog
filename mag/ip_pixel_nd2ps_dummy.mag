@@ -7,6 +7,7 @@ rect 0 20 10 310
 rect 0 10 156 20
 rect 0 0 300 10
 << psubdiff >>
+rect 0 20 2 320
 rect 0 398 300 400
 rect 0 392 14 398
 rect 294 392 300 398
