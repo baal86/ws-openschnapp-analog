@@ -1,4 +1,6 @@
 """ND2PS architecture: physical abutment and independent logical connectivity."""
+from math import isfinite
+from .config import keys
 from .model import Macro, Placement, Port, Access
 
 
@@ -32,11 +34,26 @@ def compile_sensor(c):
         raise ValueError("Readout segment too narrow or remainder not tileable by top filler")
     width, height = c.columns * px, y * py
     top_y = height + sh
+    # Each column line drives every row; each row line spans all output segments.
+    # This is an effective per-pixel load, not a characterised RC model.
+    keys(c.liberty, "pixel_capacitance_ff max_transition_ns", "liberty")
+    pixel_caps = c.liberty["pixel_capacitance_ff"]
+    if not isinstance(pixel_caps, dict):
+        raise ValueError("liberty.pixel_capacitance_ff must be a mapping")
+    keys(pixel_caps, "col_reset col_select row_select", "liberty.pixel_capacitance_ff")
+
+    def input_bus(name, count, bus_type, pixels_per_bit):
+        cap = pixel_caps[name]
+        if type(cap) not in (int, float) or not isfinite(cap) or cap < 0:
+            raise ValueError(f"liberty.pixel_capacitance_ff.{name} must be finite and non-negative")
+        return Port(name, count, "input", bus_type=bus_type,
+                    capacitance_pf=cap * pixels_per_bit / 1000)
+
     macro = Macro(c, (0, -bh, width+rw, top_y+th), [
         Port("VSS", 1, "inout", "ground"), Port("VDD", 1, "inout", "power"),
-        Port("col_reset", c.columns, "input", bus_type="col_bus"),
-        Port("col_select", c.columns, "input", bus_type="col_bus"),
-        Port("row_select", y, "input", bus_type="row_bus"),
+        input_bus("col_reset", c.columns, "col_bus", y),
+        input_bus("col_select", c.columns, "col_bus", y),
+        input_bus("row_select", y, "row_bus", c.columns),
         Port("sf_out", outputs, "inout", bus_type="out_bus"),
         Port("buf_out", outputs, "inout", bus_type="out_bus"),
     ])

@@ -85,11 +85,9 @@ def liberty(m):
         lines.extend([f"bus ({p.name}) {{", f"  bus_type : {p.bus_type};",
                       f"  direction : {p.direction};"])
         if p.direction == "input":
-            cap = l[p.name+"_pf"]
-            if l.get("scale_with_array", False):
-                ratio = c.columns/l["reference_columns"] if p.name == "row_select" else c.rows/l["reference_rows"]
-                cap *= ratio
-            lines.extend([f"  capacitance : {cap:.9g}; /* estimated pF per bit */",
+            if p.capacitance_pf is None:
+                raise ValueError(f"Missing input capacitance for port {p.name}")
+            lines.extend([f"  capacitance : {p.capacitance_pf:.9g}; /* estimated pF per bit */",
                           f"  max_transition : {l['max_transition_ns']};"])
         else:
             lines.append("  capacitance : 0.0;")

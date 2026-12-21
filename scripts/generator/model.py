@@ -29,6 +29,7 @@ class Port:
     direction: str
     use: str = "signal"
     bus_type: str = ""
+    capacitance_pf: float | None = None  # total load per pin / bus bit
 
 
 @dataclass

@@ -35,12 +35,11 @@ cells:
       buf_out: {layer: metal2, rect_um: [162.5, 27.5, 164.5, 29.5]}
   top: {name: aux_frame_top, size_um: [15, 30]}
   bottom_right: {name: aux_frame_bottom_right, size_um: [5, 20]}
-# Provisional integration estimates, not characterised. Opt in to approximate
-# scaling relative to the reference dimensions using scale_with_array: true.
+# First-order estimates derived from the previous 256-column, 192-row array.
+# Effective capacitance per imaging pixel along each control line (fF).
 liberty:
-  reference_rows: 16
-  reference_columns: 48
-  col_reset_pf: 0.70
-  col_select_pf: 0.70
-  row_select_pf: 1.4
+  pixel_capacitance_ff:
+    col_reset: 3.645833333333  # 0.70 pF / 192 rows
+    col_select: 3.645833333333 # 0.70 pF / 192 rows
+    row_select: 5.46875       # 1.4 pF / 256 columns
   max_transition_ns: 5.0

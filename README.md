@@ -166,10 +166,20 @@ pixel-width current source and dummy and fixed compatible heights for the
 readout strip; a new architecture can implement different constraints.
 The top filler must tile the remaining segment width exactly.
 
-The Liberty values remain the original uncharacterised integration estimates
-by default. Set `scale_with_array: true` in the family's liberty section to
-enable a first-order proportional load estimate relative to reference_rows
-and reference_columns; this is not extracted or characterised timing data.
+The family defines effective control-line capacitance per pixel in
+`liberty.pixel_capacitance_ff` (femtofarads). The compiler automatically
+calculates the load of each input bus bit for the configured array:
+
+- `col_reset` and `col_select`: per-pixel capacitance multiplied by the number of rows.
+- `row_select`: per-pixel capacitance multiplied by the total number of columns,
+  across all video outputs.
+
+The Liberty writer converts these loads to pF per bit. The initial values
+are derived from 0.70 pF per column control line and 1.4 pF per row control
+line of the original 256-column, 192-row array. Scaling is always enabled;
+the estimates include wiring and peripheral loading only insofar as they
+were included in the original estimates and do not separately model fixed
+edge loads. They are not extracted or characterised timing data.
 
 ## Validation
 
