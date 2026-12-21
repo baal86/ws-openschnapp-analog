@@ -18,6 +18,11 @@ cells:
     size_um: [5, 15]
     access:
       row_select: {layer: metal2, rect_um: [3, 0, 5, 2]}
+  left:
+    name: aux_frame_left
+    size_um: [5, 15]
+    access:
+      row_select: {layer: metal2, rect_um: [0, 0, 2, 2]}
   column_switch: {name: ip_column_switch, size_um: [15, 3]}
   column_switch_first: {name: ip_column_switch_first, size_um: [15, 3]}
   current_source:
@@ -35,6 +40,7 @@ cells:
       buf_out: {layer: metal2, rect_um: [162.5, 27.5, 164.5, 29.5]}
   top: {name: aux_frame_top, size_um: [15, 30]}
   bottom_right: {name: aux_frame_bottom_right, size_um: [5, 20]}
+  bottom_left:  {name: aux_frame_bottom_left, size_um: [5, 20]}
 # First-order estimates derived from the previous 256-column, 192-row array.
 # Effective capacitance per imaging pixel along each control line (fF).
 liberty:

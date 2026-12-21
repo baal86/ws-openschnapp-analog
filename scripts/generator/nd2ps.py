@@ -16,13 +16,16 @@ def compile_sensor(c):
     require("pixel", c.pitch)
     bw, bh = cells["bottom"].size
     rw, rh = cells["right"].size
+    lw, lh = cells["left"].size
     sw, sh = cells["column_switch"].size
     tw, th = cells["top"].size
     require("bottom", (px, bh))
     require("right", (rw, py))
+    require("left", (lw, py))
     require("column_switch", (px, sh))
     require("column_switch_first", (px, sh))
     require("bottom_right", (rw, bh))
+    require("bottom_left", (lw, bh))
     for role in ("current_source", "dummy", "sigproc"):
         require(role, (cells[role].size[0], th))
     # Dummy control signals must abut the second column switch.
@@ -49,7 +52,7 @@ def compile_sensor(c):
         return Port(name, count, "input", bus_type=bus_type,
                     capacitance_pf=cap * pixels_per_bit / 1000)
 
-    macro = Macro(c, (0, -bh, width+rw, top_y+th), [
+    macro = Macro(c, (-lw, -bh, width+rw, top_y+th), [
         Port("VSS", 1, "inout", "ground"), Port("VDD", 1, "inout", "power"),
         input_bus("col_reset", c.columns, "col_bus", y),
         input_bus("col_select", c.columns, "col_bus", y),
@@ -65,7 +68,7 @@ def compile_sensor(c):
     for net in ("VSS", "VDD"):
         for role, yy in (("bottom", -bh), ("current_source", top_y)):
             a = cells[role].access[net]
-            rail = Access(a.layer, (0, yy+a.rect[1], width+rw, yy+a.rect[3]))
+            rail = Access(a.layer, (-lw, yy+a.rect[1], width+rw, yy+a.rect[3]))
             macro.shapes.append(rail)
             macro.label(net, rail)
     for o in range(outputs):
@@ -88,12 +91,20 @@ def compile_sensor(c):
             # Array index is a name, not a physical distance.
             place("top", f"frame_top_array_{o}", ox+used, top_y, nx=remain//tw,
                   dx=tw, ix=used//px, array=True)
+
+    left = place("left", "frame_left_array",  -lw, 0, ny=y, dy=py, array=True)
+    for i in range(y):
+        a = left.access("row_select")
+        x1,y1,x2,y2 = a.rect
+        macro.label(f"row_select[{i}]", Access(a.layer, (x1,y1+i*py,x2,y2+i*py)))
+            
     right = place("right", "frame_right_array", width, 0, ny=y, dy=py, array=True)
     for i in range(y):
         a = right.access("row_select")
         x1,y1,x2,y2 = a.rect
         macro.label(f"row_select[{i}]", Access(a.layer, (x1,y1+i*py,x2,y2+i*py)))
     place("bottom_right", "frame_bottom_right", width, -bh)
+    place("bottom_left",  "frame_bottom_left" , -lw, -bh)
     return macro
 
 
