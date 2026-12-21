@@ -121,25 +121,15 @@ def load_family(technology, family, technology_root=None):
 
 def load_config(path, technology_root=None):
     raw = read_yaml(path)
-    legacy = "array" not in raw
-    if legacy:
-        keys(raw, "pitch scale outputs columns rows rotate pixel bottom right column_switch sigproc current_source frame", "legacy config")
-        technology, family = "gf180mcuD", "nd2ps_15um"
-        rows = integer(raw["rows"], "rows")
-        outputs = integer(raw["outputs"], "outputs")
-        columns = integer(raw["columns"], "columns") * outputs
-        rotation = raw.get("rotate", 0)
-        name = "ip_pixel_array"
-    else:
-        keys(raw, "name technology family array layout", "config")
-        technology, family = raw["technology"], raw["family"]
-        a = raw["array"]
-        keys(a, "rows columns outputs", "array")
-        rows, columns, outputs = (integer(a[k], k) for k in ("rows", "columns", "outputs"))
-        layout = raw.get("layout", {})
-        keys(layout, "rotation", "layout")
-        rotation = layout.get("rotation", 0)
-        name = identifier(raw.get("name", "ip_pixel_array"))
+    keys(raw, "name technology family array layout", "config")
+    technology, family = raw["technology"], raw["family"]
+    a = raw["array"]
+    keys(a, "rows columns outputs", "array")
+    rows, columns, outputs = (integer(a[k], k) for k in ("rows", "columns", "outputs"))
+    layout = raw.get("layout", {})
+    keys(layout, "rotation", "layout")
+    rotation = layout.get("rotation", 0)
+    name = identifier(raw.get("name", "ip_pixel_array"))
     if columns % outputs:
         raise ValueError("Total columns must be divisible by outputs")
     if type(rotation) is not int or rotation % 90:
@@ -165,22 +155,6 @@ def load_config(path, technology_root=None):
         cells[role] = Cell(identifier(definition["name"]), size, accesses,
                            {identifier(k): identifier(v) for k,v in definition.get("pins", {}).items()})
 
-    if legacy:
-        for key, actual in (("pitch", pitch[0]), ("scale", tech.unit_nm)):
-            if nm(raw[key]) != actual:
-                raise ValueError(f"Legacy {key} differs from supported family; define a new IP family")
-        overrides = {"pixel": raw["pixel"]["ip"], "dummy": raw["pixel"]["ip_dummy"],
-                     "bottom": raw["bottom"]["ip"], "right": raw["right"]["ip"],
-                     "column_switch": raw["column_switch"]["ip"],
-                     "column_switch_first": raw["column_switch"]["ip_first"],
-                     "sigproc": raw["sigproc"]["ip"], "current_source": raw["current_source"]["ip"],
-                     "top": raw.get("frame", {}).get("top", {}).get("ip", cells["top"].name)}
-        for role, cell_name in overrides.items():
-            c = cells[role]
-            cells[role] = Cell(identifier(cell_name), c.size, c.access, c.pins)
-        for role, dim, axis in (("bottom", "height", 1), ("right", "width", 0), ("column_switch", "height", 1)):
-            if nm(raw[role][dim]) != cells[role].size[axis]:
-                raise ValueError(f"Legacy {role}.{dim} differs from family footprint")
     for value in pitch:
         tech.units(value)
     layout_dir = selection.layout_dir

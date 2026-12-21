@@ -51,10 +51,8 @@ Individual targets remain available: `mag`, `verilog`, `lib`, `gds`,
 python scripts/generate.py --config config.example.yaml
 ```
 
-For downstream LibreLane integration, prepend `build/` to the former
-macro artifact paths (or use the selected BUILD_DIR). Earlier generated
-root-level artifacts are not used by the new build and can be removed
-after checking that downstream configurations have migrated.
+For downstream LibreLane integration, use the macro artifact paths under
+`build/` (or the selected BUILD_DIR).
 
 ## Configuration
 
@@ -70,13 +68,10 @@ layout:
   rotation: 90
 ```
 
-**columns is the total number of imaging columns** in the new format, not
-columns per output. It must be divisible by outputs. Rotation is the
-counterclockwise rotation of the complete hard macro. The original flat
-configuration is still accepted; its columns parameter retains its original
-per-output meaning. Legacy geometric overrides
-must match the selected family's physical footprints; create a family instead
-of scaling an existing layout.
+**columns is the total number of imaging columns**, not columns per output.
+It must be divisible by outputs. Rotation is the counterclockwise rotation
+of the complete hard macro. The IP family specifies the pixel pitch and
+physical footprints; create another family instead of scaling existing IP.
 
 ## IP library organisation
 

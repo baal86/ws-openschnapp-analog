@@ -12,10 +12,3 @@ technologies/*/*/mag/*.lvs
 technologies/*/*/mag/*.lvs.spice
 technologies/*/*/mag/*.nodes
 technologies/*/*/xschem/simulation/
-
-# Legacy in-place builds from earlier generator versions.
-/mag/ip_pixel_array.mag
-/gds/
-/lef/
-/lib/
-/src/
