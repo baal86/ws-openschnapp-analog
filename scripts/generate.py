@@ -93,7 +93,7 @@ def generate(c, macro, output, views):
         write_if_changed(destination, render())
     resolved = {"name":c.name,"technology":c.technology.name,"family":c.family,
                 "array":{"rows":c.rows,"columns":c.columns,"outputs":c.outputs},
-                "layout":{"rotation":c.rotation}}
+                "layout":{"rotation":c.rotation,"row_select_side":c.row_select_side}}
     if set(views) != set(paths):
         (output/"manifest.json").unlink(missing_ok=True)
     if set(views) == set(paths):

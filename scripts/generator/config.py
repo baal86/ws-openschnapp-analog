@@ -82,6 +82,7 @@ class Config:
     columns: int
     outputs: int
     rotation: int
+    row_select_side: str
     pitch: tuple
     cells: dict
     supplies: dict
@@ -131,8 +132,11 @@ def load_config(path, technology_root=None):
     keys(a, "rows columns outputs", "array")
     rows, columns, outputs = (integer(a[k], k) for k in ("rows", "columns", "outputs"))
     layout = raw.get("layout", {})
-    keys(layout, "rotation", "layout")
+    keys(layout, "rotation row_select_side", "layout")
     rotation = layout.get("rotation", 0)
+    row_select_side = layout.get("row_select_side", "right")
+    if row_select_side not in ("left", "right"):
+        raise ValueError("layout.row_select_side must be left or right")
     name = identifier(raw.get("name", "ip_pixel_array"))
     if columns % outputs:
         raise ValueError("Total columns must be divisible by outputs")
@@ -174,5 +178,5 @@ def load_config(path, technology_root=None):
         if header != ["magic", f"tech {tech.name}"]:
             raise ValueError(f"{mag}: incompatible Magic technology")
     return Config(name, tech, family, f["architecture"], rows, columns, outputs,
-                  rotation % 360, pitch, cells, f["supplies"], f["liberty"],
+                  rotation % 360, row_select_side, pitch, cells, f["supplies"], f["liberty"],
                   layout_dir, schematic_dir)

@@ -92,17 +92,16 @@ def compile_sensor(c):
             place("top", f"frame_top_array_{o}", ox+used, top_y, nx=remain//tw,
                   dx=tw, ix=used//px, array=True)
 
-    left = place("left", "frame_left_array",  -lw, 0, ny=y, dy=py, array=True)
-    for i in range(y):
-        a = left.access("row_select")
+    # Always build both frames, but expose a single access per row.
+    for role, x0 in (("left", -lw), ("right", width)):
+        boundary = place(role, f"frame_{role}_array", x0, 0,
+                         ny=y, dy=py, array=True)
+        if role != c.row_select_side:
+            continue
+        a = boundary.access("row_select")
         x1,y1,x2,y2 = a.rect
-        macro.label(f"row_select[{i}]", Access(a.layer, (x1,y1+i*py,x2,y2+i*py)))
-            
-    right = place("right", "frame_right_array", width, 0, ny=y, dy=py, array=True)
-    for i in range(y):
-        a = right.access("row_select")
-        x1,y1,x2,y2 = a.rect
-        macro.label(f"row_select[{i}]", Access(a.layer, (x1,y1+i*py,x2,y2+i*py)))
+        for i in range(y):
+            macro.label(f"row_select[{i}]", Access(a.layer, (x1,y1+i*py,x2,y2+i*py)))
     place("bottom_right", "frame_bottom_right", width, -bh)
     place("bottom_left",  "frame_bottom_left" , -lw, -bh)
     return macro

@@ -68,12 +68,16 @@ array:
   outputs: 2
 layout:
   rotation: 90
+  row_select_side: right
 ```
 
 **columns is the total number of imaging columns**, not columns per output.
 It must be divisible by outputs. Rotation is the counterclockwise rotation
-of the complete hard macro. The IP family specifies the pixel pitch and
-physical footprints; create another family instead of scaling existing IP.
+of the complete hard macro. `row_select_side` selects `left` or `right`
+(default: `right`) in the unrotated coordinate system. Both boundary
+frames are always placed, but each row-select port is exposed only on
+the selected side. The IP family specifies the pixel pitch and physical
+footprints; create another family instead of scaling existing IP.
 
 ## IP library organisation
 
