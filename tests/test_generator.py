@@ -14,6 +14,7 @@ from generator.config import load_config, Technology, Cell, Access
 from generator.nd2ps import compile_sensor, connections
 from generator.backends import magic, verilog, liberty
 from generate import generate
+from clean_build import clean
 
 
 class GeneratorTests(unittest.TestCase):
@@ -112,6 +113,50 @@ class GeneratorTests(unittest.TestCase):
             generate(self.c,m,output,["mag","v","nl","lib"])
             self.assertEqual(mtime,path.stat().st_mtime_ns)
             self.assertTrue((output/"manifest.json").is_file())
+
+    def test_family_sources_and_staged_tooling(self):
+        family = ROOT / "technologies/gf180mcuD/nd2ps_15um"
+        self.assertEqual(self.c.layout_dir, family/"mag")
+        self.assertEqual(self.c.schematic_dir, family/"xschem")
+        with tempfile.TemporaryDirectory() as d:
+            output = pathlib.Path(d)/"build"
+            generate(self.c,compile_sensor(self.c),output,["mag","v","nl","lib"])
+            for rel,source in (
+                ("mag/.magicrc",family/"mag/.magicrc"),
+                ("mag/Makefile",ROOT/"scripts/magic/Makefile"),
+                ("mag/tcl/lvs_netgen.tcl",ROOT/"scripts/magic/tcl/lvs_netgen.tcl"),
+                ("mag/ip_pixel_nd2ps.mag",family/"mag/ip_pixel_nd2ps.mag"),
+                ("xschem/lvs/ip_sigproc.lvs.spice",family/"xschem/lvs/ip_sigproc.lvs.spice"),
+            ):
+                self.assertEqual((output/rel).read_bytes(),source.read_bytes())
+
+    def test_clean_preserves_variants_and_sources(self):
+        with tempfile.TemporaryDirectory() as d:
+            build = pathlib.Path(d)/"build"
+            variant = build/"other"
+            macro=compile_sensor(self.c)
+            # Either variant or default build can be generated first.
+            generate(self.c,macro,variant,["mag","v","nl","lib"])
+            generate(self.c,macro,build,["mag","v","nl","lib"])
+            clean(build)
+            self.assertFalse((build/"mag").exists())
+            self.assertTrue((variant/"mag/ip_pixel_array.mag").is_file())
+            self.assertTrue((self.c.layout_dir/"ip_pixel_nd2ps.mag").is_file())
+            clean(variant)
+            self.assertFalse(variant.exists())
+
+    def test_protect_source_and_unmanaged_output(self):
+        macro=compile_sensor(self.c)
+        with self.assertRaisesRegex(ValueError,"overlaps"):
+            generate(self.c,macro,self.c.layout_dir,["mag"])
+        with self.assertRaisesRegex(ValueError,"overlaps"):
+            clean(self.c.layout_dir)
+        with tempfile.TemporaryDirectory() as d:
+            output=pathlib.Path(d)
+            (output/"keep.txt").write_text("do not remove")
+            with self.assertRaisesRegex(ValueError,"generator-owned"):
+                clean(output)
+            self.assertTrue((output/"keep.txt").exists())
 
 
 if __name__ == "__main__":

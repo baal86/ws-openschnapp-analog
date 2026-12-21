@@ -1,7 +1,4 @@
 architecture: nd2ps
-# Paths relative to this manifest; existing hand-drawn cells stay in place.
-layout_dir: ../../../mag
-schematic_dir: ../../../xschem
 pitch_um: [15, 15]
 supplies: {VDD: 3.3, VSS: 0.0}
 # Nominal abutment footprints, not the bounding boxes of drawn mask geometry.

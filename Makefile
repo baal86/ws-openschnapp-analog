@@ -1,6 +1,6 @@
 CONFIG ?= config.yaml
 PYTHON ?= python
-BUILD_DIR ?= .
+BUILD_DIR ?= build
 TECHNOLOGY_ROOT ?= technologies
 GEN = $(PYTHON) scripts/generate.py --config "$(CONFIG)" --output "$(BUILD_DIR)" --technology-root "$(TECHNOLOGY_ROOT)"
 
@@ -30,4 +30,4 @@ test:
 	$(PYTHON) -m unittest discover -s tests -v
 
 clean:
-	$(PYTHON) scripts/clean_build.py --output "$(BUILD_DIR)" --config "$(CONFIG)" --technology-root "$(TECHNOLOGY_ROOT)"
+	$(PYTHON) scripts/clean_build.py --output "$(BUILD_DIR)"

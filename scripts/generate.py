@@ -13,6 +13,7 @@ import yaml
 from generator.config import ROOT, load_config
 from generator.nd2ps import compile_sensor
 from generator.backends import magic, verilog, liberty
+from generator.output import MARKER, MANAGED_DIRS, MANAGED_FILES, validate_output
 
 
 def write_if_changed(path, content):
@@ -25,37 +26,42 @@ def write_if_changed(path, content):
 
 
 def stage(c, output):
-    if output == ROOT:
-        if c.layout_dir != ROOT / "mag" or c.schematic_dir != ROOT / "xschem":
-            raise ValueError("Use an isolated --output directory for this family")
-        if c.name != "ip_pixel_array":
-            raise ValueError("Use an isolated --output directory for a custom macro name")
-        return
+    output = validate_output(output, c.layout_dir, c.schematic_dir)
     # Stage only source files required by the existing Magic/Netgen flow.
     sources = {}
     for src in c.layout_dir.glob("*.mag"):
-        if src.name != c.name + ".mag" and src.name != "ip_pixel_array.mag":
-            sources[Path("mag") / src.name] = src
+        if src.name == c.name + ".mag":
+            raise ValueError(f"Macro name collides with source layout: {src}")
+        sources[Path("mag") / src.name] = src
     for src in (c.layout_dir / "cells").rglob("*.mag"):
         sources[Path("mag") / src.relative_to(c.layout_dir)] = src
-    for src in (ROOT / "mag/tcl").glob("*"):
+    for src in (ROOT / "scripts/magic/tcl").glob("*"):
         if src.is_file():
             sources[Path("mag/tcl") / src.name] = src
-    for name in ("Makefile", ".magicrc"):
-        sources[Path("mag") / name] = ROOT / "mag" / name
+    sources[Path("mag/Makefile")] = ROOT / "scripts/magic/Makefile"
+    sources[Path("mag/.magicrc")] = c.layout_dir / ".magicrc"
     for src in (c.schematic_dir / "lvs").glob("*.lvs.spice"):
         sources[Path("xschem/lvs") / src.name] = src
-    marker = output / ".generator-stage.json"
+    marker = output / MARKER
     identity = {"technology": c.technology.name, "family": c.family,
                 "name": c.name, "layout_dir": str(c.layout_dir), "schematic_dir": str(c.schematic_dir)}
     if marker.exists():
         previous = json.loads(marker.read_text())
         if previous["identity"] != identity or set(previous["sources"]) != set(map(str,sources)):
             raise ValueError("Staged family or source set changed; use a fresh build directory")
-    elif output.exists() and any(output.iterdir()):
-        raise ValueError("Isolated output must be empty or previously staged by this generator")
+    elif output.exists():
+        # A default build/ may also contain isolated build/<variant>/ directories.
+        for child in output.iterdir():
+            if (child.name in (*MANAGED_DIRS, *MANAGED_FILES)
+                    or not child.is_dir() or not (child / MARKER).is_file()):
+                raise ValueError("Output must be empty, previously staged, or contain only variant builds")
+    for name in (*MANAGED_DIRS, *MANAGED_FILES):
+        if (output / name).is_symlink():
+            raise ValueError(f"Managed build path is a symlink: {output / name}")
     for rel,src in sources.items():
         dest = output / rel
+        if not dest.resolve().is_relative_to(output) or dest.is_symlink():
+            raise ValueError(f"Staged file escapes output directory: {dest}")
         if not dest.exists() or dest.read_bytes() != src.read_bytes():
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(src, dest)
@@ -73,13 +79,16 @@ def generate(c, macro, output, views):
     }
     for view in views:
         path,render = paths[view]
-        write_if_changed(output/path, render())
+        destination = output/path
+        if not destination.resolve().is_relative_to(output) or destination.is_symlink():
+            raise ValueError(f"Generated file escapes output directory: {destination}")
+        write_if_changed(destination, render())
     resolved = {"name":c.name,"technology":c.technology.name,"family":c.family,
                 "array":{"rows":c.rows,"columns":c.columns,"outputs":c.outputs},
                 "layout":{"rotation":c.rotation}}
-    if output != ROOT and set(views) != set(paths):
+    if set(views) != set(paths):
         (output/"manifest.json").unlink(missing_ok=True)
-    if output != ROOT and set(views) == set(paths):
+    if set(views) == set(paths):
         write_if_changed(output/"config.resolved.yaml", yaml.safe_dump(resolved, sort_keys=False))
         files = {path: hashlib.sha256((output/path).read_bytes()).hexdigest()
                  for path,_ in paths.values() if (output/path).exists()}
@@ -92,7 +101,7 @@ def generate(c, macro, output, views):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=Path("config.yaml"))
-    parser.add_argument("--output", type=Path, default=ROOT)
+    parser.add_argument("--output", type=Path, default=ROOT / "build")
     parser.add_argument("--technology-root", type=Path)
     parser.add_argument("--views", nargs="+", choices=["mag","v","nl","lib"], default=["mag","v","nl","lib"])
     parser.add_argument("--eda", choices=["gds","lvs","gdslvs","drc"])
@@ -100,8 +109,11 @@ def main(argv=None):
     try:
         c = load_config(args.config,args.technology_root)
         m = compile_sensor(c)
-        output = args.output.resolve()
+        output = validate_output(args.output, c.layout_dir, c.schematic_dir)
         if args.eda:
+            marker = output / MARKER
+            if not marker.is_file():
+                raise ValueError("Generate the macro before invoking EDA")
             env = dict(os.environ)
             if env.get("PDK") and env["PDK"] != c.technology.pdk:
                 raise ValueError("PDK environment disagrees with selected technology")

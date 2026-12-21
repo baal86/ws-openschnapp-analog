@@ -1,17 +1,44 @@
+"""Remove generated files from a marked build, preserving nested variants."""
 import argparse
+import json
 from pathlib import Path
-from generator.config import ROOT, load_config
+import shutil
 
-parser = argparse.ArgumentParser()
-parser.add_argument("--output", type=Path, required=True)
-parser.add_argument("--config", type=Path, required=True)
-parser.add_argument("--technology-root", type=Path)
-args = parser.parse_args()
-c = load_config(args.config,args.technology_root)
-out = args.output.resolve()
-for rel in [f"mag/{c.name}.mag", f"src/{c.name}.v", f"src/{c.name}.nl.v",
-            f"lib/{c.name}.lib", f"gds/{c.name}.gds", f"lef/{c.name}.lef",
-            *[f"mag/{c.name}{suffix}" for suffix in (".lvs.spice",".lvs.report",".fb.txt",".gds.lvs.spice",".gds.lvs.report",".gds.fb.txt")]]:
-    (out/rel).unlink(missing_ok=True)
-if out != ROOT:
-    (out/"manifest.json").unlink(missing_ok=True)
+from generator.output import MARKER, MANAGED_DIRS, MANAGED_FILES, validate_output
+
+
+def clean(output):
+    output = validate_output(output)
+    marker = output / MARKER
+    if not output.exists():
+        return
+    if not marker.is_file():
+        # A parent directory may contain only independent variant builds.
+        if all(p.is_dir() and (p / MARKER).is_file() for p in output.iterdir()):
+            return
+        raise ValueError(f"Not a generator-owned build directory: {output}")
+    info = json.loads(marker.read_text())
+    if not isinstance(info.get("identity"), dict) or not isinstance(info.get("sources"), list):
+        raise ValueError(f"Invalid build marker: {marker}")
+    for key in ("layout_dir", "schematic_dir"):
+        validate_output(output, Path(info["identity"][key]))
+    for name in MANAGED_DIRS:
+        path = output / name
+        if path.is_symlink():
+            path.unlink()
+        elif path.exists():
+            shutil.rmtree(path)
+    for name in MANAGED_FILES:
+        (output / name).unlink(missing_ok=True)
+    if not any(output.iterdir()):
+        output.rmdir()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    try:
+        clean(args.output)
+    except (ValueError, KeyError, OSError) as exc:
+        parser.exit(1, f"clean failed: {exc}\n")

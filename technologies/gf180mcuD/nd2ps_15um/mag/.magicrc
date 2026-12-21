@@ -1,0 +1,29 @@
+addpath ./cells
+
+# Resolve the sibling PDK checkout relative to the repository, not the IP family.
+if {![info exists env(PDK_ROOT)]} {
+    set root [file dirname [file normalize [info script]]]
+    while {![file isdirectory [file join $root technologies]] &&
+           $root ne [file dirname $root]} {
+        set root [file dirname $root]
+    }
+    if {![file isdirectory [file join $root technologies]]} {
+        error "Set PDK_ROOT when working outside the openschnapp repository"
+    }
+    set env(PDK_ROOT) [file join [file dirname $root] gf180mcu]
+}
+
+if {![info exists env(PDK)]} {
+    set env(PDK) gf180mcuD
+}
+
+
+# Source the GF180MCU Magic startup script
+if {[info exists env(ARRAY_MAGICRC)]} {
+    source $env(ARRAY_MAGICRC)
+} else {
+    source $env(PDK_ROOT)/$env(PDK)/libs.tech/magic/$env(PDK).magicrc
+}
+
+# Optional: Add local directories to Magic's search path for custom cells
+# addpath .

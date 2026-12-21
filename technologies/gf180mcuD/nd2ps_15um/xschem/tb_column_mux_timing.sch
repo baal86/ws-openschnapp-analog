@@ -79,7 +79,7 @@ value="
 astim [clk A4 A3 A2 A1 A0] stim
 .model stim d_source input_file=\\"../st_column_mux.txt\\"
 adut [clk A4 A3 A2 A1 A0] [Y20 Y19 Y18 Y17 Y16 Y15 Y14 Y13 Y12 Y11 Y10 Y9 Y8 Y7 Y6 Y5 Y4 Y3 Y2 Y1 Y0] null dut
-.model dut d_cosim simulation=\\"../../verilog/rtl/ip_column_mux/ip_column_mux.so\\"
+.model dut d_cosim simulation=\\"../../../../../verilog/rtl/ip_column_mux/ip_column_mux.so\\"
 .param VDD=3.3
 rclk clk 0 100k
 

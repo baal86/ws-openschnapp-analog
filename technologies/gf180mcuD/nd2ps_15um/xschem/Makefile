@@ -33,7 +33,7 @@ cleanparax:
 parax: $(PARAX_FILES)
 
 parax/%.sim.spice: ../mag/%.mag
-	cd ../mag && magic -rcfile .magicrc -noconsole -dnull tcl/extract_for_sim.tcl $*
+	cd ../mag && magic -rcfile .magicrc -noconsole -dnull ../../../../scripts/magic/tcl/extract_for_sim.tcl $*
 	cd ../mag && rm -f $*.ext
 	mv ../mag/$*.sim.spice ./parax
 	mv ../mag/$*_parax.sim ./parax

@@ -19,7 +19,15 @@ foreach f [lsort [glob -nocomplain ../xschem/lvs/*.lvs.spice]] {
 set project [file rootname $project]
 
 if {![info exists env(PDK_ROOT)]} {
-    set env(PDK_ROOT) [file normalize ../../gf180mcu]
+    set root [file normalize .]
+    while {![file isdirectory [file join $root technologies]] &&
+           $root ne [file dirname $root]} {
+        set root [file dirname $root]
+    }
+    if {![file isdirectory [file join $root technologies]]} {
+        error "Set PDK_ROOT when working outside the openschnapp repository"
+    }
+    set env(PDK_ROOT) [file join [file dirname $root] gf180mcu]
 }
 if {![info exists env(PDK)]} {
     set env(PDK) gf180mcuD

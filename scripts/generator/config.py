@@ -167,8 +167,8 @@ def load_config(path, technology_root=None):
                 raise ValueError(f"Legacy {role}.{dim} differs from family footprint")
     for value in pitch:
         tech.units(value)
-    layout_dir = (fpath.parent / f["layout_dir"]).resolve()
-    schematic_dir = (fpath.parent / f["schematic_dir"]).resolve()
+    layout_dir = (fpath.parent / f.get("layout_dir", "mag")).resolve()
+    schematic_dir = (fpath.parent / f.get("schematic_dir", "xschem")).resolve()
     if name in {c.name for c in cells.values()}:
         raise ValueError("Macro name collides with an IP cell")
     for c in cells.values():
