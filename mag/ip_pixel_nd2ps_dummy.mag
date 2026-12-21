@@ -107,7 +107,7 @@ flabel metal4 s 10 510 40 530 0 FreeSans 160 0 0 0 vdd
 port 2 nsew power default
 flabel metal4 s 2 12 8 18 0 FreeSans 160 0 0 0 col_select
 port 3 nsew signal input
-flabel metal3 s 292 2 298 8 0 FreeSans 160 0 0 0 reset
+flabel metal3 s 292 2 298 8 0 FreeSans 160 0 0 0 col_reset
 port 4 nsew
 flabel metal2 s 25 414 35 425 0 FreeSans 160 0 0 0 signal
 port 5 nsew

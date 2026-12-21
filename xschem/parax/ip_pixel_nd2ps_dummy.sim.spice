@@ -1,9 +1,9 @@
 * NGSPICE file created from ip_pixel_nd2ps_dummy_parax.ext - technology: gf180mcuD
 
-.subckt ip_pixel_nd2ps_dummy_parax dummy vss vdd col_select reset signal
+.subckt ip_pixel_nd2ps_dummy_parax dummy vss vdd col_select col_reset signal
 D0 vss.t0 ip_pixel_nd2ps_dd.nfet_03v3_NXK54U_0.G diode_nd2ps_03v3 pj=54u area=0.16125n
 X0 ip_pixel_nd2ps_dd.nfet_03v3_RVD657_0.S vdd dummy vss.t2 nfet_03v3 ad=0.1596p pd=1.64u as=0.1596p ps=1.64u w=0.3u l=0.7u
-X1 ip_pixel_nd2ps_dd.nfet_03v3_NXK54U_0.G reset vdd vss.t4 nfet_03v3 ad=0.1596p pd=1.64u as=0.1596p ps=1.64u w=0.3u l=1.3u
+X1 ip_pixel_nd2ps_dd.nfet_03v3_NXK54U_0.G col_reset vdd vss.t4 nfet_03v3 ad=0.1596p pd=1.64u as=0.1596p ps=1.64u w=0.3u l=1.3u
 X2 ip_pixel_nd2ps_dd.nfet_03v3_RVD657_0.S ip_pixel_nd2ps_dd.nfet_03v3_NXK54U_0.G vdd vss.t3 nfet_03v3 ad=1.54p pd=7.88u as=1.54p ps=7.88u w=3.5u l=1.9u
 R0 vss.t4 vss.t3 308.75
 R1 vss.t3 vss.t2 282.75
@@ -22,14 +22,14 @@ C8 ip_pixel_nd2ps_dd.nfet_03v3_NXK54U_0.G m4_1900_1200# 0.02191f
 C9 ip_pixel_nd2ps_dd.nfet_03v3_NXK54U_0.G m4_1600_200# 0.00773f
 C10 ip_pixel_nd2ps_dd.nfet_03v3_NXK54U_0.G vdd 1.97387f
 C11 ip_pixel_nd2ps_dd.nfet_03v3_NXK54U_0.G dummy 0.31013f
-C12 ip_pixel_nd2ps_dd.nfet_03v3_NXK54U_0.G reset 0.76307f
+C12 ip_pixel_nd2ps_dd.nfet_03v3_NXK54U_0.G col_reset 0.76307f
 C13 ip_pixel_nd2ps_dd.nfet_03v3_NXK54U_0.G col_select 0.16865f
 C14 ip_pixel_nd2ps_dd.nfet_03v3_RVD657_0.S m2_1000_2100# 0
 C15 ip_pixel_nd2ps_dd.nfet_03v3_RVD657_0.S m2_1000_1200# 0.00198f
 C16 ip_pixel_nd2ps_dd.nfet_03v3_RVD657_0.S m4_1000_1200# 0
 C17 ip_pixel_nd2ps_dd.nfet_03v3_RVD657_0.S vdd 0.26329f
 C18 ip_pixel_nd2ps_dd.nfet_03v3_RVD657_0.S dummy 0.01852f
-C19 ip_pixel_nd2ps_dd.nfet_03v3_RVD657_0.S reset 0
+C19 ip_pixel_nd2ps_dd.nfet_03v3_RVD657_0.S col_reset 0
 C20 ip_pixel_nd2ps_dd.nfet_03v3_RVD657_0.S col_select 0.0062f
 C21 m2_1000_2100# m2_1900_2100# 0.00556f
 C22 m2_1000_2100# m2_1000_1200# 0.00556f
@@ -39,14 +39,14 @@ C25 m2_1000_2100# dummy 0
 C26 m2_1900_2100# m2_1900_1200# 0.00556f
 C27 m2_1900_2100# m4_1900_2100# 0.00506f
 C28 m2_1900_2100# vdd 0.01512f
-C29 m2_1900_2100# reset 0
+C29 m2_1900_2100# col_reset 0
 C30 m2_1000_1200# m2_1900_1200# 0.00556f
 C31 m2_1000_1200# m4_1000_1200# 0.00506f
 C32 m2_1000_1200# vdd 0.02011f
 C33 m2_1000_1200# dummy 0
 C34 m2_1900_1200# m4_1900_1200# 0.00506f
 C35 m2_1900_1200# vdd 0.01988f
-C36 m2_1900_1200# reset 0
+C36 m2_1900_1200# col_reset 0
 C37 m4_1000_2100# m4_1900_2100# 0.00726f
 C38 m4_1000_2100# m4_1000_1200# 0.00726f
 C39 m4_1000_2100# vdd 0.06825f
@@ -54,30 +54,30 @@ C40 m4_1000_2100# dummy 0
 C41 m4_1000_2100# col_select 0.00649f
 C42 m4_1900_2100# m4_1900_1200# 0.00726f
 C43 m4_1900_2100# vdd 0.07433f
-C44 m4_1900_2100# reset 0
+C44 m4_1900_2100# col_reset 0
 C45 m4_1000_1200# m4_1900_1200# 0.00726f
 C46 m4_1000_1200# vdd 0.0695f
 C47 m4_1000_1200# dummy 0
 C48 m4_1000_1200# col_select 0.00649f
 C49 m4_1900_1200# vdd 0.06951f
-C50 m4_1900_1200# reset 0.00116f
+C50 m4_1900_1200# col_reset 0.00116f
 C51 m4_1600_200# vdd 0.09817f
 C52 m4_1600_200# dummy 0
-C53 m4_1600_200# reset 0.01542f
+C53 m4_1600_200# col_reset 0.01542f
 C54 m4_1600_200# col_select 0.00398f
 C55 vdd dummy 1.51576f
-C56 vdd reset 1.29685f
+C56 vdd col_reset 1.29685f
 C57 vdd signal 0.46515f
 C58 vdd col_select 0.85302f
-C59 dummy reset 0.0039f
+C59 dummy col_reset 0.0039f
 C60 dummy signal 1.23005f
 C61 dummy col_select 0.49682f
-C62 reset signal 0
-C63 reset col_select 0.01235f
+C62 col_reset signal 0
+C63 col_reset col_select 0.01235f
 C64 signal col_select 0.00124f
 C65 col_select vss 0.84604f
 C66 signal vss 1.30206f
-C67 reset vss 1.88125f
+C67 col_reset vss 1.88125f
 C68 dummy vss 3.08481f
 C69 vdd vss 8.10276f
 C70 m4_1600_200# vss 0.02886f ; **FLOATING

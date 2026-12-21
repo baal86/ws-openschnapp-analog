@@ -48,7 +48,7 @@ with open(f"src/ip_pixel_array.nl.v","w") as f:
         f.write(f"    // === OUTPUT{i} ===\n")
         f.write(f"    ip_sigproc sigproc_{i}(.vdd(VDD), .vss(VSS), .REF(dummy[{i}]), .SIG(sf_out[{i}]), .OUTP(buf_out[{i}]));\n")
         f.write(f"    ip_current_source current_source_{i}(.vdd(VDD), .vss(VSS), .src_a(sf_out[{i}]), .src_b(dummy[{i}]));\n")
-        f.write(f"    ip_pixel_nd2ps_dummy dummy_pixel_{i}(.vdd(VDD), .vss(VSS), .dummy(dummy[{i}]), .signal(sf_out[{i}]), .reset(col_reset[{i*X+1}]), .col_select(col_select[{i*X+1}]));\n")
+        f.write(f"    ip_pixel_nd2ps_dummy dummy_pixel_{i}(.vdd(VDD), .vss(VSS), .dummy(dummy[{i}]), .signal(sf_out[{i}]), .col_reset(col_reset[{i*X+1}]), .col_select(col_select[{i*X+1}]));\n")
         f.write(f"\n")
 
         for x in range(X):

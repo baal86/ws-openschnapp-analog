@@ -1,7 +1,7 @@
 ** sch_path: /home/nixos/projects/ws-openschnapp-1x1/openschnapp/xschem/ip_pixel_nd2ps_dummy.sch
-.subckt ip_pixel_nd2ps_dummy vdd vss reset dummy col_select signal
-*.PININFO vdd:B vss:B reset:I dummy:O col_select:I signal:I
-x1 vdd reset vdd vss dummy col_select ip_pixel_nd2ps
+.subckt ip_pixel_nd2ps_dummy vdd vss col_reset dummy col_select signal
+*.PININFO vdd:B vss:B col_reset:I dummy:O col_select:I signal:I
+x1 vdd col_reset vdd vss dummy col_select ip_pixel_nd2ps
 * noconn signal
 .ends
 

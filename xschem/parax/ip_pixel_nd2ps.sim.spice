@@ -1,8 +1,8 @@
 * NGSPICE file created from ip_pixel_nd2ps_parax.ext - technology: gf180mcuD
 
-.subckt ip_pixel_nd2ps_parax vss read cl col_select vdd reset
-X0 nfet_03v3_RVD657_0.S read cl vss.t2 nfet_03v3 ad=0.1596p pd=1.64u as=0.1596p ps=1.64u w=0.3u l=0.7u
-X1 nfet_03v3_NXK54U_0.G reset vdd vss.t4 nfet_03v3 ad=0.1596p pd=1.64u as=0.1596p ps=1.64u w=0.3u l=1.3u
+.subckt ip_pixel_nd2ps_parax vss row_select col col_select vdd col_reset
+X0 nfet_03v3_RVD657_0.S row_select col vss.t2 nfet_03v3 ad=0.1596p pd=1.64u as=0.1596p ps=1.64u w=0.3u l=0.7u
+X1 nfet_03v3_NXK54U_0.G col_reset vdd vss.t4 nfet_03v3 ad=0.1596p pd=1.64u as=0.1596p ps=1.64u w=0.3u l=1.3u
 X2 nfet_03v3_RVD657_0.S nfet_03v3_NXK54U_0.G vdd vss.t3 nfet_03v3 ad=1.54p pd=7.88u as=1.54p ps=7.88u w=3.5u l=1.9u
 D0 vss.t0 nfet_03v3_NXK54U_0.G diode_nd2ps_03v3 pj=54u area=0.16125n
 R0 vss.t4 vss.t3 617.5
@@ -21,65 +21,65 @@ C5 nfet_03v3_NXK54U_0.G m4_1000_1900# 0.0214f
 C6 nfet_03v3_NXK54U_0.G m4_1900_1900# 0.02191f
 C7 nfet_03v3_NXK54U_0.G m4_1000_1000# 0.02058f
 C8 nfet_03v3_NXK54U_0.G m4_1900_1000# 0.02191f
-C9 nfet_03v3_NXK54U_0.G read 0.48358f
-C10 nfet_03v3_NXK54U_0.G cl 0.31115f
-C11 nfet_03v3_NXK54U_0.G reset 0.76307f
+C9 nfet_03v3_NXK54U_0.G row_select 0.48358f
+C10 nfet_03v3_NXK54U_0.G col 0.31115f
+C11 nfet_03v3_NXK54U_0.G col_reset 0.76307f
 C12 nfet_03v3_NXK54U_0.G vdd 1.21938f
 C13 nfet_03v3_NXK54U_0.G col_select 0.16865f
 C14 nfet_03v3_RVD657_0.S m2_1000_1900# 0
 C15 nfet_03v3_RVD657_0.S m2_1000_1000# 0.00198f
 C16 nfet_03v3_RVD657_0.S m4_1000_1000# 0
-C17 nfet_03v3_RVD657_0.S read 0.15739f
-C18 nfet_03v3_RVD657_0.S cl 0.01852f
-C19 nfet_03v3_RVD657_0.S reset 0
+C17 nfet_03v3_RVD657_0.S row_select 0.15739f
+C18 nfet_03v3_RVD657_0.S col 0.01852f
+C19 nfet_03v3_RVD657_0.S col_reset 0
 C20 nfet_03v3_RVD657_0.S vdd 0.082f
 C21 nfet_03v3_RVD657_0.S col_select 0.0062f
 C22 m2_1000_1900# m2_1900_1900# 0.00556f
 C23 m2_1000_1900# m2_1000_1000# 0.00556f
 C24 m2_1000_1900# m4_1000_1900# 0.00506f
-C25 m2_1000_1900# cl 0
+C25 m2_1000_1900# col 0
 C26 m2_1900_1900# m2_1900_1000# 0.00556f
 C27 m2_1900_1900# m4_1900_1900# 0.00506f
-C28 m2_1900_1900# reset 0
+C28 m2_1900_1900# col_reset 0
 C29 m2_1000_1000# m2_1900_1000# 0.00556f
 C30 m2_1000_1000# m4_1000_1000# 0.00506f
-C31 m2_1000_1000# read 0.00496f
-C32 m2_1000_1000# cl 0
+C31 m2_1000_1000# row_select 0.00496f
+C32 m2_1000_1000# col 0
 C33 m2_1000_1000# vdd 0.00257f
 C34 m2_1900_1000# m4_1900_1000# 0.00506f
-C35 m2_1900_1000# read 0.00496f
-C36 m2_1900_1000# reset 0
+C35 m2_1900_1000# row_select 0.00496f
+C36 m2_1900_1000# col_reset 0
 C37 m4_1000_1900# m4_1900_1900# 0.00726f
 C38 m4_1000_1900# m4_1000_1000# 0.00726f
-C39 m4_1000_1900# cl 0
+C39 m4_1000_1900# col 0
 C40 m4_1000_1900# vdd 0.00238f
 C41 m4_1000_1900# col_select 0.00649f
 C42 m4_1900_1900# m4_1900_1000# 0.00726f
-C43 m4_1900_1900# reset 0
+C43 m4_1900_1900# col_reset 0
 C44 m4_1900_1900# vdd 0.00195f
 C45 m4_1000_1000# m4_1900_1000# 0.00726f
-C46 m4_1000_1000# read 0
-C47 m4_1000_1000# cl 0
+C46 m4_1000_1000# row_select 0
+C47 m4_1000_1000# col 0
 C48 m4_1000_1000# vdd 0.00864f
 C49 m4_1000_1000# col_select 0.00649f
-C50 m4_1900_1000# read 0
-C51 m4_1900_1000# reset 0.00116f
+C50 m4_1900_1000# row_select 0
+C51 m4_1900_1000# col_reset 0.00116f
 C52 m4_1900_1000# vdd 0.00148f
-C53 read cl 0.36521f
-C54 read reset 0.32971f
-C55 read vdd 0.52153f
-C56 read col_select 0.0322f
-C57 cl reset 0.00369f
-C58 cl vdd 0.35904f
-C59 cl col_select 0.49623f
-C60 reset vdd 0.45462f
-C61 reset col_select 0.01235f
+C53 row_select col 0.36521f
+C54 row_select col_reset 0.32971f
+C55 row_select vdd 0.52153f
+C56 row_select col_select 0.0322f
+C57 col col_reset 0.00369f
+C58 col vdd 0.35904f
+C59 col col_select 0.49623f
+C60 col_reset vdd 0.45462f
+C61 col_reset col_select 0.01235f
 C62 vdd col_select 0.52136f
 C63 col_select vss 0.78089f
 C64 vdd vss 3.16143f
-C65 reset vss 1.76184f
-C66 cl vss 1.43231f
-C67 read vss 1.33076f
+C65 col_reset vss 1.76184f
+C66 col vss 1.43231f
+C67 row_select vss 1.33076f
 C68 m4_1900_1000# vss 0.01677f ; **FLOATING
 C69 m4_1000_1000# vss 0.00891f ; **FLOATING
 C70 m4_1900_1900# vss 0.0179f ; **FLOATING
