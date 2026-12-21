@@ -1,0 +1,21 @@
+magic
+tech gf180mcuD
+timestamp 1797336751
+<< psubdiff >>
+rect 0 398 100 400
+rect 0 392 6 398
+rect 94 392 100 398
+rect 0 390 100 392
+<< psubdiffcont >>
+rect 6 392 94 398
+<< metal1 >>
+rect 0 398 100 400
+rect 0 392 6 398
+rect 94 392 100 398
+rect 0 390 100 392
+<< metal4 >>
+rect 0 60 100 100
+rect 0 0 100 40
+<< metal5 >>
+rect 0 390 100 400
+<< end >>

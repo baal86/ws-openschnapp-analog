@@ -1,0 +1,29 @@
+magic
+tech gf180mcuD
+timestamp 1797859474
+<< psubdiff >>
+rect 90 0 100 300
+<< metal1 >>
+rect 0 0 100 300
+<< metal2 >>
+rect 0 10 40 40
+rect 0 8 60 10
+rect 0 2 52 8
+rect 58 2 60 8
+rect 0 0 60 2
+rect 70 8 100 10
+rect 70 2 72 8
+rect 78 2 100 8
+rect 70 0 100 2
+<< via2 >>
+rect 52 2 58 8
+rect 72 2 78 8
+<< metal3 >>
+rect 50 8 80 10
+rect 50 2 52 8
+rect 58 2 72 8
+rect 78 2 80 8
+rect 50 0 80 2
+<< metal5 >>
+rect 0 0 100 300
+<< end >>
