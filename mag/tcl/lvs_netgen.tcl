@@ -5,7 +5,10 @@ set layout [readnet spice $project.lvs.spice]
 set source [readnet spice /dev/null]
 
 # top level GL verilog
-readnet verilog ../src/ip_pixel_array.nl.v $source
+set top [file rootname $project]
+if {[file exists ../src/$top.nl.v]} {
+    readnet verilog ../src/$top.nl.v $source
+}
 
 # add any spice files of your analog blocks:
 foreach f [lsort [glob -nocomplain ../xschem/lvs/*.lvs.spice]] {
@@ -15,4 +18,14 @@ foreach f [lsort [glob -nocomplain ../xschem/lvs/*.lvs.spice]] {
 
 set project [file rootname $project]
 
-lvs "$layout $project" "$source $project" ../../gf180mcu/gf180mcuD/libs.tech/netgen/gf180mcuD_setup.tcl lvs.report -blackbox
+if {![info exists env(PDK_ROOT)]} {
+    set env(PDK_ROOT) [file normalize ../../gf180mcu]
+}
+if {![info exists env(PDK)]} {
+    set env(PDK) gf180mcuD
+}
+set setup [file join $env(PDK_ROOT) $env(PDK) libs.tech netgen $env(PDK)_setup.tcl]
+if {[info exists env(ARRAY_NETGEN_SETUP)]} {
+    set setup $env(ARRAY_NETGEN_SETUP)
+}
+lvs "$layout $project" "$source $project" $setup lvs.report -blackbox

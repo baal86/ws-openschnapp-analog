@@ -11,3 +11,7 @@ lib/
 src/
 xschem/simulation
 config.yaml
+
+build/
+__pycache__/
+*.pyc

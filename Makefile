@@ -1,40 +1,33 @@
 CONFIG ?= config.yaml
 PYTHON ?= python
+BUILD_DIR ?= .
+TECHNOLOGY_ROOT ?= technologies
+GEN = $(PYTHON) scripts/generate.py --config "$(CONFIG)" --output "$(BUILD_DIR)" --technology-root "$(TECHNOLOGY_ROOT)"
 
-.PHONY: all dirs mag verilog lib gds clean lvs
+.NOTPARALLEL:
+.PHONY: all generate mag verilog lib gds lvs gdslvs drc clean test
+all: gds lvs
 
-all: gds verilog lib lvs
+generate:
+	$(GEN)
 
-dirs:
-	mkdir -p src gds lef lib
+mag:
+	$(GEN) --views mag
 
-ifneq ($(abspath $(CONFIG)),$(abspath config.yaml))
-.PHONY: config.yaml
-config.yaml: $(CONFIG)
-	cmp -s $< $@ || cp $< $@
-endif
+verilog:
+	$(GEN) --views v nl
 
+lib:
+	$(GEN) --views lib
 
-mag: config.yaml | dirs
-	$(PYTHON) scripts/make_array_mag.py
+gds lvs drc: generate
+	$(GEN) --eda $@
 
-verilog: config.yaml | dirs
-	$(PYTHON) scripts/make_array_v.py
-	$(PYTHON) scripts/make_array_nl.py
+gdslvs: gds
+	$(GEN) --eda gdslvs
 
-lib: config.yaml | dirs
-	$(PYTHON) scripts/make_array_lib.py
-
-gds: mag
-	$(MAKE) -C mag cleangds gds
-
-lvs: mag verilog
-	$(MAKE) -C mag cleanlvs lvs
+test:
+	$(PYTHON) -m unittest discover -s tests -v
 
 clean:
-	rm -rf src gds lef lib
-	rm -f mag/ip_pixel_array.mag
-	$(MAKE) -C mag cleangds
-ifneq ($(abspath $(CONFIG)),$(abspath config.yaml))
-	rm -f config.yaml
-endif
+	$(PYTHON) scripts/clean_build.py --output "$(BUILD_DIR)" --config "$(CONFIG)" --technology-root "$(TECHNOLOGY_ROOT)"

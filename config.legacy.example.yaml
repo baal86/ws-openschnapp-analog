@@ -1,0 +1,37 @@
+pitch:    15      # in um
+scale:    0.05    # magic internal units
+outputs:  2       # number of video outputs
+columns:  24      # columns per video output
+rows:     16      # number of rows
+rotate:   90
+
+pixel:
+  ip: "ip_pixel_nd2ps"
+  ip_dummy: "ip_pixel_nd2ps_dummy"
+
+bottom:
+  ip: "aux_frame_bottom"
+  height: 20
+
+right:
+  ip: "aux_frame_right"
+  width: 5
+
+column_switch:
+  ip: "ip_column_switch"
+  ip_first: "ip_column_switch_first"
+  height: 3
+
+sigproc:
+  ip: "ip_sigproc"
+
+current_source:
+  ip: "ip_current_source"
+
+frame:
+  bottom:
+    ip: "aux_frame_bottom"
+  right:
+    ip: "aux_frame_right"
+  top:
+    ip: "aux_frame_top"

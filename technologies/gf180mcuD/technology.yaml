@@ -1,0 +1,6 @@
+magic:
+  name: gf180mcuD
+  unit_um: 0.05
+layers:
+  signal: metal2
+  power: metal4

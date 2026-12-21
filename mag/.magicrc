@@ -11,7 +11,11 @@ if {![info exists env(PDK)]} {
 
 
 # Source the GF180MCU Magic startup script
-source $env(PDK_ROOT)/$env(PDK)/libs.tech/magic/$env(PDK).magicrc
+if {[info exists env(ARRAY_MAGICRC)]} {
+    source $env(ARRAY_MAGICRC)
+} else {
+    source $env(PDK_ROOT)/$env(PDK)/libs.tech/magic/$env(PDK).magicrc
+}
 
 # Optional: Add local directories to Magic's search path for custom cells
 # addpath .

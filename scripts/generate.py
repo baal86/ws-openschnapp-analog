@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""Generate all views from one validated sensor specification."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import yaml
+
+from generator.config import ROOT, load_config
+from generator.nd2ps import compile_sensor
+from generator.backends import magic, verilog, liberty
+
+
+def write_if_changed(path, content):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    data = content.encode() if isinstance(content, str) else content
+    if not path.exists() or path.read_bytes() != data:
+        tmp = path.with_name(path.name + ".tmp")
+        tmp.write_bytes(data)
+        tmp.replace(path)
+
+
+def stage(c, output):
+    if output == ROOT:
+        if c.layout_dir != ROOT / "mag" or c.schematic_dir != ROOT / "xschem":
+            raise ValueError("Use an isolated --output directory for this family")
+        if c.name != "ip_pixel_array":
+            raise ValueError("Use an isolated --output directory for a custom macro name")
+        return
+    # Stage only source files required by the existing Magic/Netgen flow.
+    sources = {}
+    for src in c.layout_dir.glob("*.mag"):
+        if src.name != c.name + ".mag" and src.name != "ip_pixel_array.mag":
+            sources[Path("mag") / src.name] = src
+    for src in (c.layout_dir / "cells").rglob("*.mag"):
+        sources[Path("mag") / src.relative_to(c.layout_dir)] = src
+    for src in (ROOT / "mag/tcl").glob("*"):
+        if src.is_file():
+            sources[Path("mag/tcl") / src.name] = src
+    for name in ("Makefile", ".magicrc"):
+        sources[Path("mag") / name] = ROOT / "mag" / name
+    for src in (c.schematic_dir / "lvs").glob("*.lvs.spice"):
+        sources[Path("xschem/lvs") / src.name] = src
+    marker = output / ".generator-stage.json"
+    identity = {"technology": c.technology.name, "family": c.family,
+                "name": c.name, "layout_dir": str(c.layout_dir), "schematic_dir": str(c.schematic_dir)}
+    if marker.exists():
+        previous = json.loads(marker.read_text())
+        if previous["identity"] != identity or set(previous["sources"]) != set(map(str,sources)):
+            raise ValueError("Staged family or source set changed; use a fresh build directory")
+    elif output.exists() and any(output.iterdir()):
+        raise ValueError("Isolated output must be empty or previously staged by this generator")
+    for rel,src in sources.items():
+        dest = output / rel
+        if not dest.exists() or dest.read_bytes() != src.read_bytes():
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, dest)
+            shutil.copymode(src, dest)
+    write_if_changed(marker, json.dumps({"identity":identity, "sources":sorted(map(str,sources))}, indent=2)+"\n")
+
+
+def generate(c, macro, output, views):
+    stage(c, output)
+    paths = {
+        "mag": (f"mag/{c.name}.mag", lambda: magic(macro)),
+        "v": (f"src/{c.name}.v", lambda: verilog(macro)),
+        "nl": (f"src/{c.name}.nl.v", lambda: verilog(macro, True)),
+        "lib": (f"lib/{c.name}.lib", lambda: liberty(macro)),
+    }
+    for view in views:
+        path,render = paths[view]
+        write_if_changed(output/path, render())
+    resolved = {"name":c.name,"technology":c.technology.name,"family":c.family,
+                "array":{"rows":c.rows,"columns":c.columns,"outputs":c.outputs},
+                "layout":{"rotation":c.rotation}}
+    if output != ROOT and set(views) != set(paths):
+        (output/"manifest.json").unlink(missing_ok=True)
+    if output != ROOT and set(views) == set(paths):
+        write_if_changed(output/"config.resolved.yaml", yaml.safe_dump(resolved, sort_keys=False))
+        files = {path: hashlib.sha256((output/path).read_bytes()).hexdigest()
+                 for path,_ in paths.values() if (output/path).exists()}
+        write_if_changed(output/"manifest.json", json.dumps({"config":resolved,"pitch_nm":c.pitch,
+                         "unrotated_bbox_nm":macro.bbox,"files":files,
+                         "cell_footprints_nm":{r:cell.size for r,cell in c.cells.items()},
+                         "magic_unit_nm":c.technology.unit_nm},indent=2)+"\n")
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", type=Path, default=Path("config.yaml"))
+    parser.add_argument("--output", type=Path, default=ROOT)
+    parser.add_argument("--technology-root", type=Path)
+    parser.add_argument("--views", nargs="+", choices=["mag","v","nl","lib"], default=["mag","v","nl","lib"])
+    parser.add_argument("--eda", choices=["gds","lvs","gdslvs","drc"])
+    args = parser.parse_args(argv)
+    try:
+        c = load_config(args.config,args.technology_root)
+        m = compile_sensor(c)
+        output = args.output.resolve()
+        if args.eda:
+            env = dict(os.environ)
+            if env.get("PDK") and env["PDK"] != c.technology.pdk:
+                raise ValueError("PDK environment disagrees with selected technology")
+            env["PDK"] = c.technology.pdk
+            env["PDK_ROOT"] = str(Path(env.get("PDK_ROOT", ROOT.parent/"gf180mcu")).resolve())
+            env["ARRAY_MAGICRC"] = str(Path(env["PDK_ROOT"]) / c.technology.magicrc)
+            env["ARRAY_NETGEN_SETUP"] = str(Path(env["PDK_ROOT"]) / c.technology.netgen_setup)
+            if not shutil.which("magic"):
+                raise ValueError("Magic is not installed; enter the wafer.space Nix shell")
+            if args.eda in ("lvs","gdslvs") and not shutil.which("netgen"):
+                raise ValueError("Netgen is not installed; enter the wafer.space Nix shell")
+            if not Path(env["ARRAY_MAGICRC"]).is_file():
+                raise ValueError(f"Missing PDK Magic startup: {env['ARRAY_MAGICRC']}")
+            if args.eda in ("lvs","gdslvs") and not Path(env["ARRAY_NETGEN_SETUP"]).is_file():
+                raise ValueError(f"Missing PDK Netgen setup: {env['ARRAY_NETGEN_SETUP']}")
+            subprocess.run([os.environ.get("MAKE","make"),"-C",str(output/"mag"),
+                            f"PROJECT_NAME={c.name}",args.eda],env=env,check=True)
+        else:
+            generate(c,m,output,args.views)
+    except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as exc:
+        parser.exit(1,f"generation failed: {exc}\n")
+
+
+if __name__ == "__main__":
+    main()
