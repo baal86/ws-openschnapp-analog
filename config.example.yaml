@@ -7,6 +7,7 @@ rotate:   90
 
 pixel:
   ip: "ip_pixel_nd2ps"
+  ip_dummy: "ip_pixel_nd2ps_dummy"
 
 bottom:
   ip: "aux_frame_bottom"
@@ -21,4 +22,16 @@ column_switch:
   ip_first: "ip_column_switch_first"
   height: 3
 
+sigproc:
+  ip: "ip_sigproc"
 
+current_source:
+  ip: "ip_current_source"
+
+frame:
+  bottom:
+    ip: "aux_frame_bottom"
+  right:
+    ip: "aux_frame_right"
+  top:
+    ip: "aux_frame_top"

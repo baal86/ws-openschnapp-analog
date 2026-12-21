@@ -1,14 +1,7 @@
-import time
 import yaml
-import hashlib
-ts=int(time.time())
-
-#with open("config.yaml", "rb") as f:
-#    short_hash = hashlib.file_digest(f, "sha256").hexdigest()[:8]
 
 with open("config.yaml", "r", encoding="utf-8") as file:
     config = yaml.safe_load(file)
-
 
 SCALE       = config["scale"]
 PITCH       = int(config["pitch"] / SCALE)
@@ -16,16 +9,6 @@ OUTPUTS     = config["outputs"]
 X           = config["columns"]
 Y           = config["rows"]
 PIXEL_IP    = config["pixel"]["ip"]
-
-BOTTOM_IP       = config["bottom"]["ip"]
-BOTTOM_HEIGHT   = int(config["bottom"]["height"] / SCALE)
-
-RIGHT_IP       = config["right"]["ip"]
-RIGHT_WIDTH    = int(config["right"]["width"] / SCALE)
-
-COLUMN_SW_IP    = config["column_switch"]["ip"]
-COLUMN_SW_IP_1ST= config["column_switch"]["ip_first"]
-COLUMN_SW_HEIGHT= int(config["column_switch"]["height"] / SCALE)
 
 with open(f"src/ip_pixel_array.v","w") as f:
     f.write(f"(* blackbox *)\n")

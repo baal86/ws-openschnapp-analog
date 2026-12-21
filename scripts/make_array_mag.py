@@ -1,10 +1,6 @@
-import time
 import yaml
-import hashlib
-ts=0# int(time.time())
 
-#with open("config.yaml", "rb") as f:
-#    short_hash = hashlib.file_digest(f, "sha256").hexdigest()[:8]
+ts=0
 
 with open("config.yaml", "r", encoding="utf-8") as file:
     config = yaml.safe_load(file)
@@ -26,6 +22,10 @@ RIGHT_WIDTH    = int(config["right"]["width"] / SCALE)
 COLUMN_SW_IP    = config["column_switch"]["ip"]
 COLUMN_SW_IP_1ST= config["column_switch"]["ip_first"]
 COLUMN_SW_HEIGHT= int(config["column_switch"]["height"] / SCALE)
+
+SIGPROC_IP        = config["sigproc"]["ip"]
+CURRENT_SOURCE_IP = config["current_source"]["ip"]
+DUMMY_PIXEL_IP    = config["pixel"]["ip_dummy"]
 
 BB = (0, -400, X*OUTPUTS*PITCH+100, Y*PITCH+60+600)
 
@@ -86,17 +86,17 @@ with open(f"mag/ip_pixel_array.mag","w") as f:
         f.write(f"transform {T((o*X+1)*PITCH, Y*PITCH)}\n")
         f.write(f"box 0 0 {PITCH} {COLUMN_SW_HEIGHT}\n")
 
-        f.write(f"use ip_current_source current_source_{o}\n")
+        f.write(f"use {CURRENT_SOURCE_IP} current_source_{o}\n")
         f.write(f"timestamp {ts}\n")
         f.write(f"transform {T(o*X*PITCH, Y*PITCH+60)}\n")
         f.write(f"box 0 0 300 600\n")
 
-        f.write(f"use ip_pixel_nd2ps_dummy dummy_pixel_{o}\n")
+        f.write(f"use {DUMMY_PIXEL_IP} dummy_pixel_{o}\n")
         f.write(f"timestamp {ts}\n")
         f.write(f"transform {T(o*X*PITCH+PITCH, Y*PITCH+60)}\n")
         f.write(f"box 0 0 300 600\n")
 
-        f.write(f"use ip_sigproc sigproc_{o}\n")
+        f.write(f"use {SIGPROC_IP} sigproc_{o}\n")
         f.write(f"timestamp {ts}\n")
         f.write(f"transform {T(o*X*PITCH+2*PITCH, Y*PITCH+60)}\n")
         f.write(f"box 0 0 3300 600\n")
