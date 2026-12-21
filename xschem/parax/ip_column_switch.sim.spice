@@ -1,20 +1,20 @@
 * NGSPICE file created from ip_column_switch_parax.ext - technology: gf180mcuD
 
-.subckt ip_column_switch_parax vss cl reset vdd col_select bus
-X0 bus col_select cl vss nfet_03v3 ad=0.335p pd=1.8u as=0.22p ps=1.88u w=0.5u l=0.7u
-X1 cl col_select bus vss nfet_03v3 ad=0.22p pd=1.88u as=0.335p ps=1.8u w=0.5u l=0.7u
+.subckt ip_column_switch_parax vss col col_reset vdd col_select bus
+X0 bus col_select col vss nfet_03v3 ad=0.335p pd=1.8u as=0.22p ps=1.88u w=0.5u l=0.7u
+X1 col col_select bus vss nfet_03v3 ad=0.22p pd=1.88u as=0.335p ps=1.8u w=0.5u l=0.7u
 C0 col_select bus 0.35406f
-C1 col_select cl 0.56763f
-C2 col_select reset 0.00491f
+C1 col_select col 0.56763f
+C2 col_select col_reset 0.00491f
 C3 col_select vdd 1.07433f
-C4 bus cl 0.31229f
-C5 bus reset 0.09424f
+C4 bus col 0.31229f
+C5 bus col_reset 0.09424f
 C6 bus vdd 0.17528f
-C7 cl vdd 0.19699f
-C8 reset vdd 0.07914f
+C7 col vdd 0.19699f
+C8 col_reset vdd 0.07914f
 C9 vdd vss 1.26702f
-C10 reset vss 0.20876f
-C11 cl vss 0.65532f
+C10 col_reset vss 0.20876f
+C11 col vss 0.65532f
 C12 bus vss 1.89997f
 C13 col_select vss 1.35936f
 .ends

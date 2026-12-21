@@ -1,9 +1,9 @@
 | units: 0.5 tech: gf180mcuD format: MIT
-x col_select cl bus vss s=8800,376 d=13400,360 l=140 w=100 x=632 y=176 nfet_03v3
-x col_select bus cl vss s=13400,360 d=8800,376 l=140 w=100 x=992 y=176 nfet_03v3
-R cl 40
-= cl nfet_03v3_DA67AK_0.D
-= cl nfet_03v3_DA67AK_1.S
+x col_select col bus vss s=8800,376 d=13400,360 l=140 w=100 x=632 y=176 nfet_03v3
+x col_select bus col vss s=13400,360 d=8800,376 l=140 w=100 x=992 y=176 nfet_03v3
+R col 40
+= col nfet_03v3_DA67AK_0.D
+= col nfet_03v3_DA67AK_1.S
 R bus 17
 = bus nfet_03v3_DA67AK_0.S
 = bus nfet_03v3_DA67AK_1.D
