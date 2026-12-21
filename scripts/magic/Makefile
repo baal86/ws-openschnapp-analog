@@ -1,7 +1,7 @@
 PROJECT_NAME ?= ip_pixel_array
 MAGIC_RC := .magicrc
 
-.PHONY: lvs gdslvs magic gds
+.PHONY: lvs gdslvs magic gds drc antenna klayout_drc gds2png
 .DELETE_ON_ERROR:
 
 ###################################################################################
@@ -58,11 +58,11 @@ antenna:
 drc:
 	magic -rcfile $(MAGIC_RC) -noconsole -dnull tcl/drc.tcl $(PROJECT_NAME)
 
-klayout_drc:
-	klayout -b -r "$${PDK_ROOT:?Set PDK_ROOT}/$${PDK:-gf180mcuD}/libs.tech/klayout/tech/drc/gf180mcu.drc" -rd input=../gds/$(PROJECT_NAME).gds -rd report=../gds/$(PROJECT_NAME).lyrdb
+klayout_drc: gds
+	klayout -b -r "$${ARRAY_KLAYOUT_DRC:?Set ARRAY_KLAYOUT_DRC via the technology profile}" -rd input=../gds/$(PROJECT_NAME).gds -rd report=../gds/$(PROJECT_NAME).lyrdb
 
-klayout_density:
-	klayout -b -r tcl/check_density.py -rd gdsfile=../gds/tt_um_baal86_openschnapp.gds
+gds2png: gds
+	klayout -b -r tcl/gds2png.py -rd gdsfile=../gds/$(PROJECT_NAME).gds -rd output=../gds/$(PROJECT_NAME).png -rd layer_props="$${ARRAY_KLAYOUT_LAYER_PROPS:?Set ARRAY_KLAYOUT_LAYER_PROPS via the technology profile}"
 
 ###################################################################################
 # GDS Export

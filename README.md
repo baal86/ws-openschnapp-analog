@@ -5,7 +5,9 @@ Analog parts for the wafer.space implementation of the openschnapp CMOS image se
 
 Run from the repository root with Python 3.10+ and PyYAML. For GDS/LEF
 and physical verification, enter the wafer.space Nix shell (Magic, Netgen,
-PDK_ROOT and PDK). GNU Make 4.3+ is required for grouped GDS/LEF targets.
+PDK_ROOT and PDK). Set PDK_ROOT explicitly; Make selects PDK from the technology
+profile and rejects a conflicting shell PDK. GNU Make 4.3+ is required for
+grouped GDS/LEF targets.
 
 ```sh
 # Generate the four source views without requiring the EDA tools
@@ -45,7 +47,7 @@ run `make clean BUILD_DIR=build/example`. Cleaning does not require the
 configuration and preserves other variant directories.
 
 Individual targets remain available: `mag`, `verilog`, `lib`, `gds`,
-`lvs`, `gdslvs`, `drc` and `clean`. There is a single Python command:
+`lvs`, `gdslvs`, `drc`, `magic`, `klayout_drc`, `gds2png` and `clean`. There is a single Python command:
 
 ```sh
 python scripts/generate.py --config config.example.yaml
@@ -79,6 +81,8 @@ physical footprints; create another family instead of scaling existing IP.
   coordinate unit. Optional `pdk`,
   `magic.rcfile`, and `netgen_setup` select PDK installation paths (relative
   to PDK_ROOT or absolute). Defaults match the open_pdks directory convention.
+  Optional `klayout.drc` and `klayout.layer_props` specify PDK-relative or
+  absolute KLayout assets.
 - `technologies/<technology>/<family>/family.yaml`: architecture, X/Y pixel
   pitch, supply voltages,
   physical cell footprints, macro access windows, and Liberty integration
@@ -137,9 +141,14 @@ the EDA targets operate on the configured array macro.
 `make generate`, `make mag`, `make verilog` and `make lib` always generate
 the array views.
 
-The PDK_ROOT and PDK shell variables apply to these commands as before.
-For repositories with the adjacent gf180mcu checkout, the startup scripts
-can also find it relative to the repository root.
+PDK_ROOT is required for EDA commands. The top-level build sets PDK from
+the selected technology. Direct Magic, Xschem and Netgen sessions require
+both PDK_ROOT and PDK in the shell.
+
+For technologies with the KLayout assets defined, `make klayout_drc`
+exports GDS and runs that technology's rule deck; `make gds2png`
+exports a PNG using the technology's layer properties. Both accept the
+same family and project selectors.
 
 The compiler works in integer nanometres and checks exact conversion to
 the selected Magic file grid. It preserves Magic hierarchy, and derives
@@ -164,10 +173,12 @@ and reference_columns; this is not extracted or characterised timing data.
 
 ## Validation
 
-The original 48-column, 16-row, two-output layout and black-box Verilog are
-byte-identical to the output of d19a7fa. Structural Verilog is equivalent
-ignoring comments and whitespace. The Liberty library identifier now follows
-the macro name and voltage_map uses the same case as the pg_pin voltage_name.
+The original 48-column, 16-row, two-output Magic layout is byte-identical
+to the output of d19a7fa. Verilog now follows the common macro port order;
+port names, widths and intended connectivity remain unchanged. Use named
+port connections rather than the old positional interface. The Liberty
+library identifier follows the macro name and voltage_map uses the same
+case as the pg_pin voltage_name.
 
 Physical sign-off still requires the wafer.space environment:
 ```sh

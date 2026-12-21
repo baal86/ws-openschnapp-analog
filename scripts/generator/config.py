@@ -48,6 +48,8 @@ class Technology:
     pdk: str
     magicrc: str
     netgen_setup: str
+    klayout_drc: str | None = None
+    klayout_layer_props: str | None = None
 
     def units(self, value):
         q, r = divmod(value, self.unit_nm)
@@ -109,9 +111,11 @@ def load_family(technology, family, technology_root=None):
     fpath = root / technology / family / "family.yaml"
     f = read_yaml(fpath)
     pdk = identifier(t.get("pdk", technology))
+    klayout = t.get("klayout", {})
     tech = Technology(identifier(t["magic"]["name"]), nm(t["magic"]["unit_um"]),
                       pdk, t["magic"].get("rcfile", f"{pdk}/libs.tech/magic/{pdk}.magicrc"),
-                      t.get("netgen_setup", f"{pdk}/libs.tech/netgen/{pdk}_setup.tcl"))
+                      t.get("netgen_setup", f"{pdk}/libs.tech/netgen/{pdk}_setup.tcl"),
+                      klayout.get("drc"), klayout.get("layer_props"))
     if tech.unit_nm <= 0:
         raise ValueError("Magic coordinate unit must be positive")
     layout_dir = (fpath.parent / f.get("layout_dir", "mag")).resolve()

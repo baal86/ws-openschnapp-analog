@@ -43,14 +43,10 @@ def verilog(m, structural=False):
     c = m.config
     lines = [] if structural else ["(* blackbox *)"]
     lines.append(f"module {c.name} (")
-    # Keep historical Verilog ordering (power, outputs, controls).
-    order = ("VDD", "VSS", "sf_out", "buf_out", "col_reset", "col_select", "row_select")
-    ports = {p.name:p for p in m.ports}
-    for i,name in enumerate(order):
-        p = ports[name]
+    for i,p in enumerate(m.ports):
         bus = f" [{p.width-1}:0]" if p.bus_type else ""
         space = "  " if not p.bus_type else " "
-        lines.append(f"   {p.direction}{space}wire{bus} {name}" + ("," if i+1<len(order) else ""))
+        lines.append(f"   {p.direction}{space}wire{bus} {p.name}" + ("," if i+1<len(m.ports) else ""))
     lines.append(");")
     if structural:
         lines.extend([f"    wire [{c.outputs-1}:0] dummy;", f"    wire [{c.columns-1}:0] col;", ""])

@@ -35,7 +35,7 @@ cells:
       buf_out: {layer: metal2, rect_um: [162.5, 27.5, 164.5, 29.5]}
   top: {name: aux_frame_top, size_um: [15, 30]}
   bottom_right: {name: aux_frame_bottom_right, size_um: [5, 20]}
-# Legacy integration estimates, not characterised. Opt in to approximate
+# Provisional integration estimates, not characterised. Opt in to approximate
 # scaling relative to the reference dimensions using scale_with_array: true.
 liberty:
   reference_rows: 16

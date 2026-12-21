@@ -115,7 +115,7 @@ def main(argv=None):
     parser.add_argument("--project-name", help="Select a family layout cell instead of generating the array")
     parser.add_argument("--technology", help="Select a technology directly for leaf-cell work")
     parser.add_argument("--family", help="Select an IP family directly for leaf-cell work")
-    parser.add_argument("--eda", choices=["gds","lvs","gdslvs","drc","magic"])
+    parser.add_argument("--eda", choices=["gds","lvs","gdslvs","drc","magic","klayout_drc","gds2png"])
     args = parser.parse_args(argv)
     try:
         direct = bool(args.technology or args.family)
@@ -137,9 +137,25 @@ def main(argv=None):
             if env.get("PDK") and env["PDK"] != c.technology.pdk:
                 raise ValueError("PDK environment disagrees with selected technology")
             env["PDK"] = c.technology.pdk
-            env["PDK_ROOT"] = str(Path(env.get("PDK_ROOT", ROOT.parent/"gf180mcu")).resolve())
+            if not env.get("PDK_ROOT"):
+                raise ValueError("Set PDK_ROOT to the installed PDK root")
+            env["PDK_ROOT"] = str(Path(env["PDK_ROOT"]).resolve())
+            if not Path(env["PDK_ROOT"]).is_dir():
+                raise ValueError(f"PDK_ROOT is not a directory: {env['PDK_ROOT']}")
             env["ARRAY_MAGICRC"] = str(Path(env["PDK_ROOT"]) / c.technology.magicrc)
             env["ARRAY_NETGEN_SETUP"] = str(Path(env["PDK_ROOT"]) / c.technology.netgen_setup)
+            if args.eda in ("klayout_drc", "gds2png"):
+                key, path = (("ARRAY_KLAYOUT_DRC", c.technology.klayout_drc)
+                             if args.eda == "klayout_drc" else
+                             ("ARRAY_KLAYOUT_LAYER_PROPS", c.technology.klayout_layer_props))
+                if not path:
+                    raise ValueError(f"Technology does not define the KLayout asset for {args.eda}")
+                asset = Path(env["PDK_ROOT"]) / path
+                if not asset.is_file():
+                    raise ValueError(f"Missing KLayout asset: {asset}")
+                env[key] = str(asset)
+                if not shutil.which("klayout"):
+                    raise ValueError("KLayout is not installed")
             if not shutil.which("magic"):
                 raise ValueError("Magic is not installed; enter the wafer.space Nix shell")
             if args.eda in ("lvs","gdslvs") and not shutil.which("netgen"):

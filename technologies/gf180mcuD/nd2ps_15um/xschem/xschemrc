@@ -1,18 +1,8 @@
-# Resolve the sibling PDK checkout relative to the repository, not the IP family.
-if {![info exists env(PDK_ROOT)]} {
-    set root [file dirname [file normalize [info script]]]
-    while {![file isdirectory [file join $root technologies]] &&
-           $root ne [file dirname $root]} {
-        set root [file dirname $root]
+# Xschem uses the PDK selected in the shell.
+foreach var {PDK_ROOT PDK} {
+    if {![info exists env($var)] || $env($var) eq ""} {
+        error "Set $var before starting Xschem"
     }
-    if {![file isdirectory [file join $root technologies]]} {
-        error "Set PDK_ROOT when working outside the openschnapp repository"
-    }
-    set env(PDK_ROOT) [file join [file dirname $root] gf180mcu]
-}
-
-if {![info exists env(PDK)]} {
-    set env(PDK) gf180mcuD
 }
 
 # Source the GF180MCU Xschem startup script

@@ -3,7 +3,7 @@ import pya
 view = pya.LayoutView()
 view.load_layout(gdsfile)
 
-view.load_layer_props("/foss/pdks/gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyp")
+view.load_layer_props(layer_props)
 
 view.set_config("text-visible", "false")
 
