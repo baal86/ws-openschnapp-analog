@@ -1,4 +1,4 @@
-CONFIG ?=
+CONFIG ?= config.yaml
 PYTHON ?= python
 
 .PHONY: all dirs mag verilog lib gds clean lvs
@@ -8,11 +8,12 @@ all: gds verilog lib lvs
 dirs:
 	mkdir -p src gds lef lib
 
-# copy the config in only when a source is given and it is newer
-ifneq ($(CONFIG),)
+ifneq ($(abspath $(CONFIG)),$(abspath config.yaml))
+.PHONY: config.yaml
 config.yaml: $(CONFIG)
-	cp $< $@
+	cmp -s $< $@ || cp $< $@
 endif
+
 
 mag: config.yaml | dirs
 	$(PYTHON) scripts/make_array_mag.py
@@ -34,6 +35,6 @@ clean:
 	rm -rf src gds lef lib
 	rm -f mag/ip_pixel_array.mag
 	$(MAKE) -C mag cleangds
-ifneq ($(CONFIG),)
+ifneq ($(abspath $(CONFIG)),$(abspath config.yaml))
 	rm -f config.yaml
 endif
