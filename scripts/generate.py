@@ -10,7 +10,7 @@ import subprocess
 import sys
 import yaml
 
-from generator.config import ROOT, load_config
+from generator.config import ROOT, identifier, load_config
 from generator.nd2ps import compile_sensor
 from generator.backends import magic, verilog, liberty
 from generator.output import MARKER, MANAGED_DIRS, MANAGED_FILES, validate_output
@@ -104,16 +104,22 @@ def main(argv=None):
     parser.add_argument("--output", type=Path, default=ROOT / "build")
     parser.add_argument("--technology-root", type=Path)
     parser.add_argument("--views", nargs="+", choices=["mag","v","nl","lib"], default=["mag","v","nl","lib"])
+    parser.add_argument("--project-name", help="Select a family layout cell instead of generating the array")
     parser.add_argument("--eda", choices=["gds","lvs","gdslvs","drc"])
     args = parser.parse_args(argv)
     try:
         c = load_config(args.config,args.technology_root)
-        m = compile_sensor(c)
+        project = identifier(args.project_name) if args.project_name else c.name
+        leaf = project != c.name
+        if leaf and not (c.layout_dir / f"{project}.mag").is_file():
+            raise ValueError(f"No layout cell {project!r} in {c.layout_dir}")
         output = validate_output(args.output, c.layout_dir, c.schematic_dir)
         if args.eda:
             marker = output / MARKER
             if not marker.is_file():
-                raise ValueError("Generate the macro before invoking EDA")
+                raise ValueError("Prepare the build before invoking EDA")
+            if not (output / "mag" / f"{project}.mag").is_file():
+                raise ValueError(f"Layout {project!r} is not staged; prepare the build first")
             env = dict(os.environ)
             if env.get("PDK") and env["PDK"] != c.technology.pdk:
                 raise ValueError("PDK environment disagrees with selected technology")
@@ -130,9 +136,11 @@ def main(argv=None):
             if args.eda in ("lvs","gdslvs") and not Path(env["ARRAY_NETGEN_SETUP"]).is_file():
                 raise ValueError(f"Missing PDK Netgen setup: {env['ARRAY_NETGEN_SETUP']}")
             subprocess.run([os.environ.get("MAKE","make"),"-C",str(output/"mag"),
-                            f"PROJECT_NAME={c.name}",args.eda],env=env,check=True)
+                            f"PROJECT_NAME={project}",args.eda],env=env,check=True)
+        elif leaf:
+            stage(c,output)
         else:
-            generate(c,m,output,args.views)
+            generate(c,compile_sensor(c),output,args.views)
     except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as exc:
         parser.exit(1,f"generation failed: {exc}\n")
 

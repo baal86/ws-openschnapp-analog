@@ -16,9 +16,6 @@ make CONFIG=config.example.yaml
 
 # Independent output directory, suitable for building multiple configurations
 make CONFIG=config.example.yaml BUILD_DIR=build/example
-
-# Python regression tests (no EDA tools required)
-make test
 ```
 
 All generated macro views now live in `build/` by default:
@@ -77,7 +74,7 @@ layout:
 columns per output. It must be divisible by outputs. Rotation is the
 counterclockwise rotation of the complete hard macro. The original flat
 configuration is still accepted; its columns parameter retains its original
-per-output meaning. See config.legacy.example.yaml. Legacy geometric overrides
+per-output meaning. Legacy geometric overrides
 must match the selected family's physical footprints; create a family instead
 of scaling an existing layout.
 
@@ -112,14 +109,23 @@ magic -rcfile .magicrc ip_pixel_nd2ps.mag
 
 Xschem's existing family-local Makefile still regenerates the checked-in
 reference netlists and parasitic simulation snapshots. For ordinary leaf
-cell DRC/LVS, stage a build and invoke the shared Makefile there so reports
-and extracted layouts remain in the build tree:
+cell verification, select the layout cell by name directly from the
+repository root (using the same CONFIG and BUILD_DIR as for the macro):
 
 ```sh
-make generate CONFIG=config.example.yaml
-make -C build/mag PROJECT_NAME=ip_pixel_nd2ps lvs
-make -C build/mag PROJECT_NAME=ip_pixel_nd2ps drc
+PROJECT_NAME=ip_sigproc make lvs
+PROJECT_NAME=ip_sigproc make drc
+PROJECT_NAME=ip_sigproc make gds
+PROJECT_NAME=ip_sigproc make gdslvs
 ```
+
+These commands refresh the copies of the family layout and reference
+netlists without generating the pixel array. Reports are written to
+`build/mag/` and GDS/LEF to `build/gds/` and `build/lef/`.
+Use CONFIG to select the appropriate family, if needed. With no
+PROJECT_NAME, the EDA targets operate on the configured array macro.
+`make generate`, `make mag`, `make verilog` and `make lib` always generate
+the array views.
 
 The PDK_ROOT and PDK shell variables apply to these commands as before.
 For repositories with the adjacent gf180mcu checkout, the startup scripts
@@ -152,11 +158,6 @@ The original 48-column, 16-row, two-output layout and black-box Verilog are
 byte-identical to the output of d19a7fa. Structural Verilog is equivalent
 ignoring comments and whitespace. The Liberty library identifier now follows
 the macro name and voltage_map uses the same case as the pg_pin voltage_name.
-
-The software tests include golden regression hashes, rotations, port widths,
-legal and illegal segment widths, old/new configuration compatibility, and
-an isolated build. A synthetic alternative grid demonstrates physical-model
-portability; it is **not** a fabricated or DRC/LVS-validated IP library.
 
 Physical sign-off still requires the wafer.space environment:
 ```sh
