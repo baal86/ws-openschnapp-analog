@@ -26,8 +26,5 @@ gds lvs drc: generate
 gdslvs: gds
 	$(GEN) --eda gdslvs
 
-test:
-	$(PYTHON) -m unittest discover -s tests -v
-
 clean:
 	$(PYTHON) scripts/clean_build.py --output "$(BUILD_DIR)"
