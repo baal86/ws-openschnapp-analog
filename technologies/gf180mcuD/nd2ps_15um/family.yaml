@@ -39,7 +39,7 @@ cells:
 # Effective capacitance per imaging pixel along each control line (fF).
 liberty:
   pixel_capacitance_ff:
-    col_reset: 3.645833333333  # 0.70 pF / 192 rows
-    col_select: 3.645833333333 # 0.70 pF / 192 rows
-    row_select: 5.46875       # 1.4 pF / 256 columns
+    col_reset:  1   # 1fF
+    col_select: 1   # 1fF
+    row_select: 1   # 1fF
   max_transition_ns: 5.0
