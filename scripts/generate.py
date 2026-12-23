@@ -7,13 +7,11 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
-import sys
 import yaml
 
 from generator.config import ROOT, identifier, load_config, load_family, read_yaml
 from generator.nd2ps import compile_sensor
 from generator.backends import magic, verilog, liberty
-from generator.output import MARKER, MANAGED_DIRS, MANAGED_FILES, validate_output
 
 
 def write_if_changed(path, content):
@@ -26,7 +24,6 @@ def write_if_changed(path, content):
 
 
 def stage(c, output):
-    output = validate_output(output, c.layout_dir, c.schematic_dir)
     macro_name = getattr(c, "name", None)
     # Stage only source files required by the existing Magic/Netgen flow.
     sources = {}
@@ -41,38 +38,22 @@ def stage(c, output):
             sources[Path("mag/tcl") / src.name] = src
     sources[Path("mag/Makefile")] = ROOT / "scripts/magic/Makefile"
     sources[Path("mag/.magicrc")] = c.layout_dir / ".magicrc"
-    marker = output / MARKER
-    identity = {"technology": c.technology.name, "family": c.family,
-                "name": macro_name, "layout_dir": str(c.layout_dir), "schematic_dir": str(c.schematic_dir)}
-    if marker.exists():
-        previous = json.loads(marker.read_text())
-        previous_identity = previous["identity"]
-        if macro_name is None:
-            # Leaf-only builds do not know the macro name; retain an existing one.
-            identity["name"] = previous_identity["name"]
-        elif previous_identity["name"] is None:
-            # A leaf-only directory can subsequently host the configured macro.
-            previous_identity["name"] = macro_name
-        if previous_identity != identity or set(previous["sources"]) != set(map(str,sources)):
-            raise ValueError("Staged family or source set changed; use a fresh build directory")
-    elif output.exists():
-        # A default build/ may also contain isolated build/<variant>/ directories.
-        for child in output.iterdir():
-            if (child.name in (*MANAGED_DIRS, *MANAGED_FILES)
-                    or not child.is_dir() or not (child / MARKER).is_file()):
-                raise ValueError("Output must be empty, previously staged, or contain only variant builds")
-    for name in (*MANAGED_DIRS, *MANAGED_FILES):
-        if (output / name).is_symlink():
-            raise ValueError(f"Managed build path is a symlink: {output / name}")
-    for rel,src in sources.items():
+    # Refresh the staged source set, retaining generated macro layouts.
+    macros = {p.name.removesuffix(".nl.v") + ".mag" for p in (output / "src").glob("*.nl.v")}
+    if macro_name:
+        macros.add(macro_name + ".mag")
+    mag_dir = output / "mag"
+    for dest in mag_dir.rglob("*.mag"):
+        if dest.relative_to(output) not in sources and not (
+                dest.parent == mag_dir and dest.name in macros):
+            dest.unlink()
+
+    for rel, src in sources.items():
         dest = output / rel
-        if not dest.resolve().is_relative_to(output) or dest.is_symlink():
-            raise ValueError(f"Staged file escapes output directory: {dest}")
         if not dest.exists() or dest.read_bytes() != src.read_bytes():
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(src, dest)
             shutil.copymode(src, dest)
-    write_if_changed(marker, json.dumps({"identity":identity, "sources":sorted(map(str,sources))}, indent=2)+"\n")
 
 
 def family_make(c, target, env=None, project=None):
@@ -101,17 +82,12 @@ def stage_lvs(c, output, env):
     if not sources:
         raise ValueError(f"No schematic LVS netlists generated in {c.family_dir / 'lvs'}")
     directory = output / "lvs"
-    if directory.is_symlink() or not directory.resolve().is_relative_to(output):
-        raise ValueError(f"Staged LVS directory escapes output: {directory}")
     directory.mkdir(exist_ok=True)
     for dest in directory.glob("*.lvs.spice"):
         if dest.name not in sources:
             dest.unlink()
     for name, src in sources.items():
-        dest = directory / name
-        if dest.is_symlink() or not src.stat().st_size:
-            raise ValueError(f"Invalid staged LVS reference: {src}")
-        write_if_changed(dest, src.read_bytes())
+        write_if_changed(directory / name, src.read_bytes())
 
 
 def generate(c, macro, output, views):
@@ -124,10 +100,7 @@ def generate(c, macro, output, views):
     }
     for view in views:
         path,render = paths[view]
-        destination = output/path
-        if not destination.resolve().is_relative_to(output) or destination.is_symlink():
-            raise ValueError(f"Generated file escapes output directory: {destination}")
-        write_if_changed(destination, render())
+        write_if_changed(output / path, render())
     resolved = {"name":c.name,"technology":c.technology.name,"family":c.family,
                 "array":{"rows":c.rows,"columns":c.columns,"outputs":c.outputs},
                 "layout":{"rotation":c.rotation,"row_select_side":c.row_select_side}}
@@ -222,7 +195,6 @@ def main(argv=None):
                     directory = c.layout_dir
                 else:
                     # The array is generated IP; open its build copy.
-                    output = validate_output(output, c.layout_dir, c.schematic_dir)
                     generate(c,compile_sensor(c),output,args.views)
                     directory = output / "mag"
                 if not (directory / ".magicrc").is_file():
@@ -230,10 +202,6 @@ def main(argv=None):
                 subprocess.run(["magic","-d","CAIRO","-rcfile",".magicrc",f"{project}.mag"],
                                cwd=directory,env=env,check=True)
             else:
-                output = validate_output(output, c.layout_dir, c.schematic_dir)
-                marker = output / MARKER
-                if not marker.is_file():
-                    raise ValueError("Prepare the build before invoking EDA")
                 if not (output / "mag" / f"{project}.mag").is_file():
                     raise ValueError(f"Layout {project!r} is not staged; prepare the build first")
                 if args.eda == "lvs":

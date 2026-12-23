@@ -43,9 +43,11 @@ Original design files are never modified by the macro compiler.
 
 Set CONFIG to the actual sensor configuration (default: config.yaml).
 Set BUILD_DIR to an independent variant directory (default: build).
-Use a fresh directory when changing the family, cell source set or macro
-name. To clean the default build, run `make clean`; to clean a variant,
-run `make clean BUILD_DIR=build/example`. Cleaning does not require the
+Use a separate directory or clean the existing one when switching families,
+PDKs or macro names. BUILD_DIR is assumed to be a dedicated generated-output
+directory; the tooling does not validate or track build-directory ownership.
+To clean the default build, run `make clean`; to clean a variant, run
+`make clean BUILD_DIR=build/example`. Cleaning does not require the
 configuration and preserves other variant directories.
 
 Individual targets remain available: `mag`, `verilog`, `lib`, `gds`,
@@ -173,9 +175,7 @@ They do not require array generation. Alternatively, work locally with
 `make -C technologies/gf180mcuD/nd2ps_15um lvs` (schematic netlists only),
 `parax`, `verify`, or `clean`. Use `cleanlvs`, `cleanparax`, or `cleansim`
 there for individual views. The root `make clean` still cleans only BUILD_DIR.
-After updating from the old layout, run `make clean` once for each existing
-build directory because the staging manifest has changed. Regenerate local
-netlists after a PDK upgrade with `make clean-family`.
+Regenerate local netlists after a PDK upgrade with `make clean-family`.
 
 PDK_ROOT is required for EDA commands. The top-level build sets PDK from
 the selected technology. Direct Magic, Xschem and Netgen sessions require

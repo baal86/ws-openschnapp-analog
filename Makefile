@@ -37,7 +37,7 @@ magic:
 	$(EDA_GEN) --eda magic
 
 clean:
-	@if [ -f "$(BUILD_DIR)/.generator-stage.json" ]; then \
+	@if [ -d "$(BUILD_DIR)" ]; then \
 		cd "$(BUILD_DIR)" && rm -rf -- mag gds lef src lib lvs xschem \
 			config.resolved.yaml manifest.json .generator-stage.json; \
 	fi
