@@ -1,0 +1,2 @@
+.include "../../../../xschem/simulation/ip_column_switch.spice"
+.include "../../../../xschem/simulation/ip_sigproc.spice"

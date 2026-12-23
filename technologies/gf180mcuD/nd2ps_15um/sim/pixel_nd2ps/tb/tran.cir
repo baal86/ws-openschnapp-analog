@@ -8,5 +8,5 @@ Xbias vdd col 0 dark ip_current_source
 Ccol col 0 {cload}
 Cdark dark 0 {cload}
 .ic V(pd)=1.2 V(dpd)=1.2
-* 10 pA x 100 us effective width = 1 fC removed from the diode.
-Iphoto pd 0 PWL(0 0 400u 0 401u 10p 500u 10p 501u 0)
+* Default: 10 pA x 100 us effective width = 1 fC removed from the diode.
+Iphoto pd 0 PWL(0 0 400u 0 401u {iphoto} 500u {iphoto} 501u 0)

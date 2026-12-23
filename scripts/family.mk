@@ -26,6 +26,7 @@ SIM_FILES := $(patsubst $(SCHEMATIC_DIR)/%.sch,$(SCHEMATIC_DIR)/simulation/%.spi
 # Xschem writes into its local simulation directory. Generate atomically,
 # and strip the standalone .end only for simulation include files.
 LVS_FILTER = cat
+SIM_FILTER = awk 'tolower($$1) != ".end" {print}'
 .PHONY: lvs parax sim clean cleanlvs cleanparax cleansim
 lvs: $(LVS_FILES)
 	@for f in $(filter-out $(LVS_FILES),$(wildcard lvs/*.lvs.spice)); do rm -f "$$f"; done
@@ -58,7 +59,7 @@ $(SCHEMATIC_DIR)/simulation/%.spice: $(SCHEMATIC_DIR)/%.sch $(SCHEMATIC_DEPS)
 	mkdir -p "$(SCHEMATIC_DIR)/simulation"
 	rm -f "$(SCHEMATIC_DIR)/simulation/$*.raw.spice"
 	cd "$(SCHEMATIC_DIR)" && xschem -x -q "$*.sch" --command "set lvs_netlist 0; set top_is_subckt 1; xschem netlist -file $*.raw.spice"
-	awk 'tolower($$1) != ".end" {print}' "$(SCHEMATIC_DIR)/simulation/$*.raw.spice" > "$@.tmp"
+	$(SIM_FILTER) < "$(SCHEMATIC_DIR)/simulation/$*.raw.spice" > "$@.tmp"
 	test -s "$@.tmp"
 	mv "$@.tmp" "$@"
 	rm -f "$(SCHEMATIC_DIR)/simulation/$*.raw.spice"

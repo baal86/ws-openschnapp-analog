@@ -5,7 +5,9 @@ From this family directory (two levels above this README), run
 Both views use the schematic ip_current_source. The Magic label siminj
 names the existing M1 diode contact connection without adding a port.
 Check that extraction retains this name before interpreting parax results.
-The schematic uses its native diode area, which differs from the custom layout.
+The custom diode omits a 7 × 3 µm corner from the 13.5 µm square.
+Simulation and LVS export use 161.25 µm² with the original 54 µm perimeter
+for both the pixel and the pixel nested inside the dummy.
 
 ## Stimulus and provisional acceptance limits
 

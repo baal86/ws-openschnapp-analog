@@ -1,0 +1,11 @@
+[project]
+name = "openschnapp_column_switch"
+
+[simulator]
+default = "ngspice"
+
+[corners]
+default = ["nom"]
+
+[corners.files]
+nom = "../../../models/nom.cir"

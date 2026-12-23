@@ -1,0 +1,7 @@
+* With equal inputs the ideal output tracks REF, not ground.
+VDD vdd 0 {vdd}
+VREF ref 0 PWL(0 {vcm} 20u {vcm} 20.05u '{vcm}+0.02')
+VIN sig 0 PWL(0 {vcm} 10u {vcm} 10.05u '{vcm}-0.02'
++ 19u '{vcm}-0.02' 19.05u {vcm} 30u {vcm} 30.05u '{vcm}+0.02')
+XDUT vdd out sig ref 0 ip_sigproc
+Cload out 0 {cload}

@@ -1,0 +1,8 @@
+.include "../../../../parax/ip_column_switch.sim.spice"
+.include "../../../../parax/ip_sigproc.sim.spice"
+.subckt ip_column_switch col bus sel vss vdd rst
+Xswitch vss col rst vdd sel bus ip_column_switch_parax
+.ends ip_column_switch
+.subckt ip_sigproc vdd out sig ref vss
+Xprocessor vss vdd sig ref out ip_sigproc_parax
+.ends ip_sigproc

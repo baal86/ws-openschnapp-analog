@@ -1,0 +1,14 @@
+name = "schematic"
+netlist = "designs/schematic/dut.cir"
+
+[parameters]
+temperature = "27"
+vdd = "3.3"
+vcm = "1.0"
+cbus = "5e-12"
+
+[testbenches]
+default = "tb/readout.cir"
+
+[analyses]
+tran = "default"

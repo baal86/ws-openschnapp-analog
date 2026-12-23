@@ -6,6 +6,7 @@ temperature = "27"
 vdd = "3.3"
 cload = "5e-12"
 bias = "2.3"
+iphoto = "1e-11"
 
 [testbenches]
 static = "tb/static.cir"

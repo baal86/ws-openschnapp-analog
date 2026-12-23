@@ -115,3 +115,34 @@ def step_excursion(ctx, analysis: str, result: str):
 @measure(unit="V/s")
 def step_slew(ctx, analysis: str, result: str):
     return _step(ctx, analysis, result)
+
+
+@measure(unit="V")
+def follower_offset(ctx, bias: float):
+    out = ctx.sim("dc_follower", save=["out"]).wave("out")
+    if isinstance(out, TraceWave):
+        return 0.0
+    if not out.x[0] <= bias <= out.x[-1]:
+        return invalid("Bias outside sweep")
+    return out.value_at(t=bias) - bias
+
+
+@measure(unit="V")
+def aperture_error(ctx, delay_us: float):
+    run = ctx.sim("tran_follower", save=["sig", "out"])
+    out = run.wave("out")
+    if isinstance(out, TraceWave):
+        return 0.0
+    # Second falling and rising edges. Include DC offset in the error.
+    worst = 0.0
+    for edge, target in ((10.05, 0.75), (15.10, 1.0)):
+        start = (edge + delay_us) * 1e-6
+        stop = start + 100e-9
+        if out.x[0] > start or out.x[-1] < stop or delay_us < 0 or delay_us > 4.8:
+            return invalid("Invalid or incomplete aperture")
+        t = np.r_[start, out.x[(out.x > start) & (out.x < stop)], stop]
+        y = np.interp(t, out.x, out.y)
+        if not np.isfinite(y).all():
+            return invalid("Nonfinite aperture")
+        worst = max(worst, float(np.max(abs(y - target))))
+    return worst

@@ -1,7 +1,7 @@
 import os
 
 from averif import MonteCarlo, Spec, lib, in_range, gt
-from measures import dc_gain, linear_range, step_swing, step_excursion, step_slew
+from measures import follower_offset, aperture_error, dc_gain, linear_range, step_swing, step_excursion, step_slew
 
 spec = Spec("OpenSchnapp amplifier")
 
@@ -107,3 +107,16 @@ for tb, target in (("follower", 0.25), ("inverter", 1.0)):
             measure=step_slew, args={**args, "result": result},
             over=sweep, informative=True,
         )
+
+spec.check(id="FOLLOWER_OFFSET", text="Unloaded DC Vout minus Vin",
+           measure=follower_offset, over={"bias": [0.5, 1.0, 1.5, 2.0]},
+           informative=True)
+spec.check(id="FOLLOWER_ERROR", text="Worst absolute tracking error in 100 ns aperture",
+           measure=aperture_error,
+           over={"cload": [0, 2e-12, 5e-12], "delay_us": [0.1, 0.5, 2.0]},
+           informative=True)
+spec.check(id="FOLLOWER_NOISE_LOAD", text="Follower RMS, 10 kOhm load, 0.1 Hz to 500 kHz",
+           measure=lib.integrated_noise, args={"analysis": "noise_loaded"},
+           fixed={"rload": 10000, "ac_sig": 1.0, "ac_v": 0.0, "ac_i": 0.0},
+           over={"cload": [0, 5e-12], "vcm": [0.5, 1.0, 1.5, 2.0]},
+           informative=True)

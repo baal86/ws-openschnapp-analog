@@ -1,7 +1,7 @@
-* GF180 statistical models, local mismatch selected by corner.
-.lib "@MODEL@" statistical
+* GF180 models, sections and variation switches selected by corner.
+.lib "@MODEL@" @SECTION@
 .lib "@MODEL@" cap_mim
-.lib "@MODEL@" res_statistical
+.lib "@MODEL@" res_@SECTION@
 .lib "@MODEL@" moscap_typical
 .lib "@MODEL@" diode_typical
 .lib "@MODEL@" mimcap_typical
