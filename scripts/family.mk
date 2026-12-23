@@ -133,7 +133,7 @@ verify-show verify-view:
 					$(PANDOC) --from=gfm --standalone --embed-resources \
 						--metadata title="Averif: $$dut / $$view" \
 						-o scorecard.html scorecard.md; \
-					$(OPEN) "$$PWD/scorecard.html"; \
+					$(OPEN) "$$PWD/scorecard.html" & \
 				fi); \
 		done; \
 	done

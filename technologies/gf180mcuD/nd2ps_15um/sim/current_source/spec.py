@@ -6,14 +6,16 @@ from measures import output_impedance, sink_current
 spec = Spec("OpenSchnapp current source")
 
 for pin, branch in (("A", "VIA:p"), ("B", "VIB:p")):
-    for voltage in (0.5, 1.0, 1.5, 2.0, 2.5, 3.0):
-        spec.check(
-            id=f"DC_{pin}_{int(voltage * 1000)}mV",
-            text=f"Branch {pin} current at {voltage} V",
-            measure=sink_current,
-            args={"branch": branch, "voltage": voltage},
-            limit=in_range("0.9 uA", "1.1 uA"),
-        )
+    spec.check(
+        id=f"DC_{pin}",
+        text=f"Branch {pin} current",
+        measure=sink_current,
+        over={
+            "voltage": [0.5, 1.0, 1.5, 2.0, 2.5, 3.0],
+        },
+        args={"branch": branch},
+        limit=in_range("0.9 uA", "1.1 uA"),
+    )
 
 spec.check(
     id="AC_Z",
