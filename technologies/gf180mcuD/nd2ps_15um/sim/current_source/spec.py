@@ -1,6 +1,6 @@
 import os
 
-from averif import MonteCarlo, Spec, gt
+from averif import MonteCarlo, Spec, gt, in_range
 from measures import current_mismatch, output_impedance, sink_current
 
 spec = Spec("OpenSchnapp current source")
@@ -11,7 +11,7 @@ for pin, branch in (("A", "VIA:p"), ("B", "VIB:p")):
         text=f"src_{pin.lower()} sinks current with both outputs at 1.5 V",
         measure=sink_current,
         args={"branch": branch, "voltage": 1.5},
-        limit=gt("0 A"),
+        limit=in_range("0.9uA","1.1uA"),
         tags=["smoke", "dc"],
     )
 
