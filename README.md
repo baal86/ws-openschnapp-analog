@@ -182,12 +182,24 @@ The amplifier AC checks report Tian loop phase margin and closed-loop half-power
 bandwidth relative to 1 kHz. The follower drives 10 kΩ directly. The inverter
 senses feedback before the two 500 Ω resistors and measures bandwidth at the
 100 kΩ termination. Capacitance is applied at the follower output or the
-inverter resistor midpoint (0, 5 and 20 pF). Each bias/load has a separate ID.
+inverter resistor midpoint (0 and 5 pF). Each AC check sweeps bias and load.
 
 `make verify DUT=amplifier VIEW=both` reports nominal values. Prefix the command
 with `AC_MC=10` to report AC standard deviations using the statistical corner
-instead. To isolate one case, add `CHECK=AC_PM_INVERTER_1000MV_5PF`.
+instead. To isolate one check, add `CHECK=AC_PM_INVERTER`.
 
+
+Amplifier TRAN checks use 0, 1, 2 and 5 pF of added capacitance. The follower
+steps from 1 to 0.75 V and back with a direct load. The −10 inverter steps
+from 1 to 0.9 V and back at its input with a 1 V reference. Feedback is
+taken before the 1 kΩ resistor and the output is measured after it.
+
+The second cycle uses the median of the final 500 ns of each plateau.
+Provisional limits are ±5% around 250 mV or 1 V of settled swing and 10%
+of measured swing for each peak excursion beyond the corresponding plateau.
+The reported 10–90% rise and fall slope magnitudes include the 50 ns input
+edges and load response. They are informative. To run one check, use
+`make verify DUT=amplifier VIEW=both CHECK=TRAN_OVERSHOOT_INVERTER`.
 
 These targets use CONFIG if it exists, or default to gf180mcuD/nd2ps_15um
 when no config.yaml exists. Select another family with TECHNOLOGY and FAMILY.

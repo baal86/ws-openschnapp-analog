@@ -1,0 +1,4 @@
+VDD vdd 0 {vdd}
+VIN sig 0 PULSE(1 0.75 0 50n 50n 5u 10u)
+XDUT vdd 0 sig out out ip_amplifier
+Cload out 0 {cload}

@@ -51,3 +51,67 @@ def linear_range(ctx, analysis: str, nominal_gain: float,
     vin_lo, vin_hi = float(vin[lo]), float(vin[hi + 1])
 
     return {"min": vin_lo, "max": vin_hi}[result]
+
+
+def _step(ctx, analysis, result):
+    run = ctx.sim(analysis, save=["sig", "out"])
+    wave = run.wave("out")
+    if isinstance(wave, TraceWave):
+        return 0.0
+
+    # Skip startup. PULSE returns after 50 ns rise + 5 us width.
+    t, y = wave.x, wave.y
+    if len(t) < 2 or t[0] > 10e-6 or t[-1] < 19.99e-6 or not np.isfinite(y).all():
+        return invalid("incomplete or nonfinite transient")
+    edges = []
+    levels = []
+    for start, stop in ((10e-6, 15.05e-6), (15.05e-6, 20e-6)):
+        mask = (t >= start) & (t < stop)
+        tail = y[mask & (t >= stop - 0.5e-6)]
+        if len(tail) < 2:
+            return invalid("missing plateau")
+        edges.append((t[mask], y[mask]))
+        levels.append(float(np.median(tail)))
+
+    # The first input edge falls, so the inverter output rises first.
+    if analysis == "tran_follower":
+        edges.reverse()
+        levels.reverse()
+    hi, lo = levels
+    swing = hi - lo
+    if swing <= 0:
+        return invalid("no output step in expected direction")
+    if result == "swing":
+        return swing
+    if result == "overshoot":
+        return max(0.0, float(edges[0][1].max()) - hi) / swing
+    if result == "undershoot":
+        return max(0.0, lo - float(edges[1][1].min())) / swing
+
+    rising = result == "rise"
+    x, v = edges[0 if rising else 1]
+    progress = ((v - lo) if rising else (hi - v)) / swing
+    times = []
+    for threshold in (0.1, 0.9):
+        hits = np.flatnonzero(progress >= threshold)
+        if not len(hits) or hits[0] == 0:
+            return invalid("missing slew crossing")
+        i = hits[0]
+        times.append(np.interp(threshold, progress[i-1:i+1], x[i-1:i+1]))
+    run.mark_span(*times, label=result, on="out")
+    return float(0.8 * swing / (times[1] - times[0]))
+
+
+@measure(unit="V")
+def step_swing(ctx, analysis: str):
+    return _step(ctx, analysis, "swing")
+
+
+@measure(unit="V/V")
+def step_excursion(ctx, analysis: str, result: str):
+    return _step(ctx, analysis, result)
+
+
+@measure(unit="V/s")
+def step_slew(ctx, analysis: str, result: str):
+    return _step(ctx, analysis, result)

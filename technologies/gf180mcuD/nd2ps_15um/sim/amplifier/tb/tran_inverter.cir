@@ -1,0 +1,9 @@
+VDD vdd 0 {vdd}
+VREF inp 0 1
+VIN sig 0 PULSE(1 0.9 0 50n 50n 5u 10u)
+Rin sig inn 15k
+Rfb amp inn 150k
+XDUT vdd 0 inp inn amp ip_amplifier
+* The transient bench senses feedback before the 1k isolation resistor.
+Riso amp out 1k
+Cload out 0 {cload}

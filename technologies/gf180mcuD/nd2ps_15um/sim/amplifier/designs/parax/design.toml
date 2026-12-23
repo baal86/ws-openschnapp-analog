@@ -12,12 +12,16 @@ rload = "10000"
 cload = "0"
 
 [testbenches]
+tran_follower = "tb/tran_follower.cir"
+tran_inverter = "tb/tran_inverter.cir"
 ac_follower = "tb/ac_follower.cir"
 ac_inverter = "tb/ac_inverter.cir"
 follower = "tb/follower.cir"
 inverter = "tb/inverter.cir"
 
 [analyses]
+tran_follower = "tran_follower"
+tran_inverter = "tran_inverter"
 noise_follower = "follower"
 noise_inverter = "inverter"
 dc_follower = "follower"

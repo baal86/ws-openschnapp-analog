@@ -1,7 +1,7 @@
 import os
 
 from averif import MonteCarlo, Spec, lib, in_range, gt
-from measures import dc_gain, linear_range
+from measures import dc_gain, linear_range, step_swing, step_excursion, step_slew
 
 spec = Spec("OpenSchnapp amplifier")
 
@@ -81,3 +81,29 @@ for tb, output, biases, resistance, loads, llbw in (
         limit=gt(llbw),
         over=sweep,
     )
+
+# Provisional limits: ±5% settled swing, at most 10% excursion.
+for tb, target in (("follower", 0.25), ("inverter", 1.0)):
+    sweep = {"cload": [pf * 1e-12 for pf in (0, 1, 2, 5)]}
+    args = {"analysis": f"tran_{tb}"}
+    spec.check(
+        id=f"TRAN_SWING_{tb.upper()}",
+        text=f"Settled output swing ({tb})",
+        measure=step_swing, args=args, over=sweep,
+        limit=in_range(f"{0.95*target:g} V", f"{1.05*target:g} V"),
+    )
+    for result in ("overshoot", "undershoot"):
+        spec.check(
+            id=f"TRAN_{result.upper()}_{tb.upper()}",
+            text=f"{result.capitalize()} / settled swing ({tb})",
+            measure=step_excursion, args={**args, "result": result},
+            over=sweep, limit=in_range("0 V/V", "0.1 V/V"),
+        )
+    # The 50 ns stimulus can limit the measured output slope.
+    for result in ("rise", "fall"):
+        spec.check(
+            id=f"TRAN_SLEW_{result.upper()}_{tb.upper()}",
+            text=f"10–90% {result} slope magnitude ({tb})",
+            measure=step_slew, args={**args, "result": result},
+            over=sweep, informative=True,
+        )
