@@ -1,5 +1,8 @@
 PDK ?= gf180mcuD
 AVERIF ?= averif
+MC ?= 0
+SEED ?= 42
+export MC SEED
 export PDK PDK_ROOT
 
 projects := amplifier current_source
@@ -20,7 +23,7 @@ verify verify-plan sim-netlist: $(selected)
 
 .PHONY: models
 models:
-	$(MAKE) -C ../../models nom.cir
+	$(MAKE) -C ../../models nom.cir mismatch.cir
 
 VIEW ?= schematic
 ifeq ($(VIEW),both)

@@ -12,4 +12,5 @@ single = "tb/single.cir"
 
 [analyses]
 dc = "dual"
+dcop = "dual"
 ac = "single"
