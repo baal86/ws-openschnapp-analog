@@ -7,10 +7,9 @@ vdd = "3.3"
 vmir = "2.5"
 
 [testbenches]
-dual = "tb/dual.cir"
-single = "tb/single.cir"
+default = "tb/default.cir"
 
 [analyses]
-dc = "dual"
-dcop = "dual"
-ac = "single"
+dc =    "default"
+dcop =  "default"
+ac =    "default"

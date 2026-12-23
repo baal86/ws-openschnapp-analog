@@ -9,13 +9,11 @@ def sink_current(ctx, branch: str, voltage: float):
 
 @measure(unit="ohm")
 def output_impedance(ctx, frequency: float):
-    run = ctx.sim("ac", save=["vmir", "VVMIR:p"])
-    return abs(run.wave("vmir") / run.wave("VVMIR:p")).value_at(f=frequency)
-
+    run = ctx.sim("ac", save=["vmir", "VIA:p"])
+    return abs(run.wave("vmir") / run.wave("VIA:p")).value_at(f=frequency)
 
 @measure(unit="%")
 def current_mismatch(ctx):
-    """Signed branch mismatch in percent, both outputs biased by V3."""
     run = ctx.sim("dcop", save=["VIA:p", "VIB:p"])
     ia = run.wave("VIA:p").value_at(t=0.0)
     ib = run.wave("VIB:p").value_at(t=0.0)
