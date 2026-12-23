@@ -1,0 +1,12 @@
+VDD vdd 0 {vdd}
+Vrst rst 0 PWL(0 0 1u 0 1.01u {vdd} 21u {vdd} 21.01u 0)
+Vsel sel 0 PWL(0 0 22u 0 22.01u {vdd} 32u {vdd} 32.01u 0
++ 1022u 0 1022.01u {vdd})
+Xpix vdd rst sel col pd pixel
+Xdark vdd rst sel dark dpd pixel
+Xbias vdd col 0 dark ip_current_source
+Ccol col 0 {cload}
+Cdark dark 0 {cload}
+.ic V(pd)=1.2 V(dpd)=1.2
+* 10 pA x 100 us effective width = 1 fC removed from the diode.
+Iphoto pd 0 PWL(0 0 400u 0 401u 10p 500u 10p 501u 0)

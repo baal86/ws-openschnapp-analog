@@ -1,0 +1,17 @@
+name = "parax"
+netlist = "designs/parax/dut.cir"
+
+[parameters]
+temperature = "27"
+vdd = "3.3"
+cload = "5e-12"
+bias = "2.3"
+
+[testbenches]
+static = "tb/static.cir"
+tran = "tb/tran.cir"
+
+[analyses]
+dc = "static"
+noise = "static"
+tran = "tran"

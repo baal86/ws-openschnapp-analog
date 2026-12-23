@@ -1,0 +1,42 @@
+# ND2PS pixel verification
+
+From this family directory (two levels above this README), run
+`make verify DUT=ip_pixel_nd2ps VIEW=schematic` or use `VIEW=both`.
+Both views use the schematic ip_current_source. The Magic label siminj
+names the existing M1 diode contact connection without adding a port.
+Check that extraction retains this name before interpreting parax results.
+The schematic uses its native diode area, which differs from the custom layout.
+
+## Stimulus and provisional acceptance limits
+
+* DC sweeps the diode with reset off and the row selected. At 1.5, 2.0
+  and 2.3 V expect 0.9–1.1 µA and 0.4–1.3 V drop to the column.
+* Start both diodes at 1.2 V with the rows off. Assert reset from 1 to
+  21 µs. A soft reset continues to creep. Report the first time after
+  the last excursion outside ±25 mV of the 20–21 µs mean, measured
+  from assertion. The 10 µs budget depends on this finite reference.
+* Select twice, starting at 22 and 1022 µs. Measure column settling
+  from the start of each edge to sustained ±1 mV of its final 1 µs
+  average. Require a rise of at least 200 mV and the full aperture
+  in tolerance. The row is disconnected between reads.
+* Remove 1 fC (6241.51 electrons) from siminj between reads. GAIN is
+  (reference − signal) on the illuminated column minus the same
+  difference on a dark twin. The 1–100 mV and 1–1000 µV RMS noise
+  limits are broad sanity checks. Compare results at the same load.
+
+## Read noise
+
+CDS integrates the one-sided column PSD with weight
+4 sin²(π f × 1 ms) sinc²(f × 1 µs), using normalized sinc.
+Interpolate the 1 Hz–1 GHz spectrum to 50 Hz spacing through 20 MHz.
+The zero-frequency weight vanishes. The upper cutoff neglects the
+remaining aperture-filtered tail. For flat ASD of 1 nV/√Hz the expected
+result is approximately 1 µV RMS.
+
+This estimates a single pixel's stationary selected-row read noise at
+2.3 V with an ideal diode voltage clamp. It includes the column sink.
+It assumes continuous stationary noise across the two reads. It excludes
+switching transients, residual reset noise, integrated dark and photon
+shot noise, downstream electronics and any extra dark-channel subtraction.
+The dark twin is only for response calibration. Estimate equivalent
+electrons RMS as 6241.51 × CDS / GAIN with both values in volts.

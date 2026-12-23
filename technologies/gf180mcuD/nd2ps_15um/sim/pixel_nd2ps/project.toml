@@ -1,0 +1,14 @@
+[project]
+name = "openschnapp_pixel_nd2ps"
+
+[simulator]
+default = "ngspice"
+
+[corners]
+default = ["nom"]
+
+[corners.files]
+nom = "../../../models/nom.cir"
+mismatch = "../../../models/mismatch.cir"
+process = "../../../models/process.cir"
+statistical = "../../../models/statistical.cir"

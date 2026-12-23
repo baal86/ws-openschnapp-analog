@@ -1,0 +1,7 @@
+VDD vdd 0 {vdd}
+VPD pd 0 DC {bias} AC 1
+Xpix vdd 0 vdd col pd pixel
+Vsense col sink 0
+Vdummy dummy 0 1.5
+Xbias vdd sink 0 dummy ip_current_source
+Ccol col 0 {cload}

@@ -190,6 +190,7 @@ timestamp 1797329277
 transform 0 -1 136 1 0 203
 box -93 -61 93 61
 << labels >>
+rlabel metal1 670 390 680 395 0 siminj
 flabel via1 10 360 40 390 0 FreeSans 800 0 0 0 vss
 port 1 nsew power default
 flabel metal2 s 110 10 140 40 0 FreeSans 800 0 0 0 row_select

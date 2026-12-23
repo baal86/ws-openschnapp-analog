@@ -1,0 +1,6 @@
+.include "../../../../xschem/simulation/ip_current_source.spice"
+.include "../../../../parax/ip_pixel_nd2ps.sim.spice"
+.subckt pixel vdd rst sel col pd
+Xcell 0 sel col vdd vdd rst ip_pixel_nd2ps_parax
+Vtap pd xcell.siminj 0
+.ends pixel
