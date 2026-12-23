@@ -1,6 +1,6 @@
 import os
 
-from averif import MonteCarlo, Spec, gt, in_range
+from averif import MonteCarlo, Spec, gt, in_range, lt
 from measures import current_mismatch, output_impedance, sink_current
 
 spec = Spec("OpenSchnapp current source")
@@ -25,18 +25,31 @@ spec.check(
 )
 
 samples = int(os.getenv("MC", "0"))
-if samples:
-    seed = int(os.getenv("SEED", "42"))
-    if samples < 2:
-        raise ValueError("Use MC=0 for nominal or MC>=2 for sample standard deviation")
-    if seed < 0 or seed + samples > 2147483647:
-        raise ValueError("SEED must be nonnegative and SEED + MC must fit a signed 32-bit integer")
-    spec.check(
-        id="MC_I_MATCH",
-        text="Standard deviation of signed branch mismatch at 1.5 V",
-        measure=current_mismatch,
-        corners=["mismatch"],
-        mc=MonteCarlo(samples=samples, stat="std", seed=seed, variations="mismatch"),
-        informative=True,
-        tags=["mc"],
-    )
+seed = int(os.getenv("SEED", "42"))
+
+spec.check(
+    id="MC_I_MATCH",
+    text="Standard deviation of signed branch mismatch at 1.5 V",
+    measure=current_mismatch,
+    corners=["mismatch"],
+    mc=MonteCarlo(samples=samples, stat="std", seed=seed, variations="mismatch"),
+    informative=True,
+    tags=["mc"],
+)
+
+
+spec.check(
+    id="MC_I_A_STD",
+    text="Absolute branch A current standard deviation",
+    measure=sink_current,
+    args={"branch": "VIA:p", "voltage": 1.5},
+    corners=["process"],
+    mc=MonteCarlo(
+        samples=samples,
+        stat="std",
+        seed=seed,
+        variations="mismatch",
+    ),
+    limit=lt("50 nA"),
+    tags=["mc", "process"],
+)

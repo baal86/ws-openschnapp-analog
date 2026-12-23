@@ -23,7 +23,7 @@ verify verify-plan sim-netlist: $(selected)
 
 .PHONY: models
 models:
-	$(MAKE) -C ../../models nom.cir mismatch.cir
+	$(MAKE) -C ../../models all
 
 VIEW ?= schematic
 ifeq ($(VIEW),both)

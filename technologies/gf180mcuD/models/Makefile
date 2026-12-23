@@ -1,11 +1,32 @@
 PDK ?= gf180mcuD
 MODEL ?= $(PDK_ROOT)/$(PDK)/libs.tech/ngspice/sm141064.ngspice
 
-# Re-evaluate the path even if a different installation has older timestamps.
-.PHONY: FORCE
+CORNERS := nom mismatch process statistical
+MODEL_FILES := $(addsuffix .cir,$(CORNERS))
+
+.PHONY: all FORCE clean
+
+all: $(MODEL_FILES)
+
+nom.cir: GLOBAL = 0
 nom.cir: MISMATCH = 0
+
+mismatch.cir: GLOBAL = 0
 mismatch.cir: MISMATCH = 1
-nom.cir mismatch.cir: models.cir.in FORCE
-	@test -f "$(MODEL)" || { echo "Missing $(MODEL). Set PDK_ROOT or MODEL." >&2; exit 1; }
-	@awk -v model="$(abspath $(MODEL))" '{sub(/@MODEL@/, model); sub(/@MISMATCH@/, "$(MISMATCH)"); print}' $< > $@.tmp
+
+process.cir: GLOBAL = 1
+process.cir: MISMATCH = 0
+
+statistical.cir: GLOBAL = 1
+statistical.cir: MISMATCH = 1
+
+$(MODEL_FILES): models.cir.in FORCE
+	@test -f "$(MODEL)" || { echo "Missing $(MODEL)"; exit 1; }
+	@sed -e 's|@MODEL@|$(abspath $(MODEL))|g' \
+	     -e 's|@GLOBAL@|$(GLOBAL)|g' \
+	     -e 's|@MISMATCH@|$(MISMATCH)|g' \
+	     $< > $@.tmp
 	@if cmp -s $@.tmp $@; then rm $@.tmp; else mv $@.tmp $@; fi
+
+clean:
+	rm -f $(MODEL_FILES)
