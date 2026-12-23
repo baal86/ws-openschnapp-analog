@@ -13,3 +13,5 @@ inverter = "tb/inverter.cir"
 [analyses]
 noise_follower = "follower"
 noise_inverter = "inverter"
+dc_follower = "follower"
+dc_inverter = "inverter"
