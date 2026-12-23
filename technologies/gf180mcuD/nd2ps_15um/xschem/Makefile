@@ -40,3 +40,20 @@ parax/%.sim.spice: ../mag/%.mag
 	rm -f ../mag/$*_parax.res.ext
 	rm -f ../mag/$*_parax.ext
 	rm -f ../mag/$*_parax.nodes
+
+# Standalone DUTs for inclusion in simulation decks.
+SIM_FILES := $(IP_FILES:%.sch=simulation/%.spice)
+.PHONY: sim cleansim
+sim: $(SIM_FILES)
+
+cleansim:
+	rm -f $(SIM_FILES)
+
+simulation/%.spice: %.sch %.sym xschemrc Makefile
+	mkdir -p simulation
+	rm -f simulation/$*.raw.spice
+	xschem -x -q $< --command "set lvs_netlist 0; set top_is_subckt 1; xschem netlist -file $*.raw.spice"
+	awk 'tolower($$1) != ".end" {print}' simulation/$*.raw.spice > $@.tmp
+	test -s $@.tmp
+	mv $@.tmp $@
+	rm simulation/$*.raw.spice

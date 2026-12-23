@@ -1,0 +1,13 @@
+name = "schematic"
+netlist = "../../xschem/simulation/ip_amplifier.spice"
+
+[parameters]
+temperature = "27"
+vdd = "3.3"
+vcm = "1.0"
+
+[testbenches]
+follower = "tb/follower.cir"
+
+[analyses]
+noise = "follower"

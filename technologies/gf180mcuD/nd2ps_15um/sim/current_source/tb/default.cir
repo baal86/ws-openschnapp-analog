@@ -1,0 +1,5 @@
+VDD vdd 0 {vdd}
+VBIAS vmir 0 DC {vmir} AC 1
+VIA vmir a 0
+VIB vmir b 0
+XDUT vdd a 0 b ip_current_source

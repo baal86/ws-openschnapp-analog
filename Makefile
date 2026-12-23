@@ -38,3 +38,9 @@ magic:
 
 clean:
 	$(PYTHON) scripts/clean_build.py --output "$(BUILD_DIR)"
+
+# Standalone schematic verification does not require array generation.
+SIM_ROOT = $(TECHNOLOGY_ROOT)/$(or $(TECHNOLOGY),gf180mcuD)/$(or $(FAMILY),nd2ps_15um)/sim
+.PHONY: verify verify-plan sim-netlist
+verify verify-plan sim-netlist:
+	$(MAKE) -C "$(SIM_ROOT)" $@

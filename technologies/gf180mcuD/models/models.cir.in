@@ -1,0 +1,9 @@
+* GF180 statistical models, local mismatch selected by corner.
+.lib "@MODEL@" statistical
+.lib "@MODEL@" cap_mim
+.lib "@MODEL@" res_statistical
+.lib "@MODEL@" moscap_typical
+.lib "@MODEL@" diode_typical
+.lib "@MODEL@" mimcap_typical
+.param sw_stat_global=@GLOBAL@ sw_stat_mismatch=@MISMATCH@
+.param mc_skew=1 res_mc_skew=3 cap_mc_skew=3 fnoicor=0
