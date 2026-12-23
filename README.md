@@ -149,11 +149,12 @@ make lvs TECHNOLOGY=gf180mcuD FAMILY=nd2ps_15um PROJECT_NAME=ip_sigproc
 ```
 
 Direct selection requires all three variables, ignores CONFIG, and works
-for magic, gds, lvs, gdslvs and drc. Use a separate BUILD_DIR when switching
-families, or clean the existing directory first. With no PROJECT_NAME,
-the EDA targets operate on the configured array macro.
-`make generate`, `make mag`, `make verilog` and `make lib` always generate
-the array views.
+for leaf-cell layout operations, including generate, mag, magic, gds, lvs and
+drc. Use a separate BUILD_DIR when switching families, or clean the existing
+directory first. With no PROJECT_NAME, the build targets operate on the
+configured array macro. For a selected leaf cell, `make generate` and
+`make mag` stage the family layout; `make verilog` and `make lib` are supported
+only for the array macro.
 
 ### Standalone netlist generation and simulation
 

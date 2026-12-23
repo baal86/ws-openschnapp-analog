@@ -5,15 +5,17 @@ TECHNOLOGY_ROOT ?= technologies
 PROJECT_NAME ?=
 TECHNOLOGY ?=
 FAMILY ?=
-GEN = $(PYTHON) scripts/generate.py --config "$(CONFIG)" --output "$(BUILD_DIR)" --technology-root "$(TECHNOLOGY_ROOT)"
-EDA_GEN = $(GEN) $(if $(strip $(PROJECT_NAME)),--project-name "$(PROJECT_NAME)") $(if $(strip $(TECHNOLOGY)),--technology "$(TECHNOLOGY)") $(if $(strip $(FAMILY)),--family "$(FAMILY)")
+GEN = $(PYTHON) scripts/generate.py \
+	--config "$(CONFIG)" --output "$(BUILD_DIR)" --technology-root "$(TECHNOLOGY_ROOT)" \
+	$(if $(strip $(PROJECT_NAME)),--project-name "$(PROJECT_NAME)") \
+	$(if $(strip $(TECHNOLOGY)),--technology "$(TECHNOLOGY)") \
+	$(if $(strip $(FAMILY)),--family "$(FAMILY)")
 
 .NOTPARALLEL:
-.PHONY: all generate mag verilog lib prepare-eda gds lvs drc magic klayout_drc clean
+.PHONY: all generate mag verilog lib prepare gds lvs drc magic klayout_drc clean
 all: gds lvs
 
-generate:
-	$(GEN)
+generate: prepare
 
 mag:
 	$(GEN) --views mag
@@ -24,17 +26,17 @@ verilog:
 lib:
 	$(GEN) --views lib
 
-prepare-eda:
-	$(EDA_GEN)
+prepare:
+	$(GEN)
 
-gds lvs drc: prepare-eda
-	$(EDA_GEN) --eda $@
+gds lvs drc: prepare
+	$(GEN) --eda $@
 
 klayout_drc: gds
-	$(EDA_GEN) --eda $@
+	$(GEN) --eda $@
 
 magic:
-	$(EDA_GEN) --eda magic
+	$(GEN) --eda magic
 
 clean:
 	@if [ -d "$(BUILD_DIR)" ]; then \
@@ -45,4 +47,4 @@ clean:
 # Family-local operations do not require array generation.
 .PHONY: lvs-netlists parax verify verify-plan sim-netlist clean-family
 lvs-netlists parax verify verify-plan sim-netlist clean-family:
-	$(EDA_GEN) --family-target $@
+	$(GEN) --family-target $@

@@ -209,6 +209,8 @@ def main(argv=None):
                 subprocess.run([os.environ.get("MAKE","make"),"-C",str(output/"mag"),
                                 f"PROJECT_NAME={project}",args.eda],env=env,check=True)
         elif leaf:
+            if "mag" not in args.views:
+                raise ValueError("Verilog and Liberty generation are only supported for the array macro")
             stage(c,output)
         else:
             generate(c,compile_sensor(c),output,args.views)
