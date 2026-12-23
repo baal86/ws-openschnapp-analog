@@ -9,4 +9,5 @@ spec.check(
     measure=lib.integrated_noise,
     limit=gt("0 V"),
     corners=["nom"],
+    tags=["noise", "smoke"],
 )

@@ -1,0 +1,4 @@
+* Unloaded unity follower as in tb_amplifier_noise.sch
+VDD vdd 0 {vdd}
+VIN inp 0 DC {vcm} AC 1
+XDUT vdd 0 inp out out ip_amplifier

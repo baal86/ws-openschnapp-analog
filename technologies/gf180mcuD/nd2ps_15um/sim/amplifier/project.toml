@@ -1,0 +1,9 @@
+[project]
+name = "openschnapp_amplifier"
+
+[simulator]
+default = "ngspice"
+
+[corners]
+default = ["nom"]
+files = { nom = "generated/nom.cir" }

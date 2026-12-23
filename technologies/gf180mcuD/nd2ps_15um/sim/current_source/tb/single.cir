@@ -1,0 +1,4 @@
+* Drive src_a with 1 V AC, hold src_b at the supply.
+VDD vdd 0 {vdd}
+VVMIR vmir 0 DC {vmir} AC 1
+XDUT vdd vmir 0 vdd ip_current_source

@@ -1,0 +1,15 @@
+name = "schematic"
+netlist = "generated/ip_current_source.spice"
+
+[parameters]
+temperature = "27"
+vdd = "3.3"
+vmir = "2.5"
+
+[testbenches]
+dual = "tb/dual.cir"
+single = "tb/single.cir"
+
+[analyses]
+dc = "dual"
+ac = "single"

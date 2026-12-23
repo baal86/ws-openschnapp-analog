@@ -13,3 +13,7 @@ technologies/*/*/mag/*.lvs
 technologies/*/*/mag/*.lvs.spice
 technologies/*/*/mag/*.nodes
 technologies/*/*/xschem/simulation/
+
+# Local results left by the original amplifier noise project.
+technologies/*/*/verification/*.cir
+technologies/*/*/verification/store/

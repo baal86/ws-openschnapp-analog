@@ -1,0 +1,6 @@
+* Sweep both outputs together. Positive sense current enters the DUT.
+VDD vdd 0 {vdd}
+V3 vmir 0 1.5
+VIA vmir a 0
+VIB vmir b 0
+XDUT vdd a 0 b ip_current_source
