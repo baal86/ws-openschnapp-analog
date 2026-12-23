@@ -9,12 +9,3 @@ def sink_current(ctx, branch: str, voltage: float):
 def output_impedance(ctx, frequency: float):
     run = ctx.sim("ac", save=["vmir", "VIA:p"])
     return abs(run.wave("vmir") / run.wave("VIA:p")).value_at(f=frequency)
-
-@measure(unit="%")
-def current_mismatch(ctx):
-    run = ctx.sim("dcop", save=["VIA:p", "VIB:p"])
-    ia = run.wave("VIA:p").value_at(t=0.0)
-    ib = run.wave("VIB:p").value_at(t=0.0)
-    if ia <= 0 or ib <= 0:
-        return invalid("Both branches must sink positive current")
-    return 200 * (ia - ib) / (ia + ib)

@@ -10,9 +10,9 @@ selected := $(if $(DUT),$(patsubst ip_%,%,$(DUT)),$(projects))
 ifneq ($(filter-out $(projects),$(selected)),)
 $(error Unknown DUT. Choose one of $(projects))
 endif
-ifneq ($(strip $(CHECK)$(TAG)),)
+ifneq ($(strip $(CHECK)),)
 ifneq ($(words $(selected)),1)
-$(error Select a single DUT with CHECK or TAG)
+$(error Select a single DUT with CHECK)
 endif
 endif
 
@@ -38,7 +38,7 @@ endif
 
 schematic = simulation/ip_$(1).spice
 parax = parax/ip_$(1).sim.spice
-filters = $(if $(CHECK),--only "$(CHECK)") $(if $(TAG),--tags "$(TAG)")
+filters = $(if $(CHECK),--only "$(CHECK)")
 
 $(projects): models
 	$(MAKE) -C ../xschem $(foreach v,$(views),$(call $(v),$@))
