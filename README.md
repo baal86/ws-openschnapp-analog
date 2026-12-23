@@ -166,9 +166,17 @@ make parax                               # all parasitic views
 make parax PROJECT_NAME=ip_current_source
 make verify DUT=current_source VIEW=both
 make verify-plan DUT=amplifier VIEW=parax
+make verify-show DUT=amplifier VIEW=both  # display saved scorecards
+make verify-view DUT=amplifier VIEW=both  # open HTML reports with waveform plots
 make sim-netlist DUT=current_source VIEW=schematic
 make clean-family                        # remove family-generated netlists
 ```
+
+The report targets read the saved invocation labels without running simulations.
+`verify-show` uses Glow if installed, otherwise prints Markdown;
+`verify-view` requires Pandoc and opens a self-contained HTML scorecard in the
+default browser (`open` on macOS, `xdg-open` on Linux). Override `GLOW`,
+`PANDOC` or `OPEN` to select different executables. Run `make verify` first.
 
 These targets use CONFIG if it exists, or default to gf180mcuD/nd2ps_15um
 when no config.yaml exists. Select another family with TECHNOLOGY and FAMILY.

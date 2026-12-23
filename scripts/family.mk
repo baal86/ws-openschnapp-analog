@@ -9,6 +9,9 @@ LAYOUT_DIR ?= mag
 SIM_DIR ?= sim
 MODELS_DIR ?= ../models
 AVERIF ?= averif
+GLOW ?= glow
+PANDOC ?= pandoc
+OPEN ?= $(if $(filter Darwin,$(shell uname -s)),open,xdg-open)
 MC ?= 100
 SEED ?= 42
 export MC SEED PDK PDK_ROOT
@@ -110,3 +113,27 @@ $(projects): models $$(foreach v,$$(views),$$(call $$(v),$$@))
 		$(AVERIF) $(action) "$$view" $(filters) \
 			$(if $(filter run,$(action)),--as "$$view" --force) || status=1; \
 	done; exit $$status; })
+
+# Read saved invocations rather than rebuilding the DUT or running simulations.
+.PHONY: verify-show verify-view
+verify-show verify-view:
+	@set -e; for dut in $(selected); do \
+		for view in $(views); do \
+			(cd "$(SIM_DIR)/$$dut"; \
+				scorecard=$$($(AVERIF) show "$$view" --path) || exit 1; \
+				if [ "$@" = verify-show ]; then \
+					printf '\n=== %s / %s ===\n' "$$dut" "$$view"; \
+					if command -v "$(GLOW)" >/dev/null 2>&1; then \
+						$(GLOW) "$$scorecard"; \
+					else \
+						cat "$$scorecard"; \
+					fi; \
+				else \
+					cd "$$(dirname "$$scorecard")"; \
+					$(PANDOC) --from=gfm --standalone --embed-resources \
+						--metadata title="Averif: $$dut / $$view" \
+						-o scorecard.html scorecard.md; \
+					$(OPEN) "$$PWD/scorecard.html"; \
+				fi); \
+		done; \
+	done

@@ -45,6 +45,6 @@ clean:
 	fi
 
 # Family-local operations do not require array generation.
-.PHONY: lvs-netlists parax verify verify-plan sim-netlist clean-family
-lvs-netlists parax verify verify-plan sim-netlist clean-family:
+.PHONY: lvs-netlists parax verify verify-plan verify-show verify-view sim-netlist clean-family
+lvs-netlists parax verify verify-plan verify-show verify-view sim-netlist clean-family:
 	$(GEN) --family-target $@
