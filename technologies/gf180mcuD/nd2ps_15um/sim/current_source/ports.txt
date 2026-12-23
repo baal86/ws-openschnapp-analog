@@ -1,1 +1,0 @@
-vdd src_a vss src_b

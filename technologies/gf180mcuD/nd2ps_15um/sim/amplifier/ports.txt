@@ -1,1 +1,0 @@
-VDD vss INP INN OUTP

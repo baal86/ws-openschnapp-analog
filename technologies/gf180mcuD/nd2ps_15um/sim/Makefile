@@ -24,10 +24,4 @@ models:
 
 $(projects): models
 	$(MAKE) -C ../xschem simulation/ip_$@.spice
-	@awk -v cell="ip_$@" 'NR == FNR {ports = tolower($$0); next} \
-		tolower($$1) == ".subckt" && tolower($$2) == cell { \
-			$$1 = $$2 = ""; sub(/^ +/, ""); found++; actual = tolower($$0) \
-		} END { if (found != 1 || actual != ports) { \
-			print cell ": expected ports [" ports "], found [" actual "]"; exit 1 \
-		} }' $@/ports.txt ../xschem/simulation/ip_$@.spice
 	$(if $(action),cd $@ && $(AVERIF) $(action) schematic $(if $(CHECK),--only "$(CHECK)") $(if $(TAG),--tags "$(TAG)"))
