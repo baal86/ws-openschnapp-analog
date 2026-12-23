@@ -13,8 +13,8 @@ make verify DUT=current_source CHECK=AC_Z
 ```
 
 Each project under technologies/gf180mcuD/nd2ps_15um/sim owns its spec,
-fixtures and analysis commands. Inspect generated/ for the DUT and resolved
-model file and store/latest/scorecard.md for results after a run. The two
+fixtures and analysis commands. Inspect xschem/simulation/ for DUTs, models/nom.cir for the resolved
+model file and each project’s store/latest/scorecard.md for results after a run. The two
 projects have separate caches. The nom corner uses the existing statistical
 model sections with global variation and mismatch disabled at 27 °C.
 
@@ -34,3 +34,7 @@ map the analysis name to it in designs/schematic/design.toml. For a new
 DUT, register its short name in sim/Makefile and add a sibling project.
 ports.txt lists the positional interface used by XDUT. Netlisting fails
 if the actual schematic header disagrees. Interactive benches are independent.
+
+The shared models/ directory belongs to the technology. Override MODEL with
+the absolute path to sm141064.ngspice if the PDK uses a different location.
+Use make -B sim-netlist after changing PDK installations or Xschem settings.

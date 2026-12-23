@@ -1,5 +1,4 @@
 PDK ?= gf180mcuD
-PYTHON ?= python3
 AVERIF ?= averif
 export PDK PDK_ROOT
 
@@ -19,7 +18,16 @@ verify: action = run
 verify-plan: action = plan
 verify verify-plan sim-netlist: $(selected)
 
-$(projects):
-	$(PYTHON) ../../../../verification/netlist.py ip_$@ ../xschem \
-		../../models/nom.cir.in $@/generated
+.PHONY: models
+models:
+	$(MAKE) -C ../../models nom.cir
+
+$(projects): models
+	$(MAKE) -C ../xschem simulation/ip_$@.spice
+	@awk -v cell="ip_$@" 'NR == FNR {ports = tolower($$0); next} \
+		tolower($$1) == ".subckt" && tolower($$2) == cell { \
+			$$1 = $$2 = ""; sub(/^ +/, ""); found++; actual = tolower($$0) \
+		} END { if (found != 1 || actual != ports) { \
+			print cell ": expected ports [" ports "], found [" actual "]"; exit 1 \
+		} }' $@/ports.txt ../xschem/simulation/ip_$@.spice
 	$(if $(action),cd $@ && $(AVERIF) $(action) schematic $(if $(CHECK),--only "$(CHECK)") $(if $(TAG),--tags "$(TAG)"))

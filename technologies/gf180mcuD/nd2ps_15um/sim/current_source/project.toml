@@ -6,4 +6,4 @@ default = "ngspice"
 
 [corners]
 default = ["nom"]
-files = { nom = "generated/nom.cir" }
+files = { nom = "../../../models/nom.cir" }

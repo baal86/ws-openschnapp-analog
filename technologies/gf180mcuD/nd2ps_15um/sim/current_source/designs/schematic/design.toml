@@ -1,5 +1,5 @@
 name = "schematic"
-netlist = "generated/ip_current_source.spice"
+netlist = "../../xschem/simulation/ip_current_source.spice"
 
 [parameters]
 temperature = "27"
