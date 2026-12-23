@@ -1,13 +1,15 @@
-from averif import Spec, lib, gt
+from averif import Spec, lib, in_range
 
 spec = Spec("OpenSchnapp amplifier")
 
-# Smoke check only. Set a noise budget once a baseline has been reviewed.
-spec.check(
-    id="N1",
-    text="Unity-gain output RMS noise is positive (0.1 Hz to 500 kHz)",
-    measure=lib.integrated_noise,
-    limit=gt("0 V"),
-    corners=["nom"],
-    tags=["noise", "smoke"],
-)
+for tb in ("follower", "inverter"):
+    ll = "30uV" if tb == "follower" else "300uV"
+    ul = "45uV" if tb == "follower" else "450uV"
+    spec.check(
+        id=f"NOISE_{tb.upper()}",
+        text=f"Integrated output noise ({tb})",
+        measure=lib.integrated_noise,
+        args={"analysis": f"noise_{tb}"},
+        limit=in_range(ll,ul),
+        corners=["nom"],
+    )

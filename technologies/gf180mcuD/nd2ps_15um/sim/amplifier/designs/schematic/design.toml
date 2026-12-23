@@ -8,6 +8,8 @@ vcm = "1.0"
 
 [testbenches]
 follower = "tb/follower.cir"
+inverter = "tb/inverter.cir"
 
 [analyses]
-noise = "follower"
+noise_follower = "follower"
+noise_inverter = "inverter"

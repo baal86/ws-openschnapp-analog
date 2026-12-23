@@ -1,0 +1,9 @@
+* Unloaded inverting amplifier, nominal closed-loop gain -10
+VDD vdd 0 {vdd}
+VREF inp 0 DC {vcm}
+VIN sig 0 DC {vcm} AC 1
+
+RIN sig inn 15k
+RFB out inn 150k
+
+XDUT vdd 0 inp inn out ip_amplifier
