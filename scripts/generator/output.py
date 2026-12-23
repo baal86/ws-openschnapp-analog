@@ -3,7 +3,7 @@ from pathlib import Path
 from .config import ROOT
 
 MARKER = ".generator-stage.json"
-MANAGED_DIRS = ("mag", "gds", "lef", "src", "lib", "xschem")
+MANAGED_DIRS = ("mag", "gds", "lef", "src", "lib", "lvs", "xschem")
 MANAGED_FILES = ("config.resolved.yaml", "manifest.json", MARKER)
 
 

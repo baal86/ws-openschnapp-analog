@@ -185,6 +185,6 @@ footprint=1206
 device="ceramic capacitor"}
 C {gnd.sym} 370 300 0 0 {name=l9 lab=0}
 C {ip_amplifier.sym} 50 200 0 0 {name=x3
-schematic=ip_amplifier_parax.sim
-spice_sym_def="tcleval(.include [file normalize ./parax/ip_amplifier.sim.spice])"
-tclcommand="textwindow [file normalize ./parax/ip_amplifier.sim.spice]"}
+schematic=../parax/ip_amplifier_parax.sim
+spice_sym_def="tcleval(.include [file normalize ../parax/ip_amplifier.sim.spice])"
+tclcommand="textwindow [file normalize ../parax/ip_amplifier.sim.spice]"}

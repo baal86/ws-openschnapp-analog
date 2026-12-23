@@ -10,7 +10,7 @@ import subprocess
 import sys
 import yaml
 
-from generator.config import ROOT, identifier, load_config, load_family
+from generator.config import ROOT, identifier, load_config, load_family, read_yaml
 from generator.nd2ps import compile_sensor
 from generator.backends import magic, verilog, liberty
 from generator.output import MARKER, MANAGED_DIRS, MANAGED_FILES, validate_output
@@ -41,8 +41,6 @@ def stage(c, output):
             sources[Path("mag/tcl") / src.name] = src
     sources[Path("mag/Makefile")] = ROOT / "scripts/magic/Makefile"
     sources[Path("mag/.magicrc")] = c.layout_dir / ".magicrc"
-    for src in (c.schematic_dir / "lvs").glob("*.lvs.spice"):
-        sources[Path("xschem/lvs") / src.name] = src
     marker = output / MARKER
     identity = {"technology": c.technology.name, "family": c.family,
                 "name": macro_name, "layout_dir": str(c.layout_dir), "schematic_dir": str(c.schematic_dir)}
@@ -75,6 +73,45 @@ def stage(c, output):
             shutil.copyfile(src, dest)
             shutil.copymode(src, dest)
     write_if_changed(marker, json.dumps({"identity":identity, "sources":sorted(map(str,sources))}, indent=2)+"\n")
+
+
+def family_make(c, target, env=None, project=None):
+    """Run the selected family's shared leaf-IP rules."""
+    env = dict(os.environ if env is None else env)
+    if env.get("PDK") and env["PDK"] != c.technology.pdk:
+        raise ValueError("PDK environment disagrees with selected technology")
+    env["PDK"] = c.technology.pdk
+    if env.get("PDK_ROOT"):
+        env["PDK_ROOT"] = str(Path(env["PDK_ROOT"]).resolve())
+        env["ARRAY_MAGICRC"] = str(Path(env["PDK_ROOT"]) / c.technology.magicrc)
+    command = [os.environ.get("MAKE", "make"), "-C", str(c.family_dir),
+               f"PDK={c.technology.pdk}", f"SCHEMATIC_DIR={c.schematic_dir}",
+               f"LAYOUT_DIR={c.layout_dir}"]
+    if env.get("PDK_ROOT"):
+        command.append(f"PDK_ROOT={env['PDK_ROOT']}")
+    if project:
+        command.append(f"PROJECT_NAME={project}")
+    subprocess.run([*command, target], env=env, check=True)
+
+
+def stage_lvs(c, output, env):
+    """Regenerate reference netlists before staging them for Netgen."""
+    family_make(c, "lvs", env)
+    sources = {p.name: p for p in (c.family_dir / "lvs").glob("*.lvs.spice")}
+    if not sources:
+        raise ValueError(f"No schematic LVS netlists generated in {c.family_dir / 'lvs'}")
+    directory = output / "lvs"
+    if directory.is_symlink() or not directory.resolve().is_relative_to(output):
+        raise ValueError(f"Staged LVS directory escapes output: {directory}")
+    directory.mkdir(exist_ok=True)
+    for dest in directory.glob("*.lvs.spice"):
+        if dest.name not in sources:
+            dest.unlink()
+    for name, src in sources.items():
+        dest = directory / name
+        if dest.is_symlink() or not src.stat().st_size:
+            raise ValueError(f"Invalid staged LVS reference: {src}")
+        write_if_changed(dest, src.read_bytes())
 
 
 def generate(c, macro, output, views):
@@ -116,8 +153,23 @@ def main(argv=None):
     parser.add_argument("--technology", help="Select a technology directly for leaf-cell work")
     parser.add_argument("--family", help="Select an IP family directly for leaf-cell work")
     parser.add_argument("--eda", choices=["gds","lvs","gdslvs","drc","magic","klayout_drc","gds2png"])
+    parser.add_argument("--family-target", choices=["lvs-netlists", "parax", "verify", "verify-plan", "sim-netlist", "clean-family"])
     args = parser.parse_args(argv)
     try:
+        if args.family_target:
+            if args.technology or args.family:
+                if not (args.technology and args.family):
+                    raise ValueError("Select both --technology and --family")
+                c, _ = load_family(args.technology, args.family, args.technology_root)
+            elif args.config.is_file() or args.config != Path("config.yaml"):
+                config = read_yaml(args.config)
+                c, _ = load_family(config["technology"], config["family"], args.technology_root)
+            else:
+                # Preserve the existing standalone verification defaults.
+                c, _ = load_family("gf180mcuD", "nd2ps_15um", args.technology_root)
+            target = {"lvs-netlists": "lvs", "clean-family": "clean"}.get(args.family_target, args.family_target)
+            family_make(c, target, project=identifier(args.project_name) if args.project_name else None)
+            return
         direct = bool(args.technology or args.family)
         if direct:
             if not (args.technology and args.family and args.project_name):
@@ -184,6 +236,8 @@ def main(argv=None):
                     raise ValueError("Prepare the build before invoking EDA")
                 if not (output / "mag" / f"{project}.mag").is_file():
                     raise ValueError(f"Layout {project!r} is not staged; prepare the build first")
+                if args.eda == "lvs":
+                    stage_lvs(c, output, env)
                 subprocess.run([os.environ.get("MAKE","make"),"-C",str(output/"mag"),
                                 f"PROJECT_NAME={project}",args.eda],env=env,check=True)
         elif leaf:

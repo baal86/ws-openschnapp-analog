@@ -11,7 +11,7 @@ if {[file exists ../src/$top.nl.v]} {
 }
 
 # add any spice files of your analog blocks:
-foreach f [lsort [glob -nocomplain ../xschem/lvs/*.lvs.spice]] {
+foreach f [lsort [glob -nocomplain ../lvs/*.lvs.spice]] {
     puts "LVS source: $f"
     readnet spice $f $source
 }

@@ -175,9 +175,9 @@ C {ngspice_probe.sym} 270 -300 0 0 {name=r1}
 C {vsource.sym} 610 -410 0 0 {name=V1 value="AC 1" savecurrent=false}
 C {lab_wire.sym} 570 -480 0 0 {name=p1 sig_type=std_logic lab=FB}
 C {ip_amplifier.sym} 420 100 0 0 {name=x1
-schematic=ip_amplifier_parax.sim
-spice_sym_def="tcleval(.include [file normalize ./parax/ip_amplifier.sim.spice])"
-tclcommand="textwindow [file normalize ./parax/ip_amplifier.sim.spice]"}
+schematic=../parax/ip_amplifier_parax.sim
+spice_sym_def="tcleval(.include [file normalize ../parax/ip_amplifier.sim.spice])"
+tclcommand="textwindow [file normalize ../parax/ip_amplifier.sim.spice]"}
 C {gnd.sym} 420 200 0 0 {name=l3 lab=0}
 C {lab_wire.sym} 800 100 0 0 {name=p5 sig_type=std_logic lab=OUT_PARAX}
 C {res.sym} 740 160 0 0 {name=R3

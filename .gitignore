@@ -17,3 +17,11 @@ technologies/*/*/xschem/simulation/
 # Local results left by the original amplifier noise project.
 technologies/*/*/verification/*.cir
 technologies/*/*/verification/store/
+
+# Generated leaf-IP netlists (never commit).
+/technologies/*/*/lvs/
+/technologies/*/*/parax/
+/technologies/*/*/xschem/lvs/
+/technologies/*/*/xschem/parax/
+/technologies/*/*/mag/*.sim
+/technologies/*/*/mag/*.sim.spice

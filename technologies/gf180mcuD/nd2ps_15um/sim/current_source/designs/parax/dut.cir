@@ -1,5 +1,5 @@
 * Map the schematic interface to Magic's extracted port order.
-.include "../../../../xschem/parax/ip_current_source.sim.spice"
+.include "../../../../parax/ip_current_source.sim.spice"
 .subckt ip_current_source vdd src_a vss src_b
 Xlayout vdd vss src_b src_a ip_current_source_parax
 .ends ip_current_source

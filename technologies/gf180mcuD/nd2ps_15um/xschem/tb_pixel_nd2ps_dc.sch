@@ -121,13 +121,13 @@ C {vdd.sym} 530 -230 0 0 {name=l6 lab=VDD}
 C {vdd.sym} 130 -180 3 0 {name=l7 lab=VDD}
 C {lab_wire.sym} 970 -200 0 1 {name=p1 sig_type=std_logic lab=OUT_PARAX}
 C {ip_pixel_nd2ps.sym} 860 -200 0 0 {name=x3
-schematic=ip_pixel_nd2ps_parax.sim
-spice_sym_def="tcleval(.include [file normalize ./parax/ip_pixel_nd2ps.sim.spice])"
-tclcommand="textwindow [file normalize ./parax/ip_pixel_nd2ps.sim.spice]"}
+schematic=../parax/ip_pixel_nd2ps_parax.sim
+spice_sym_def="tcleval(.include [file normalize ../parax/ip_pixel_nd2ps.sim.spice])"
+tclcommand="textwindow [file normalize ../parax/ip_pixel_nd2ps.sim.spice]"}
 C {ip_current_source.sym} 1070 -60 0 0 {name=x4
-schematic=ip_current_source_parax.sim
-spice_sym_def="tcleval(.include [file normalize ./parax/ip_current_source.sim.spice])"
-tclcommand="textwindow [file normalize ./parax/ip_current_source.sim.spice]"}
+schematic=../parax/ip_current_source_parax.sim
+spice_sym_def="tcleval(.include [file normalize ../parax/ip_current_source.sim.spice])"
+tclcommand="textwindow [file normalize ../parax/ip_current_source.sim.spice]"}
 C {ammeter.sym} 1040 -160 0 0 {name=viload_parax savecurrent=false spice_ignore=0}
 C {gnd.sym} 860 -60 0 0 {name=l8 lab=GND}
 C {gnd.sym} 1100 40 0 0 {name=l9 lab=GND}

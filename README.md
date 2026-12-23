@@ -35,9 +35,11 @@ build/
 ```
 
 The GDS and LEF appear after `make gds`. The Makefile stages copies of the
-selected family's layout cells, primitive cells, schematic LVS netlists
-and Magic tooling into the output directory. Original design files are
-never modified by the macro compiler.
+selected family's layout cells, primitive cells and Magic tooling into the
+output directory. Before LVS, Xschem automatically generates the reference
+netlists in the family's `lvs/` directory and the generator stages them into
+`build/lvs/`. Pure source-view generation and GDS export do not require Xschem.
+Original design files are never modified by the macro compiler.
 
 Set CONFIG to the actual sensor configuration (default: config.yaml).
 Set BUILD_DIR to an independent variant directory (default: build).
@@ -95,9 +97,16 @@ footprints; create another family instead of scaling existing IP.
   each access window specifies its actual Magic layer name.
 - `technologies/<technology>/<family>/mag/`: source layout cells and Magic
   startup file. The optional family `layout_dir` selects another source path.
-- `technologies/<technology>/<family>/xschem/`: source schematics and
-  checked-in LVS/parasitic netlists. The optional `schematic_dir` selects
+- `technologies/<technology>/<family>/xschem/`: source schematics and symbols. The optional `schematic_dir` selects
   another source path.
+- `technologies/<technology>/<family>/lvs/` and `parax/`: generated schematic
+  LVS references and extracted parasitic views, respectively; neither is
+  tracked in Git.
+- `technologies/<technology>/<family>/Makefile`: small family-specific
+  settings and LVS transformations; includes `scripts/family.mk`, which
+  contains the shared Xschem, Magic extraction and Averif recipes.
+- `technologies/<technology>/models/Makefile`: technology-specific simulation
+  model preparation, shared by families using that technology.
 - `scripts/magic/`: shared Makefile and Tcl/Python verification tooling.
 - `scripts/generator/nd2ps.py`: ND2PS-specific placement and logical connectivity.
 - `scripts/generator/backends.py`: technology-parameterised format writers.
@@ -115,10 +124,9 @@ staged copy in build/. With no PROJECT_NAME, make magic generates and
 opens the configured array in build/mag/. Manual edits to a generated
 array can be overwritten by subsequent generation.
 
-Xschem's existing family-local Makefile still regenerates the checked-in
-reference netlists and parasitic simulation snapshots. For ordinary leaf
-cell verification, select the layout cell by name directly from the
-repository root (using the same CONFIG and BUILD_DIR as for the macro):
+For ordinary leaf cell verification, select the layout cell by name directly
+from the repository root (using the same CONFIG and BUILD_DIR as for the macro).
+The LVS target generates the family's schematic reference netlists as needed:
 
 ```sh
 PROJECT_NAME=ip_sigproc make lvs
@@ -127,8 +135,8 @@ PROJECT_NAME=ip_sigproc make gds
 PROJECT_NAME=ip_sigproc make gdslvs
 ```
 
-These commands refresh the copies of the family layout and reference
-netlists without generating the pixel array. Reports are written to
+These commands refresh the copies of the family layout without generating the
+pixel array. LVS additionally refreshes the generated reference netlists. Reports are written to
 `build/mag/` and GDS/LEF to `build/gds/` and `build/lef/`.
 Use CONFIG to select the appropriate family, if needed. Alternatively,
 select a family directly without a sensor configuration file:
@@ -144,6 +152,30 @@ families, or clean the existing directory first. With no PROJECT_NAME,
 the EDA targets operate on the configured array macro.
 `make generate`, `make mag`, `make verilog` and `make lib` always generate
 the array views.
+
+### Standalone netlist generation and simulation
+
+From the repository root:
+
+```sh
+make lvs-netlists                        # all schematic LVS references
+make parax                               # all parasitic views
+make parax PROJECT_NAME=ip_current_source
+make verify DUT=current_source VIEW=both
+make verify-plan DUT=amplifier VIEW=parax
+make sim-netlist DUT=current_source VIEW=schematic
+make clean-family                        # remove family-generated netlists
+```
+
+These targets use CONFIG if it exists, or default to gf180mcuD/nd2ps_15um
+when no config.yaml exists. Select another family with TECHNOLOGY and FAMILY.
+They do not require array generation. Alternatively, work locally with
+`make -C technologies/gf180mcuD/nd2ps_15um lvs` (schematic netlists only),
+`parax`, `verify`, or `clean`. Use `cleanlvs`, `cleanparax`, or `cleansim`
+there for individual views. The root `make clean` still cleans only BUILD_DIR.
+After updating from the old layout, run `make clean` once for each existing
+build directory because the staging manifest has changed. Regenerate local
+netlists after a PDK upgrade with `make clean-family`.
 
 PDK_ROOT is required for EDA commands. The top-level build sets PDK from
 the selected technology. Direct Magic, Xschem and Netgen sessions require
@@ -163,7 +195,7 @@ and have mixed magscale declarations. The family therefore specifies
 bounding boxes or auto-scaled child geometry.
 
 For a new pixel pitch or PDK, add an IP family with independently designed
-compatible cells and matching schematic netlists. Rectangular pitches are
+compatible cells and schematics. Rectangular pitches are
 supported by the placement model. This does not resize or port the actual
 transistors, diodes, or wiring of existing IP. ND2PS currently requires one
 pixel-width current source and dummy and fixed compatible heights for the

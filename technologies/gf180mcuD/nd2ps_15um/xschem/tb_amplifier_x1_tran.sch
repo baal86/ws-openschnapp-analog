@@ -132,6 +132,6 @@ C {gnd.sym} 50 280 0 0 {name=l1 lab=0}
 C {lab_wire.sym} 430 180 0 0 {name=p1 sig_type=std_logic lab=OUT_PARAX}
 C {vdd.sym} 50 90 0 0 {name=l4 lab=VDD}
 C {ip_amplifier.sym} 50 180 0 0 {name=x3
-schematic=ip_amplifier_parax.sim
-spice_sym_def="tcleval(.include [file normalize ./parax/ip_amplifier.sim.spice])"
-tclcommand="textwindow [file normalize ./parax/ip_amplifier.sim.spice]"}
+schematic=../parax/ip_amplifier_parax.sim
+spice_sym_def="tcleval(.include [file normalize ../parax/ip_amplifier.sim.spice])"
+tclcommand="textwindow [file normalize ../parax/ip_amplifier.sim.spice]"}

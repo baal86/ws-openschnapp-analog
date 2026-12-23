@@ -187,9 +187,9 @@ footprint=1206
 device="ceramic capacitor"}
 C {gnd.sym} 290 150 0 0 {name=l8 lab=GND}
 C {ip_column_switch.sym} 720 -20 0 0 {name=x2
-schematic=ip_column_switch_parax.sim
-spice_sym_def="tcleval(.include [file normalize ./parax/ip_column_switch.sim.spice])"
-tclcommand="textwindow [file normalize ./parax/ip_column_switch.sim.spice]"}
+schematic=../parax/ip_column_switch_parax.sim
+spice_sym_def="tcleval(.include [file normalize ../parax/ip_column_switch.sim.spice])"
+tclcommand="textwindow [file normalize ../parax/ip_column_switch.sim.spice]"}
 C {gnd.sym} 720 -390 0 0 {name=l9 lab=GND}
 C {symbols/nfet3_03v3.sym} 720 -430 3 0 {name=M3
 L=0.3u

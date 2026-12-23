@@ -37,10 +37,12 @@ magic:
 	$(EDA_GEN) --eda magic
 
 clean:
-	$(PYTHON) scripts/clean_build.py --output "$(BUILD_DIR)"
+	@if [ -f "$(BUILD_DIR)/.generator-stage.json" ]; then \
+		cd "$(BUILD_DIR)" && rm -rf -- mag gds lef src lib lvs xschem \
+			config.resolved.yaml manifest.json .generator-stage.json; \
+	fi
 
-# Standalone schematic verification does not require array generation.
-SIM_ROOT = $(TECHNOLOGY_ROOT)/$(or $(TECHNOLOGY),gf180mcuD)/$(or $(FAMILY),nd2ps_15um)/sim
-.PHONY: verify verify-plan sim-netlist
-verify verify-plan sim-netlist:
-	$(MAKE) -C "$(SIM_ROOT)" $@
+# Family-local operations do not require array generation.
+.PHONY: lvs-netlists parax verify verify-plan sim-netlist clean-family
+lvs-netlists parax verify verify-plan sim-netlist clean-family:
+	$(EDA_GEN) --family-target $@

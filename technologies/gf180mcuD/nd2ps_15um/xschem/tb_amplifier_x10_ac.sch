@@ -245,9 +245,9 @@ m=1}
 C {lab_wire.sym} 740 340 0 0 {name=p7 sig_type=std_logic lab=OUT_PARAX}
 C {lab_wire.sym} 690 -100 0 0 {name=p8 sig_type=std_logic lab=OUT}
 C {ip_amplifier.sym} 420 340 0 0 {name=x3
-schematic=ip_amplifier_parax.sim
-spice_sym_def="tcleval(.include [file normalize ./parax/ip_amplifier.sim.spice])"
-tclcommand="textwindow [file normalize ./parax/ip_amplifier.sim.spice]"}
+schematic=../parax/ip_amplifier_parax.sim
+spice_sym_def="tcleval(.include [file normalize ../parax/ip_amplifier.sim.spice])"
+tclcommand="textwindow [file normalize ../parax/ip_amplifier.sim.spice]"}
 C {res.sym} 1040 -100 1 0 {name=R11
 value=500
 footprint=1206

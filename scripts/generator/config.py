@@ -89,6 +89,7 @@ class Config:
     liberty: dict
     layout_dir: Path
     schematic_dir: Path
+    family_dir: Path
 
     @property
     def segment_columns(self):
@@ -101,6 +102,7 @@ class FamilySelection:
     family: str
     layout_dir: Path
     schematic_dir: Path
+    family_dir: Path
 
 
 def load_family(technology, family, technology_root=None):
@@ -121,7 +123,7 @@ def load_family(technology, family, technology_root=None):
         raise ValueError("Magic coordinate unit must be positive")
     layout_dir = (fpath.parent / f.get("layout_dir", "mag")).resolve()
     schematic_dir = (fpath.parent / f.get("schematic_dir", "xschem")).resolve()
-    return FamilySelection(tech, family, layout_dir, schematic_dir), f
+    return FamilySelection(tech, family, layout_dir, schematic_dir, fpath.parent), f
 
 
 def load_config(path, technology_root=None):
@@ -179,4 +181,4 @@ def load_config(path, technology_root=None):
             raise ValueError(f"{mag}: incompatible Magic technology")
     return Config(name, tech, family, f["architecture"], rows, columns, outputs,
                   rotation % 360, row_select_side, pitch, cells, f["supplies"], f["liberty"],
-                  layout_dir, schematic_dir)
+                  layout_dir, schematic_dir, selection.family_dir)

@@ -17,7 +17,7 @@ magic:
 ###################################################################################
 
 CELL_LAYOUTS := $(filter-out $(PROJECT_NAME).mag,$(wildcard *.mag)) $(wildcard cells/*.mag)
-LVS_SOURCES := $(wildcard ../xschem/lvs/*.lvs.spice) $(wildcard ../src/$(PROJECT_NAME).nl.v)
+LVS_SOURCES := $(wildcard ../lvs/*.lvs.spice) $(wildcard ../src/$(PROJECT_NAME).nl.v)
 
 %.lvs.spice: %.mag $(CELL_LAYOUTS) tcl/extract_for_lvs.tcl .magicrc $(ARRAY_MAGICRC)
 	magic -rcfile $(MAGIC_RC) -noconsole -dnull tcl/extract_for_lvs.tcl $*

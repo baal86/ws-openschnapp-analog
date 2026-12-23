@@ -146,6 +146,6 @@ C {gnd.sym} 660 -370 0 0 {name=l4 lab=0}
 C {vdd.sym} 340 -590 0 0 {name=l7 lab=VDD}
 C {ngspice_probe.sym} 190 -480 0 0 {name=r2}
 C {ip_amplifier.sym} 340 -500 0 0 {name=x3
-schematic=ip_amplifier_parax.sim
-spice_sym_def="tcleval(.include [file normalize ./parax/ip_amplifier.sim.spice])"
-tclcommand="textwindow [file normalize ./parax/ip_amplifier.sim.spice]"}
+schematic=../parax/ip_amplifier_parax.sim
+spice_sym_def="tcleval(.include [file normalize ../parax/ip_amplifier.sim.spice])"
+tclcommand="textwindow [file normalize ../parax/ip_amplifier.sim.spice]"}

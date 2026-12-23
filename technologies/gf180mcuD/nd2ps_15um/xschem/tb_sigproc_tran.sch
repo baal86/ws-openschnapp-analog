@@ -148,9 +148,9 @@ value="PULSE(1.0 0.5 0.0 1n 1n 5u 10u)"}
 C {lab_wire.sym} 580 280 0 0 {name=p1 sig_type=std_logic lab=OUT_PARAX
 }
 C {ip_sigproc.sym} 120 280 0 0 {name=x2
-schematic=ip_sigproc_parax.sim
-spice_sym_def="tcleval(.include [file normalize ./parax/ip_sigproc.sim.spice])"
-tclcommand="textwindow [file normalize ./parax/ip_sigproc.sim.spice]"}
+schematic=../parax/ip_sigproc_parax.sim
+spice_sym_def="tcleval(.include [file normalize ../parax/ip_sigproc.sim.spice])"
+tclcommand="textwindow [file normalize ../parax/ip_sigproc.sim.spice]"}
 C {gnd.sym} 120 440 0 0 {name=l6 lab=0
 value="PULSE(1.0 0.5 0.0 1n 1n 5u 10u)"}
 C {vdd.sym} 120 130 0 0 {name=l7 lab=VDD_B}
