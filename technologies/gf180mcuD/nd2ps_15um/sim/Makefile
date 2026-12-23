@@ -22,6 +22,24 @@ verify verify-plan sim-netlist: $(selected)
 models:
 	$(MAKE) -C ../../models nom.cir
 
+VIEW ?= schematic
+ifeq ($(VIEW),both)
+views := schematic parax
+else ifeq ($(VIEW),schematic)
+views := schematic
+else ifeq ($(VIEW),parax)
+views := parax
+else
+$(error VIEW must be schematic, parax or both)
+endif
+
+schematic = simulation/ip_$(1).spice
+parax = parax/ip_$(1).sim.spice
+filters = $(if $(CHECK),--only "$(CHECK)") $(if $(TAG),--tags "$(TAG)")
+
 $(projects): models
-	$(MAKE) -C ../xschem simulation/ip_$@.spice
-	$(if $(action),cd $@ && $(AVERIF) $(action) schematic $(if $(CHECK),--only "$(CHECK)") $(if $(TAG),--tags "$(TAG)"))
+	$(MAKE) -C ../xschem $(foreach v,$(views),$(call $(v),$@))
+	$(if $(action),cd $@ && { status=0; for view in $(views); do \
+		$(AVERIF) $(action) "$$view" $(filters) \
+			$(if $(filter run,$(action)),--as "$$view" --force) || status=1; \
+	done; exit $$status; })

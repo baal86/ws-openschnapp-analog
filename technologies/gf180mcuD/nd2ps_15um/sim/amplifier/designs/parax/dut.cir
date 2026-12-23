@@ -1,0 +1,5 @@
+* Map the schematic interface to Magic's extracted port order.
+.include "../../../../xschem/parax/ip_amplifier.sim.spice"
+.subckt ip_amplifier vdd vss inp inn outp
+Xlayout vss vdd inp inn outp ip_amplifier_parax
+.ends ip_amplifier
