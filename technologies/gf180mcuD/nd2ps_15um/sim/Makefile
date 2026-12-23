@@ -1,6 +1,6 @@
 PDK ?= gf180mcuD
 AVERIF ?= averif
-MC ?= 0
+MC ?= 100
 SEED ?= 42
 export MC SEED
 export PDK PDK_ROOT

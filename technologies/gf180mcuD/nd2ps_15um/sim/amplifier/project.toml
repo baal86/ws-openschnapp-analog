@@ -6,4 +6,9 @@ default = "ngspice"
 
 [corners]
 default = ["nom"]
-files = { nom = "../../../models/nom.cir" }
+
+[corners.files]
+nom = "../../../models/nom.cir"
+mismatch = "../../../models/mismatch.cir"
+process = "../../../models/process.cir"
+statistical = "../../../models/statistical.cir"
