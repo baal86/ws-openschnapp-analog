@@ -178,6 +178,17 @@ The report targets read the saved invocation labels without running simulations.
 default browser (`open` on macOS, `xdg-open` on Linux). Override `GLOW`,
 `PANDOC` or `OPEN` to select different executables. Run `make verify` first.
 
+The amplifier AC checks report Tian loop phase margin and closed-loop half-power
+bandwidth relative to 1 kHz. The follower drives 10 kΩ directly. The inverter
+senses feedback before the two 500 Ω resistors and measures bandwidth at the
+100 kΩ termination. Capacitance is applied at the follower output or the
+inverter resistor midpoint (0, 5 and 20 pF). Each bias/load has a separate ID.
+
+`make verify DUT=amplifier VIEW=both` reports nominal values. Prefix the command
+with `AC_MC=10` to report AC standard deviations using the statistical corner
+instead. To isolate one case, add `CHECK=AC_PM_INVERTER_1000MV_5PF`.
+
+
 These targets use CONFIG if it exists, or default to gf180mcuD/nd2ps_15um
 when no config.yaml exists. Select another family with TECHNOLOGY and FAMILY.
 They do not require array generation. Alternatively, work locally with

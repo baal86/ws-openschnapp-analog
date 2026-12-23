@@ -1,0 +1,8 @@
+* Unity follower. Zero DC injection keeps feedback closed.
+VDD vdd 0 {vdd}
+VIN inp 0 DC {vcm} AC {ac_sig}
+XDUT vdd 0 inp fb out ip_amplifier
+Vinj fb out DC 0 AC {ac_v}
+Iinj 0 fb DC 0 AC {ac_i}
+Rload out 0 {rload}
+Cload out 0 {cload}

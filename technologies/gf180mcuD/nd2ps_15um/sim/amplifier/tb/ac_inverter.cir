@@ -1,0 +1,14 @@
+* Gain -10. V3 in the Xschem bench sets SIG 50 mV below REF.
+VDD vdd 0 {vdd}
+VREF inp 0 DC {vcm}
+VIN sig inp DC -0.05 AC {ac_sig}
+Rin sig inn 15k
+Rfb fb inn 150k
+XDUT vdd 0 inp inn out ip_amplifier
+Vinj fb out DC 0 AC {ac_v}
+Iinj 0 fb DC 0 AC {ac_i}
+* Feedback senses OUT before the two series resistors.
+R1 out mid 500
+Cload mid 0 {cload}
+R2 mid load 500
+Rload load 0 {rload}
