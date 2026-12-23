@@ -1,0 +1,7 @@
+[project]
+name = "openschnapp"
+[simulator]
+default = "ngspice"
+[corners]
+default = ["nom"]
+files = { nom = "nom.cir" }

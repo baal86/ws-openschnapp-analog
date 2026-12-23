@@ -1,0 +1,8 @@
+name = "amplifier"
+netlist = "amp.cir"
+[testbenches]
+follower = "tb.cir"
+[analyses]
+noise = "follower"
+[parameters]
+temperature = "27"
