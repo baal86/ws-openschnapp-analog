@@ -1,0 +1,5 @@
+VDD vdd 0 {vdd}
+VREF ref 0 DC {vcm}
+VIN sig 0 PULSE({vcm} '{vcm}-0.1' 5u 50n 50n 10u 20u)
+XDUT vdd out sig ref 0 ip_sigproc
+Cload out 0 {cload}

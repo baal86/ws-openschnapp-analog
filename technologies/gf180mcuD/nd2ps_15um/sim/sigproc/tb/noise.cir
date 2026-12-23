@@ -1,0 +1,5 @@
+VDD vdd 0 {vdd}
+VREF ref 0 DC {vcm}
+VIN sig 0 DC {vcm} AC 1
+XDUT vdd out sig ref 0 ip_sigproc
+Cload out 0 {cload}

@@ -1,0 +1,5 @@
+* Map the Xschem symbol to Magic ports 0 through 4.
+.include "../../../../parax/ip_sigproc.sim.spice"
+.subckt ip_sigproc vdd outp sig ref vss
+Xlayout vss vdd sig ref outp ip_sigproc_parax
+.ends ip_sigproc
