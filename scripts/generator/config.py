@@ -77,7 +77,7 @@ class Config:
     name: str
     technology: Technology
     family: str
-    architecture: str
+    topology: str
     rows: int
     columns: int
     outputs: int
@@ -128,7 +128,7 @@ def load_family(technology, family, technology_root=None):
 
 def load_config(path, technology_root=None):
     raw = read_yaml(path)
-    keys(raw, "name technology family array layout", "config")
+    keys(raw, "name technology family topology array layout", "config")
     technology, family = raw["technology"], raw["family"]
     a = raw["array"]
     keys(a, "rows columns outputs", "array")
@@ -179,6 +179,6 @@ def load_config(path, technology_root=None):
             header = [stream.readline().strip(), stream.readline().strip()]
         if header != ["magic", f"tech {tech.name}"]:
             raise ValueError(f"{mag}: incompatible Magic technology")
-    return Config(name, tech, family, f["architecture"], rows, columns, outputs,
+    return Config(name, tech, family, raw.get("topology", "generic-column"), rows, columns, outputs,
                   rotation % 360, row_select_side, pitch, cells, f["supplies"], f["liberty"],
                   layout_dir, schematic_dir, selection.family_dir)

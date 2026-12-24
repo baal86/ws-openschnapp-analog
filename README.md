@@ -150,6 +150,7 @@ resistance warning. Use analog verification for circuit decisions.
 name: ip_pixel_array
 technology: gf180mcuD
 family: nd2ps_15um
+topology: generic-column
 array:
   rows: 16
   columns: 48
@@ -158,6 +159,12 @@ layout:
   rotation: 90
   row_select_side: right
 ```
+
+`topology` selects the array placement, internal wiring and simulation model.
+The only supported value is `generic-column`. Existing configs that omit it
+use this default. Both `config.resolved.yaml` and the manifest record the
+selection. The `family` supplies the physical cells. Leaf commands need no
+topology.
 
 **columns is the total number of imaging columns**, not columns per output.
 It must be divisible by outputs. Rotation is the counterclockwise rotation
@@ -175,10 +182,10 @@ footprints; create another family instead of scaling existing IP.
   to PDK_ROOT or absolute). Defaults match the open_pdks directory convention.
   Optional `klayout.drc` and `klayout.layer_props` specify PDK-relative or
   absolute KLayout assets.
-- `technologies/<technology>/<family>/family.yaml`: architecture, X/Y pixel
+- `technologies/<technology>/<family>/family.yaml`: X/Y pixel
   pitch, supply voltages,
   physical cell footprints, macro access windows, and Liberty integration
-  estimates. Optional cell `pins` maps architecture pin names to physical
+  estimates. Optional cell `pins` maps topology pin names to physical
   schematic pin names. Cell geometry and access windows use micrometres;
   each access window specifies its actual Magic layer name.
 - `technologies/<technology>/<family>/mag/`: source layout cells and Magic
@@ -194,7 +201,8 @@ footprints; create another family instead of scaling existing IP.
 - `technologies/<technology>/models/Makefile`: technology-specific simulation
   model preparation, shared by families using that technology.
 - `scripts/magic/`: shared Makefile and Tcl/Python verification tooling.
-- `scripts/generator/nd2ps.py`: ND2PS-specific placement and logical connectivity.
+- `scripts/generator/generic_column.py`: placement, logical connectivity and RNM
+  generation for `generic-column`, registered in `scripts/generate.py`.
 - `scripts/generator/backends.py`: technology-parameterised format writers.
 
 ### Working on leaf IP
@@ -319,9 +327,9 @@ bounding boxes or auto-scaled child geometry.
 For a new pixel pitch or PDK, add an IP family with independently designed
 compatible cells and schematics. Rectangular pitches are
 supported by the placement model. This does not resize or port the actual
-transistors, diodes, or wiring of existing IP. ND2PS currently requires one
+transistors, diodes, or wiring of existing IP. `generic-column` requires one
 pixel-width current source and dummy and fixed compatible heights for the
-readout strip; a new architecture can implement different constraints.
+readout strip.
 The top filler must tile the remaining segment width exactly.
 
 The family defines effective control-line capacitance per pixel in

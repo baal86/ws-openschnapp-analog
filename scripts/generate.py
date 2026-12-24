@@ -10,8 +10,10 @@ import subprocess
 import yaml
 
 from generator.config import ROOT, identifier, load_config, load_family, read_yaml
-from generator.nd2ps import compile_sensor
-from generator.backends import magic, verilog, liberty, rnm
+from generator import generic_column
+from generator.backends import magic, verilog, liberty
+
+TOPOLOGIES = {"generic-column": generic_column}
 
 
 def write_if_changed(path, content):
@@ -90,12 +92,13 @@ def stage_lvs(c, output, env):
         write_if_changed(directory / name, src.read_bytes())
 
 
-def generate(c, macro, output, views):
+def generate(c, topology, output, views):
+    macro = topology.compile_sensor(c)
     stage(c, output)
     paths = {
         "mag": (f"mag/{c.name}.mag", lambda: magic(macro)),
         "v": (f"src/{c.name}.v", lambda: verilog(macro)),
-        "nl": (f"src/{c.name}.nl.v", lambda: verilog(macro, True)),
+        "nl": (f"src/{c.name}.nl.v", lambda: verilog(macro, topology)),
         "lib": (f"lib/{c.name}.lib", lambda: liberty(macro)),
     }
     generated = []
@@ -103,13 +106,13 @@ def generate(c, macro, output, views):
         path, render = paths[view]
         write_if_changed(output / path, render())
         generated.append(path)
-    resolved = {"name":c.name,"technology":c.technology.name,"family":c.family,
+    resolved = {"name":c.name,"technology":c.technology.name,"family":c.family,"topology":c.topology,
                 "array":{"rows":c.rows,"columns":c.columns,"outputs":c.outputs},
                 "layout":{"rotation":c.rotation,"row_select_side":c.row_select_side}}
     if set(views) != set(paths):
         (output/"manifest.json").unlink(missing_ok=True)
     else:
-        for path, source in rnm(macro):
+        for path, source in topology.rnm(macro):
             write_if_changed(output / path, source)
             generated.append(path)
             # Remove only identical legacy outputs, preserving any local edits.
@@ -163,6 +166,10 @@ def main(argv=None):
             c = load_config(args.config,args.technology_root)
             project = identifier(args.project_name) if args.project_name else c.name
             leaf = project != c.name
+        if not leaf:
+            if not isinstance(c.topology, str) or c.topology not in TOPOLOGIES:
+                raise ValueError(f"Unknown topology {c.topology!r}. Choose from {', '.join(TOPOLOGIES)}")
+            topology = TOPOLOGIES[c.topology]
         if leaf and not (c.layout_dir / f"{project}.mag").is_file():
             raise ValueError(f"No layout cell {project!r} in {c.layout_dir}")
         output = args.output.resolve()
@@ -204,7 +211,7 @@ def main(argv=None):
                     directory = c.layout_dir
                 else:
                     # The array is generated IP; open its build copy.
-                    generate(c,compile_sensor(c),output,args.views)
+                    generate(c, topology, output, args.views)
                     directory = output / "mag"
                 if not (directory / ".magicrc").is_file():
                     raise ValueError(f"Missing family Magic startup file: {directory / '.magicrc'}")
@@ -222,7 +229,7 @@ def main(argv=None):
                 raise ValueError("Verilog and Liberty generation are only supported for the array macro")
             stage(c,output)
         else:
-            generate(c,compile_sensor(c),output,args.views)
+            generate(c, topology, output, args.views)
     except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as exc:
         parser.exit(1,f"generation failed: {exc}\n")
 
