@@ -131,7 +131,7 @@ def main(argv=None):
     parser.add_argument("--technology", help="Select a technology directly for leaf-cell work")
     parser.add_argument("--family", help="Select an IP family directly for leaf-cell work")
     parser.add_argument("--eda", choices=["gds","lvs","gdslvs","drc","magic","klayout_drc","gds2png"])
-    parser.add_argument("--family-target", choices=["lvs-netlists", "parax", "verify", "verify-plan", "verify-view", "sim-netlist", "clean-family"])
+    parser.add_argument("--family-target", choices=["lvs-netlists", "parax", "rnm-calibrate", "verify", "verify-plan", "verify-view", "sim-netlist", "clean-family"])
     args = parser.parse_args(argv)
     try:
         if args.family_target:

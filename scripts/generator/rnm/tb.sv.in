@@ -37,19 +37,19 @@ module tb;
         advance(10000);
         if (valid != '1) $fatal(1, "Missing channel");
         for (int k = 0; k < CHANNELS; k++) begin
-            check_v(sf_out[k], 1.168451, 0.001);
-            check_v(buf_out[k], 1.158068, 0.002);
+            check_v(sf_out[k], @dark_v@, 0.001);
+            check_v(buf_out[k], @out0@, 0.002);
         end
 
         // Distinguish the last pixel of the last segment from all others.
         dut.inject_fc(ROWS-1, COLS-1, 1.0);
         advance(10000);
-        check_v(buf_out[CHANNELS-1], 1.158068, 0.002);
+        check_v(buf_out[CHANNELS-1], @out0@, 0.002);
         col_select = '0;
         for (int k = 1; k <= CHANNELS; k++) col_select[k*WIDTH-1] = 1;
         if (ROWS > 1) begin
             advance(10000);
-            check_v(buf_out[CHANNELS-1], 1.158068, 0.002);
+            check_v(buf_out[CHANNELS-1], @out0@, 0.002);
             row_select = '1;
             advance(100);
             if (valid != '0) $fatal(1, "Multiple rows accepted");
@@ -58,18 +58,18 @@ module tb;
         row_select[ROWS-1] = 1;
         advance(10000);
         if (valid != '1) $fatal(1, "Missing last column");
-        for (int k = 0; k < CHANNELS-1; k++) check_v(buf_out[k], 1.158068, 0.002);
-        check_v(buf_out[CHANNELS-1], 1.222721, 0.002);
+        for (int k = 0; k < CHANNELS-1; k++) check_v(buf_out[k], @out0@, 0.002);
+        check_v(buf_out[CHANNELS-1], @out1@, 0.002);
         dut.expose(ROWS-1, COLS-1, 3.0, 8.0);
         advance(500);
         if (!(buf_out[CHANNELS-1] > 1.3 && buf_out[CHANNELS-1] < 2.7))
             $fatal(1, "Expected partial settling");
         advance(9500);
-        check_v(sf_out[CHANNELS-1], 1.007892, 0.001);
-        check_v(buf_out[CHANNELS-1], 2.763086, 0.002);
+        check_v(sf_out[CHANNELS-1], @raw25@, 0.001);
+        check_v(buf_out[CHANNELS-1], @out25@, 0.002);
         dut.inject_fc(ROWS-1, COLS-1, 15.0);
         advance(10000);
-        check_v(buf_out[CHANNELS-1], 3.289039, 0.001);
+        check_v(buf_out[CHANNELS-1], @out40@, 0.001);
 
         col_select[COLS-WIDTH] = 1;
         advance(100);
@@ -82,7 +82,7 @@ module tb;
         advance(100);
         col_reset = '0;
         advance(10000);
-        check_v(buf_out[CHANNELS-1], 1.158068, 0.002);
+        check_v(buf_out[CHANNELS-1], @out0@, 0.002);
         $display("PASS @NAME@ RNM %0dx%0d, %0d channels", ROWS, COLS, CHANNELS);
         $finish;
     end

@@ -9,7 +9,7 @@ module @NAME@_rnm (
 );
     localparam int ROWS = @ROWS@, COLS = @COLS@, CHANNELS = @OUTPUTS@;
     localparam int WIDTH = COLS / CHANNELS;
-    localparam real DARK = 1.168451, REF = 1.167764;
+    localparam real DARK = @dark_v@, REF = @ref_v@;
     real charge_fc [COLS][ROWS];
     realtime last_ns = 0;
 
@@ -29,14 +29,14 @@ module @NAME@_rnm (
     // Nominal selected bus fit. Clamp outside the characterized charge range.
     function automatic real follower(input real charge);
         real q;
-        q = charge > 40.0 ? 40.0 : charge;
-        return DARK - 0.006469*q + 0.00000186*q*q;
+        q = charge > @max_fc@ ? @max_fc@ : charge;
+        return DARK - @drop_v_fc@*q + @curve_v_fc2@*q*q;
     endfunction
 
     // Slew at constant rate until the remaining error fits a one-pole tail.
     function automatic real settle(input real old_v, target, dt_us);
         real delta, error_v, linear_us;
-        localparam real RATE = 0.14, TAU = 0.45;
+        localparam real RATE = @rate_v_us@, TAU = @tau_us@;
         delta = old_v - target;
         error_v = delta < 0 ? -delta : delta;
         linear_us = error_v > RATE*TAU ? error_v/RATE - TAU : 0.0;
@@ -71,8 +71,8 @@ module @NAME@_rnm (
                 buf_out[ch] = 0.0;
             end else begin
                 sf_out[ch] = settle(sf_out[ch], follower(charge_fc[col][row]), dt_us);
-                buffered = REF + 10.0*(REF - sf_out[ch]) - 0.002826;
-                buf_out[ch] = buffered > 3.28904 ? 3.28904 : (buffered < 0 ? 0.0 : buffered);
+                buffered = REF + @gain@*(REF - sf_out[ch]) + (@offset_v@);
+                buf_out[ch] = buffered > @clip_v@ ? @clip_v@ : (buffered < 0 ? 0.0 : buffered);
             end
         end
     end

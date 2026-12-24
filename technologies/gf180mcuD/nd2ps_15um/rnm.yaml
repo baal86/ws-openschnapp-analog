@@ -1,0 +1,39 @@
+version: 1
+inputs_sha256: 033cb7bc6bd91dac2be04b7b98c4a201081c37709d1b3d3e270ec2dd2bb5057c
+simulator: ngspice-44.2
+view: parax
+corner: nom
+vdd_v: 3.3
+temperature_c: 27
+dwell_us: 10
+charge_fc:
+- 0
+- 1
+- 5
+- 10
+- 15
+- 20
+- 25
+- 30
+- 35
+- 40
+parameters:
+  dark_v: 1.168451101
+  ref_v: 1.167763751
+  drop_v_fc: 0.00648120882
+  curve_v_fc2: 2.3980695e-06
+  rate_v_us: 0.1378918243
+  tau_us: 0.5928089445
+  gain: 9.996661358
+  offset_v: -0.002803259386
+  clip_v: 3.289105096
+residuals_mv:
+  raw_max: 0.0404029787
+  out_max: 0.9973504307
+  differential_step_rms: 1.603884204
+anchors_v:
+  raw25: 1.007891733
+  out0: 1.158068181
+  out1: 1.222720739
+  out25: 2.763086177
+  out40: 3.289039032

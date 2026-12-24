@@ -100,26 +100,42 @@ bidirectional pad resolution. Keep the existing black box for synthesis.
 
 ### Calibration and scope
 
-The nominal fit uses the ND2PS 15 µm extracted column-switch scan at
-`0501fbd` (GF180MCU D, 3.3 V, 27 °C). The bench has a 1 pF column and
-reference, 5 pF bus and output, a padding interval and a dark preceding row.
-At 10 µs dwell, the 0.75 µs aperture starts 7.5 µs after row selection.
-A quadratic approximates the loaded raw bus through 25 fC. The buffered
-path uses gain −10 relative to the 1.167764 V dummy, a residual offset
-and an upper clip at 3.28904 V. The raw path uses a 0.14 V/µs slew limit
-and 0.45 µs exponential tail. The buffered path follows it directly.
+Generation reads the family's checked-in `rnm.yaml` without running a
+simulator. After changing the analog path, refresh and review it explicitly
+with the verification toolchain and PDK installed:
 
-| Charge (fC) | Extracted raw (V) | Model raw (V) | Extracted buffered (V) | Model buffered (V) |
-| ---: | ---: | ---: | ---: | ---: |
-| 0 | 1.168451 | 1.168451 | 1.158068 | 1.158068 |
-| 1 | 1.161984 | 1.161984 | 1.222721 | 1.222739 |
-| 25 | 1.007892 | 1.007889 | 2.763086 | 2.763693 |
-| 40 | 0.913078 | 0.912667 | 3.289039 | 3.289040 |
+```sh
+make rnm-calibrate CONFIG=config.example.yaml  # or make rnm-calibrate in the family
+make test-rnm CONFIG=config.example.yaml
+```
 
-These are fit checks. Repeating the same charge sequence at 5 and 4 µs
-dwell, with the aperture starting at 75% of dwell, gave maximum absolute
-buffered errors of 9.06 and 8.59 mV respectively (rounded up). The testbench
-checks settled levels and basic dynamics, not ADC timing accuracy.
+Calibration uses a temporary Averif store and only the `rnm`-tagged
+`RNM_TRANSFER` check in the extracted column-switch bench (GF180MCU D,
+nominal, 3.3 V, 27 °C). Normal verification includes the curve in both views.
+An incomplete or invalid scan leaves the previous YAML intact. The input
+SHA256 covers the extracted SPICE, bench, PDK inputs, normalized nominal
+deck, check, measurement and fitting sources. Both generated files record
+this digest and the YAML digest. They identify the fit used for a build.
+Generation does not check the layout for changes.
+
+The bench uses a 1 pF column and reference, 5 pF bus and output, a padding
+interval and a dark preceding row. The 0.75 µs aperture starts 7.5 µs into a
+10 µs dwell. Zero injected charge sets DARK and the constant dummy REF.
+For charge q in fC, the fitted raw voltage is
+`dark_v - drop_v_fc*q + curve_v_fc2*q²`. The buffer follows the raw bus
+directly as `ref_v + gain*(ref_v - raw) + offset_v`, fitted through 25 fC.
+The upper clip averages the 35 and 40 fC plateau. Zero is a protective
+floor, never measured in this sweep. The slew rate (V/µs) and exponential
+tail (µs) fit the first 4 µs of each nonzero step relative to the dark
+trace. YAML residuals report maximum absolute static errors and RMS
+differential transient error. Testbench anchors are sampled voltages.
+
+With the committed calibration, the generated model's peak aperture
+errors across all ten charges were 0.041 mV raw and 1.00 mV buffered
+(rounded up). At 5 and 4 µs dwell, comparing 0, 1, 25 and 40 fC at the
+same 75% phase and 0.75 µs width gave peak buffered errors of 11.71
+and 15.28 mV. The fit targets 10 µs and ignores dwell-dependent REF
+drift and independent buffer dynamics.
 
 Use this model for addressing, polarity, clipping and readout sequencing.
 Charge above 40 fC reuses the endpoint. This is a model boundary, not a

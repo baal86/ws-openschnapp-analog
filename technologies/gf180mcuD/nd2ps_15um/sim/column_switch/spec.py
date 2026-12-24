@@ -40,3 +40,9 @@ spec.check(id="DARK_SUB", text="Signal minus matched dark at strobe",
            measure=dark_corrected, args={"result": "response"}, over=corrected, informative=True)
 spec.check(id="DARK_SUB_ERROR", text="Dark-subtracted response minus held-row response",
            measure=dark_corrected, args={"result": "error"}, over=corrected, informative=True)
+
+# One nominal transfer curve, sharing the scan transients at common charges.
+spec.check(id="RNM_TRANSFER", text="Buffered output at 10 us dwell for RNM calibration",
+           measure=scan_sample, args={"result": "out", "dwell_us": 10, "aperture_us": 0.75},
+           over={"charge_fc": [0, 1, 5, 10, 15, 20, 25, 30, 35, 40]},
+           tags=["rnm"], informative=True)
