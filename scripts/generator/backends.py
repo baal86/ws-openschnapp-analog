@@ -1,12 +1,4 @@
-"""Render compiled macro views without duplicating architecture calculations."""
-import hashlib
-import re
-from pathlib import Path
-
-import yaml
-
-from .calibration import coefficients
-from .nd2ps import connections
+"""Shared renderers for compiled macro views."""
 
 
 def magic(m):
@@ -46,18 +38,20 @@ def magic(m):
     return "\n".join(lines)+"\n"
 
 
-def verilog(m, structural=False):
+def verilog(m, topology=None):
     c = m.config
-    lines = [] if structural else ["(* blackbox *)"]
+    lines = [] if topology is not None else ["(* blackbox *)"]
     lines.append(f"module {c.name} (")
     for i,p in enumerate(m.ports):
         bus = f" [{p.width-1}:0]" if p.bus_type else ""
         space = "  " if not p.bus_type else " "
         lines.append(f"   {p.direction}{space}wire{bus} {p.name}" + ("," if i+1<len(m.ports) else ""))
     lines.append(");")
-    if structural:
-        lines.extend([f"    wire [{c.outputs-1}:0] dummy;", f"    wire [{c.columns-1}:0] col;", ""])
-        for role,name,nets in connections(c):
+    if topology is not None:
+        for name, width in topology.internal_buses(c):
+            lines.append(f"    wire [{width-1}:0] {name};")
+        lines.append("")
+        for role,name,nets in topology.connections(c):
             pins = ", ".join(f".{c.cells[role].pins.get(pin,pin)}({net})" for pin,net in nets.items())
             lines.append(f"    {c.cells[role].name} {name}({pins});")
     lines.append("endmodule")
@@ -101,19 +95,3 @@ def liberty(m):
         lines.append("}")
     lines.extend(["}", "}"])
     return "\n".join(lines)+"\n"
-
-
-def rnm(m):
-    """Render the simulation-only model and its standalone testbench together."""
-    c = m.config
-    path = c.family_dir / "rnm.yaml"
-    payload = path.read_bytes()
-    doc = yaml.safe_load(payload)
-    values = dict(NAME=c.name, ROWS=c.rows, COLS=c.columns, OUTPUTS=c.outputs,
-                  **coefficients(doc))
-    header = (f"// rnm.yaml SHA256 {hashlib.sha256(payload).hexdigest()}\n"
-              f"// Calibration inputs SHA256 {doc['inputs_sha256']}\n")
-    for name, suffix in (("model.sv", "rnm.sv"), ("tb.sv", "rnm_tb.sv")):
-        template = Path(__file__).with_name("rnm") / (name + ".in")
-        source = re.sub(r"@(\w+)@", lambda m: str(values[m[1]]), template.read_text())
-        yield f"rnm/{c.name}.{suffix}", header + source

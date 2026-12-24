@@ -1,4 +1,3 @@
-architecture: nd2ps
 pitch_um: [15, 15]
 supplies: {VDD: 3.3, VSS: 0.0}
 # Nominal abutment footprints, not the bounding boxes of drawn mask geometry.

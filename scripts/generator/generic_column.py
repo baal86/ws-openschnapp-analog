@@ -1,12 +1,17 @@
-"""ND2PS architecture: physical abutment and independent logical connectivity."""
+"""Generic column topology: physical abutment and independent logical connectivity."""
+import hashlib
+import re
 from math import isfinite
+from pathlib import Path
+
+import yaml
+
+from .calibration import coefficients
 from .config import keys
 from .model import Macro, Placement, Port, Access
 
 
 def compile_sensor(c):
-    if c.architecture != "nd2ps":
-        raise ValueError(f"Unknown architecture: {c.architecture}")
     px, py = c.pitch
     x, y, outputs = c.segment_columns, c.rows, c.outputs
     cells = c.cells
@@ -107,6 +112,10 @@ def compile_sensor(c):
     return macro
 
 
+def internal_buses(c):
+    return (("dummy", c.outputs), ("col", c.columns))
+
+
 def connections(c):
     """Yield the schematic instances independently of physical placement."""
     x = c.segment_columns
@@ -124,3 +133,19 @@ def connections(c):
             role = "column_switch" if i else "column_switch_first"
             name = f"column_switch_{o}_{i}" if i else f"column_switch_first_{o}"
             yield role, name, dict(v, bus=sf, col=f"col[{b+i}]", col_select=f"col_select[{b+i}]", col_reset=f"col_reset[{b+i}]")
+
+
+def rnm(m):
+    """Render the simulation-only model and its standalone testbench together."""
+    c = m.config
+    path = c.family_dir / "rnm.yaml"
+    payload = path.read_bytes()
+    doc = yaml.safe_load(payload)
+    values = dict(NAME=c.name, ROWS=c.rows, COLS=c.columns, OUTPUTS=c.outputs,
+                  **coefficients(doc))
+    header = (f"// rnm.yaml SHA256 {hashlib.sha256(payload).hexdigest()}\n"
+              f"// Calibration inputs SHA256 {doc['inputs_sha256']}\n")
+    for name, suffix in (("model.sv", "rnm.sv"), ("tb.sv", "rnm_tb.sv")):
+        template = Path(__file__).with_name("rnm") / (name + ".in")
+        source = re.sub(r"@(\w+)@", lambda m: str(values[m[1]]), template.read_text())
+        yield f"rnm/{c.name}.{suffix}", header + source
