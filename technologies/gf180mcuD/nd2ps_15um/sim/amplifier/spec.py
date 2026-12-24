@@ -1,4 +1,4 @@
-from corners import check_corners
+from corners import MODEL_CORNERS, PVT_CORNERS, PVT_OVER
 
 from averif import MonteCarlo, Spec, lib, in_range, gt
 from measures import follower_offset, aperture_error, dc_gain, linear_range, step_swing, step_excursion, step_slew
@@ -121,12 +121,15 @@ spec.check(id="FOLLOWER_NOISE_LOAD", text="Follower RMS, 10 kOhm load, 0.1 Hz to
            over={"cload": [0, 5e-12], "vcm": [0.5, 1.0, 1.5, 2.0]},
            informative=True)
 
-check_corners(spec, "Follower phase margin at 1 V and 5 pF",
-           measure=lib.tian_phase_margin,
-           args={"analysis": "ac_follower", "voltage": "fb", "current": "Vinj:p"},
-           fixed={"vcm": 1.0, "cload": 5e-12, "rload": 10000, "ac_sig": 0.0})
+probe = dict(measure=lib.tian_phase_margin,
+             args={"analysis": "ac_follower", "voltage": "fb", "current": "Vinj:p"},
+             fixed={"vcm": 1.0, "cload": 5e-12, "rload": 10000, "ac_sig": 0.0})
+spec.check(id="MODELS", text="Follower phase margin at 1 V and 5 pF across MOS and passive models",
+           corners=MODEL_CORNERS, informative=True, **probe)
+spec.check(id="PVT", text="Follower phase margin at 1 V and 5 pF across supply and temperature",
+           corners=PVT_CORNERS, over=PVT_OVER, informative=True, **probe)
 
 spec.check(id="MC_OFFSET_STD", text="Follower offset spread at 1 V",
-           measure=follower_offset, args={"bias": 1.0}, corners=["mismatch"],
-           mc=MonteCarlo(samples=50, stat="std", seed=42, variations="mismatch"),
+           measure=follower_offset, args={"bias": 1.0}, corners=["statistical"],
+           mc=MonteCarlo(samples=50, stat="std", seed=42),
            informative=True)

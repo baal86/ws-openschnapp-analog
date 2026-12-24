@@ -1,4 +1,4 @@
-from corners import check_corners
+from corners import MODEL_CORNERS, PVT_CORNERS, PVT_OVER
 from averif import Spec, lib, in_range
 from measures import transfer_gain, tracking_offset, sample_error, settled_swing
 
@@ -44,5 +44,9 @@ spec.check(id="SAMPLE_ERROR", text="Absolute mean error vs late SIG plateau, 200
            measure=sample_error, over={**operating, "delay_us": [0.2, 1.0, 5.0]},
            informative=True)
 
-check_corners(spec, "SIG slope at 1 V and 5 pF", measure=transfer_gain,
-           args={"drive": "sig"}, fixed={"vcm": 1.0, "cload": 5e-12})
+probe = dict(measure=transfer_gain,
+             args={"drive": "sig"}, fixed={"vcm": 1.0, "cload": 5e-12})
+spec.check(id="MODELS", text="SIG slope at 1 V and 5 pF across MOS and passive models",
+           corners=MODEL_CORNERS, informative=True, **probe)
+spec.check(id="PVT", text="SIG slope at 1 V and 5 pF across supply and temperature",
+           corners=PVT_CORNERS, over=PVT_OVER, informative=True, **probe)

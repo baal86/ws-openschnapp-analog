@@ -1,4 +1,4 @@
-from corners import check_corners
+from corners import MODEL_CORNERS, PVT_CORNERS, PVT_OVER
 
 from averif import MonteCarlo, Spec, gt, in_range, lt
 from measures import branch_delta, compliance, output_impedance, sink_current
@@ -30,12 +30,11 @@ spec.check(
     text="Absolute branch A current standard deviation",
     measure=sink_current,
     args={"branch": "VIA:p", "voltage": 1.5},
-    corners=["process"],
+    corners=["statistical"],
     mc=MonteCarlo(
         samples=100,
         stat="std",
         seed=42,
-        variations="mismatch",
     ),
     limit=lt("50 nA"),
 )
@@ -56,10 +55,14 @@ spec.check(id="ROUT_BIAS", text="Branch A common-drive |Z| at 1 kHz",
            measure=output_impedance, args={"frequency": 1000.0},
            over={"vmir": biases}, informative=True)
 
-check_corners(spec, "Branch A current at 1.5 V", measure=sink_current,
-           args={"branch": "VIA:p", "voltage": 1.5})
+probe = dict(measure=sink_current,
+             args={"branch": "VIA:p", "voltage": 1.5})
+spec.check(id="MODELS", text="Branch A current at 1.5 V across MOS and passive models",
+           corners=MODEL_CORNERS, informative=True, **probe)
+spec.check(id="PVT", text="Branch A current at 1.5 V across supply and temperature",
+           corners=PVT_CORNERS, over=PVT_OVER, informative=True, **probe)
 
 spec.check(id="MC_PAIR_STD", text="A minus B spread at equal 1.5 V drains",
-           measure=branch_delta, args={"voltage": 1.5}, corners=["mismatch"],
-           mc=MonteCarlo(samples=50, stat="std", seed=42, variations="mismatch"),
+           measure=branch_delta, args={"voltage": 1.5}, corners=["statistical"],
+           mc=MonteCarlo(samples=50, stat="std", seed=42),
            informative=True)
