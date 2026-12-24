@@ -1,4 +1,4 @@
-"""GF180MCU D model registry and informative operating profiles."""
+"""GF180MCU D model registry and deterministic verification matrix."""
 import os
 from pathlib import Path
 import re
@@ -22,23 +22,17 @@ DECKS = {
     "cmin": ("typical", "typical", "ff", 0, 0),
     "cmax": ("typical", "typical", "ss", 0, 0),
 }
-PROFILES = {
-    "quick": ["tt"],
-    "mos": ["tt", "ff", "ss", "fs", "sf"],
-    "passive": ["tt", "rmin", "rmax", "cmin", "cmax"],
-    "vt": ["tt"],
-    "pvt": ["ff", "ss"],
-}
 
 
-def operating_profile():
-    profile = os.environ.get("PROFILE", "quick")
-    if profile not in PROFILES:
-        raise ValueError(f"Unknown PROFILE={profile}. Choose from {list(PROFILES)}")
-    over = {}
-    if profile in ("vt", "pvt"):
-        over = {"vdd": [3.0, 3.6], "temperature": [-20, 85]}
-    return dict(corners=PROFILES[profile], over=over, informative=True)
+def check_corners(spec, text, **probe):
+    """Separate single-factor model changes from combined operating stress."""
+    spec.check(id="MODELS", text=text + " across MOS and passive models",
+               corners=["tt", "ff", "ss", "fs", "sf", "rmin", "rmax", "cmin", "cmax"],
+               informative=True, **probe)
+    spec.check(id="PVT", text=text + " across supply and temperature",
+               corners=["tt", "ff", "ss"],
+               over={"vdd": [3.0, 3.6], "temperature": [-20, 85]},
+               informative=True, **probe)
 
 
 def generate(model, sim):

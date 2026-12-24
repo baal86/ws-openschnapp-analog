@@ -1,5 +1,4 @@
-from corners import operating_profile
-import os
+from corners import check_corners
 
 from averif import MonteCarlo, Spec, gt, in_range, lt
 from measures import branch_delta, compliance, output_impedance, sink_current
@@ -26,9 +25,6 @@ spec.check(
     limit=gt("300 MOhm"),
 )
 
-samples = int(os.getenv("MC", "0"))
-seed = int(os.getenv("SEED", "42"))
-
 spec.check(
     id="MC_I_A_STD",
     text="Absolute branch A current standard deviation",
@@ -36,9 +32,9 @@ spec.check(
     args={"branch": "VIA:p", "voltage": 1.5},
     corners=["process"],
     mc=MonteCarlo(
-        samples=samples,
+        samples=100,
         stat="std",
-        seed=seed,
+        seed=42,
         variations="mismatch",
     ),
     limit=lt("50 nA"),
@@ -60,5 +56,10 @@ spec.check(id="ROUT_BIAS", text="Branch A common-drive |Z| at 1 kHz",
            measure=output_impedance, args={"frequency": 1000.0},
            over={"vmir": biases}, informative=True)
 
-spec.check(id="PVT", text="Branch A current at 1.5 V", measure=sink_current,
-           args={"branch": "VIA:p", "voltage": 1.5}, **operating_profile())
+check_corners(spec, "Branch A current at 1.5 V", measure=sink_current,
+           args={"branch": "VIA:p", "voltage": 1.5})
+
+spec.check(id="MC_PAIR_STD", text="A minus B spread at equal 1.5 V drains",
+           measure=branch_delta, args={"voltage": 1.5}, corners=["mismatch"],
+           mc=MonteCarlo(samples=50, stat="std", seed=42, variations="mismatch"),
+           informative=True)

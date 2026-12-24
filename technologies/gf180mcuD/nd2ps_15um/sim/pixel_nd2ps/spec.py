@@ -1,4 +1,4 @@
-from corners import operating_profile
+from corners import check_corners
 from averif import Spec, in_range
 from measures import response_error, reset_change, equivalent_noise, dc, current, settling, gain, cds
 
@@ -36,5 +36,5 @@ spec.check(id="CDS_ENC", text="Column read noise in RMS electrons (1 fC calibrat
            over={**loads, "aperture_us": [0.5, 1.0, 2.0], "separation_us": [100, 1000]},
            informative=True)
 
-spec.check(id="PVT", text="Selected column at PD = 2.3 V", measure=dc,
-           args={"signal": "col", "voltage": 2.3}, **operating_profile())
+check_corners(spec, "Selected column at PD = 2.3 V", measure=dc,
+           args={"signal": "col", "voltage": 2.3})

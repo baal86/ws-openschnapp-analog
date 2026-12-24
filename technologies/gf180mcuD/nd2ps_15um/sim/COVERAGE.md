@@ -1,10 +1,10 @@
 # Analog characterization
 
-Run `make verify VIEW=both` from the family directory in the normal GF180MCU
-environment. For one sweep add e.g. `DUT=current_source CHECK=PVT`. From the
-repository root also supply the usual CONFIG. The existing process check uses
-the Makefile default MC=100. MC=0 is rejected by the pinned Averif version
-even when filtering that project. No extra Monte Carlo batch is scheduled.
+Run `make` or `make verify` in the family directory. From the repository
+root use `make verify` with the usual CONFIG. Only DUT and VIEW narrow the run.
+For example, `make DUT=current_source VIEW=schematic` runs the entire
+current-source suite on its schematic. Use `make verify-plan` to preview,
+`make verify-show` to print saved results or `make verify-view` to open them.
 
 All new checks are informative. Review individual conditions in each run's
 `store/invocations/*/results.parquet`. A summary PASS alone does not establish
@@ -12,13 +12,13 @@ that every informative point was evaluated. Inspect status and reason as well
 as value. Voltages, currents, capacitances and resistances are in SI units.
 Parameters ending in _us or _fc use microseconds or femtocoulombs.
 
-| Project | Added conditions per view | Interpretation |
+| Project | Result rows per view | Interpretation |
 | --- | ---: | --- |
-| current_source | 32 | Signed branch imbalance, usable voltage span, rail and temperature dependence, common-drive impedance and TT branch current |
-| amplifier | 22 | Follower DC tracking, worst absolute error across both edges, loaded RMS noise at the existing phase-margin endpoints |
-| sigproc | 57 | Slopes of OUT − REF, baseline offset and finite-aperture settling |
-| pixel_nd2ps | 23 | Charge residual, late reset drift, release step and equivalent read noise |
-| column_switch | 57 | One column driving the same-view signal processor, including release, off-state coupling and a two-row scan |
+| current_source | 215 | Signed branch imbalance, usable voltage span, rail and temperature dependence, common-drive impedance and branch matching |
+| amplifier | 168 | Follower DC tracking, worst absolute error across both edges, loaded RMS noise at the existing phase-margin endpoints |
+| sigproc | 125 | Slopes of OUT − REF, baseline offset and finite-aperture settling |
+| pixel_nd2ps | 59 | Charge residual, late reset drift, release step and equivalent read noise |
+| column_switch | 159 | One column driving the same-view signal processor, including release, off-state coupling and a two-row scan |
 
 ## Reading the measurements
 
@@ -29,7 +29,10 @@ Parameters ending in _us or _fc use microseconds or femtocoulombs.
 * MC_I_A_STD selects process.cir (global on, mismatch off). The ngspice
   adapter accepts the variations string "mismatch" but the included model
   switches determine what varies. Nominal PAIR_DELTA is systematic imbalance.
-  A random matching study would need mismatch.cir and paired A−B per seed.
+  MC_PAIR_STD takes A−B within each mismatch draw at 1.5 V.
+  MC_OFFSET_STD measures follower offset at 1 V. Each uses 50 mismatch-only
+  samples. The original process check uses 100. All use seed 42 and run
+  independently of the deterministic sweeps.
 * FOLLOWER_ERROR includes static offset. Each 100 ns aperture begins the
   requested delay after the end of a 50 ns transition. The noise bench
   uses a closed loop with zero feedback injection and a 10 kΩ load.
@@ -55,42 +58,35 @@ Parameters ending in _us or _fc use microseconds or femtocoulombs.
 Every project has one informative PVT probe. In table order above these are
 branch A at 1.5 V, follower phase margin at 1 V and 5 pF, SIG slope at
 1 V and 5 pF, column voltage at PD = 2.3 V and switch-path gain after
-5 µs. The counts above use the default quick profile and target scan.
-PROFILE controls **only** these probes. For example, run
-`make verify VIEW=both DUT=amplifier CHECK=PVT PROFILE=mos`.
-CHECK requires one DUT. Omit both selectors for the full suite.
-Use `verify-plan` in place of `verify` to preview. Compare like views.
+5 µs. Two checks share each probe
+in `../../models/corners.py`. Every run includes both.
 
-| PROFILE | GF180 sm141064 sections varied | VDD and temperature | Points per probe per view |
+| Check | Models | VDD and temperature | Points per view |
 | --- | --- | --- | ---: |
-| quick | tt | 3.3 V, 27 °C | 1 |
-| mos | tt, ff, ss, fs, sf | 3.3 V, 27 °C | 5 |
-| passive | tt, rmin, rmax, cmin, cmax separately | 3.3 V, 27 °C | 5 |
-| vt | tt | 3.0 and 3.6 V × −20 and 85 °C | 4 |
-| pvt | ff and ss | same four rail/temperature pairs | 8 |
+| MODELS | tt, ff, ss, fs, sf, rmin, rmax, cmin, cmax | 3.3 V, 27 °C | 9 |
+| PVT | tt, ff, ss | 3.0 and 3.6 V × −20 and 85 °C | 12 |
 
-Start with quick. Use mos and passive to isolate sensitivity, vt to
-separate environmental effects and pvt for combined stress. These are
-engineering probes, without sign-off coverage or new limits. In particular,
-PVT no longer assumes that fast MOS always coincides with low resistance.
+The first separates MOS, resistance and MIM sensitivities. The second
+compares typical and uniform MOS extremes under the same environmental
+stress. These are engineering probes without sign-off coverage or new limits.
 
 * **Regression** keeps `nom` (statistical and res_statistical with global
   and mismatch off). **TT** uses typical and res_typical. Keep both so a
   model change cannot silently move existing thresholds.
 * MOS letters follow the library NFET/PFET order, including split fs/sf.
-  Keep resistors and MIM typical there. Passive profiles keep MOS typical.
+  Keep resistors and MIM typical there. Passive corners keep MOS typical.
   rmin/rmax use res_ff/res_ss (800/1200 Ω per square for ppolyf_u_1k).
   cmin/cmax use mimcap_ff/mimcap_ss (0.9/1.1 for 2 fF/µm² MIM).
   Diodes and MOS capacitors stay typical. Extracted wire R and C are fixed.
 * Statistical decks process, mismatch and statistical set global/local
   to 1/0, 0/1 and 1/1 respectively. Keep random draws separate from
-  deterministic profiles. Only the existing process MC runs by default.
-* Edit `../../models/corners.py` for aliases, profile membership and
+  deterministic conditions. The combined deck is reserved for future studies.
+* Edit `../../models/corners.py` for aliases, model selection and
   voltage/temperature sweeps. Averif e90bd77 needs local corner paths.
   When adding an alias, mirror its file entry in each project.toml.
   `make models` in the family checks those tables and PDK section names.
   For direct Averif use from a DUT directory, first build prerequisites
-  with make and export `PYTHONPATH=$(realpath ../../../models)` and `MC=100`.
+  with make and export `PYTHONPATH=$(realpath ../../../models)`.
 
 ## Timed scan
 
@@ -116,9 +112,8 @@ frame. A fresh rising edge takes about 2–3 clocks to start scanning.
 Start pulses seen while busy are ignored. Global active-high pixel reset
 is separately buffered and asynchronous. Board logic must schedule it.
 
-Run `make verify VIEW=both DUT=column_switch SCAN=speed CHECK=SCAN_OUT,SCAN_ERROR,SCAN_MARGIN`.
-The default target uses D = 4 at 0.4 MHz. Speed adds 0.8 and 1 MHz
-(5 and 4 µs). At 30 µs column select rises. After padding and a dark row,
+The column switch suite runs D = 4 at 0.4, 0.8 and 1 MHz
+(10, 5 and 4 µs). At 30 µs column select rises. After padding and a dark row,
 the illuminated row starts at 30 µs + two dwells. Sample windows begin
 7.5, 3.75 or 3 µs later respectively and last 0.25 or 0.75 µs. These
 are assumed ADC apertures, with no pad delay, skew or acquisition model.
@@ -136,3 +131,26 @@ are assumed ADC apertures, with no pad delay, skew or acquisition model.
   the nearer rail. Negative means the requested swing is impossible.
   Positive does not guarantee transistor headroom. Check swing and gain
   before interpreting a small error on a saturated waveform.
+* DARK_READOUT uses the zero-charge trace at each dwell. pd_step is the
+  active PD change between 10 ns means immediately before and after the
+  row transition. pd_delta is active PD minus dummy PD over the first
+  0.25 µs of strobe. REF, BUS and OUT use that same window. row_change
+  subtracts the first dark row after padding from the next dark row.
+  This includes selection history and drift across two pixels. Compare views
+  to distinguish common drift from differential feedthrough. The dummy
+  row stays high, so only the active PD sees the row edge.
+* DARK_SUB subtracts a matched zero-charge run from the 1 or 25 fC sample
+  at each dwell and aperture. DARK_SUB_ERROR subtracts the corresponding
+  late dark-corrected response from that result. Both use signed volts.
+  Use the residual to assess signal-dependent settling. A stable offset
+  cancels digitally while still consuming headroom before digitization.
+  Keep 40 fC in the rail and raw output checks to expose clipping.
+
+Matched dark subtraction models a deterministic difference between two
+runs. It does not reproduce noise correlation in repeated reads of one
+pixel. The separate pixel CDS check weights stationary noise for two
+samples. Neither check simulates a ramp fit. Compare the existing pixel
+LINEARITY sweep and the 25 fC response against 25 times the 1 fC response
+for charge dependence. The electrical diode and injected charge give
+model-dependent conversion and capacitance estimates. They cannot validate
+optical collection, quantum efficiency, dark current or physical full well.

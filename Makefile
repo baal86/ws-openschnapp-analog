@@ -13,7 +13,7 @@ GEN = $(PYTHON) scripts/generate.py \
 
 .NOTPARALLEL:
 .PHONY: all generate mag verilog lib prepare gds lvs drc magic klayout_drc clean
-all: gds lvs
+all: gds lvs verify
 
 generate: prepare
 

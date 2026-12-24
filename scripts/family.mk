@@ -1,6 +1,6 @@
 # Shared leaf-IP netlist generation and Averif orchestration.
 # Include from a family Makefile; keep family-specific LVS fixes there.
-.DEFAULT_GOAL := lvs
+.DEFAULT_GOAL := verify
 .NOTPARALLEL:
 .DELETE_ON_ERROR:
 
@@ -9,16 +9,11 @@ LAYOUT_DIR ?= mag
 SIM_DIR ?= sim
 MODELS_DIR ?= ../models
 export PYTHONPATH := $(abspath $(MODELS_DIR))$(if $(PYTHONPATH),:$(PYTHONPATH))
-PROFILE ?= quick
-SCAN ?= target
-export PROFILE SCAN
 AVERIF ?= averif
 GLOW ?= glow
 PANDOC ?= pandoc
 OPEN ?= $(if $(filter Darwin,$(shell uname -s)),open,xdg-open)
-MC ?= 100
-SEED ?= 42
-export MC SEED PDK PDK_ROOT
+export PDK PDK_ROOT
 
 IP_FILES := $(wildcard $(SCHEMATIC_DIR)/ip_*.sch)
 SCHEMATIC_DEPS := $(IP_FILES) $(wildcard $(SCHEMATIC_DIR)/*.sym) $(SCHEMATIC_DIR)/xschemrc $(MAKEFILE_LIST)
@@ -82,13 +77,7 @@ selected := $(if $(DUT),$(patsubst ip_%,%,$(DUT)),$(projects))
 ifneq ($(filter-out $(projects),$(selected)),)
 $(error Unknown DUT. Choose one of $(projects))
 endif
-ifneq ($(strip $(CHECK)),)
-ifneq ($(words $(selected)),1)
-$(error Select a single DUT with CHECK)
-endif
-endif
-
-VIEW ?= schematic
+VIEW ?= both
 ifeq ($(VIEW),both)
 views := schematic parax
 else ifeq ($(VIEW),schematic)
@@ -101,7 +90,6 @@ endif
 
 schematic = $(SCHEMATIC_DIR)/simulation/ip_$(1).spice
 parax = parax/ip_$(1).sim.spice
-filters = $(if $(CHECK),--only "$(CHECK)")
 
 .PHONY: verify verify-plan sim-netlist models $(projects)
 verify: action = run
@@ -115,7 +103,7 @@ models:
 .SECONDEXPANSION:
 $(projects): models $$(foreach v,$$(views),$$(call $$(v),$$@))
 	$(if $(action),cd "$(SIM_DIR)/$@" && { status=0; for view in $(views); do \
-		$(AVERIF) $(action) "$$view" $(filters) \
+		$(AVERIF) $(action) "$$view" \
 			$(if $(filter run,$(action)),--as "$$view" --force) || status=1; \
 	done; exit $$status; })
 
