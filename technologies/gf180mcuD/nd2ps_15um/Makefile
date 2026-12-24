@@ -1,5 +1,5 @@
 # Family-specific settings; common rules live in scripts/family.mk.
-PDK ?= gf180mcuD
+include ../technology.mk
 SCRIPTS_DIR := $(abspath ../../../scripts)
 LVS_EXTRA := lvs/ip_column_switch_first.lvs.spice
 
@@ -25,4 +25,4 @@ column_switch: $(foreach v,$(views),$(call $(v),sigproc) $(call $(v),current_sou
 
 .PHONY: rnm-calibrate
 rnm-calibrate: models $(foreach cell,column_switch sigproc current_source pixel_nd2ps,$(call parax,$(cell)))
-	$(PYTHON) "$(SCRIPTS_DIR)/calibrate_rnm.py"
+	PYTHONPATH="$(SCRIPTS_DIR):$$PYTHONPATH" $(PYTHON) calibrate_rnm.py

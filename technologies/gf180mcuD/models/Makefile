@@ -1,5 +1,4 @@
-PDK ?= gf180mcuD
-MODEL ?= $(PDK_ROOT)/$(PDK)/libs.tech/ngspice/sm141064.ngspice
+include ../technology.mk
 SIM ?= ../nd2ps_15um/sim
 PYTHON ?= python
 

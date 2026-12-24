@@ -45,9 +45,10 @@ Original design files are never modified by the macro compiler.
 
 Set CONFIG to the actual sensor configuration (default: config.yaml).
 Set BUILD_DIR to an independent variant directory (default: build).
-Use a separate directory or clean the existing one when switching families,
-PDKs or macro names. BUILD_DIR is assumed to be a dedicated generated-output
-directory; the tooling does not validate or track build-directory ownership.
+Even partial generation stamps the directory with the family path, PDK,
+topology, name and array settings. Switching configurations or finding
+unmarked outputs stops generation. Use a fresh BUILD_DIR or explicitly
+clean a dedicated generated-output directory.
 To clean the default build, run `make clean`; to clean a variant, run
 `make clean BUILD_DIR=build/example`. Cleaning does not require the
 configuration and preserves other variant directories.
@@ -64,7 +65,7 @@ For downstream LibreLane integration, use the macro artifact paths under
 
 ## Standalone real-number simulation
 
-Full array generation writes `rnm/<name>.rnm.sv` and `rnm/<name>.rnm_tb.sv`. Run the
+With calibration, full array generation writes `rnm/<name>.rnm.sv` and `rnm/<name>.rnm_tb.sv`. Run the
 self-check with Verilator 5 and a C++ toolchain (tested with 5.032).
 
 ```sh
@@ -77,7 +78,7 @@ verilator --binary --timing --top-module tb ip_pixel_array.rnm.sv ip_pixel_array
 Instantiate `<name>_rnm` in a simulation harness. It keeps the logical
 `row_select`, `col_select` and `col_reset` indexing across layout rotations.
 Each channel owns a contiguous group of columns. Read unpacked real
-`sf_out[ch]` and `buf_out[ch]` in volts only when `valid[ch]` is high.
+`sf_out[ch]` and, when present, `buf_out[ch]` in volts only when `valid[ch]` is high.
 This unidirectional interface has no supply pins, electrical loading or
 bidirectional pad resolution. Keep the existing black box for synthesis.
 
@@ -94,31 +95,44 @@ bidirectional pad resolution. Keep the existing black box for synthesis.
    For continuous illumination, split exposure into explicit increments.
 4. Select one row and one column per active channel. No selection, multiple
    selections or reset of the selected or dummy column invalidate that
-   channel. Invalid outputs use dark raw voltage and zero buffered voltage.
+   channel. The raw-only topology has no dummy reset. Invalid outputs use dark raw voltage and zero buffered voltage.
    Each dummy is reset by the segment's second column. Its selected reference
    is approximated as constant, ignoring column-select feedthrough.
 
-### Calibration and scope
+### Experimental raw-only readout
 
-Generation reads the family's checked-in `rnm.yaml` without running a
-simulator. After changing the analog path, refresh and review it explicitly
-with the verification toolchain and PDK installed:
+Set `topology: generic-column-nobuffer` to omit the dummy and processor.
+Only `sf_out` remains. Top filler replaces those cells and mirror B is
+unloaded. The selected column's reset controls validity independently of
+other columns. Use a separate build directory when comparing topologies.
+
+The extracted raw bench uses a 1 pF column, a 5 pF bus and no load on
+mirror B. The fit assumes a 10 µs dwell and omits external pad effects.
+
+### Family calibration
+
+Generation reads the selected family's `rnm.yaml` without simulation.
+A new family can generate Magic, both Verilog views and Liberty before
+calibration. A missing file or missing section skips the RNM pair.
+`test-rnm` requires the selected section. Invalid data, a mismatched
+family or stale RNM files cause an error.
 
 ```sh
 make rnm-calibrate CONFIG=config.example.yaml  # or make rnm-calibrate in the family
 make test-rnm CONFIG=config.example.yaml
 ```
 
-Calibration uses a temporary Averif store and only the `rnm`-tagged
-`RNM_TRANSFER` check in the extracted column-switch bench (GF180MCU D,
-nominal, 3.3 V, 27 °C). Normal verification includes the curve in both views.
+One calibration refreshes both `buffered` and `raw` sections regardless
+of topology. The ND2PS family runs the `rnm`-tagged `RNM_TRANSFER` and
+`RNM_RAW` checks in a fresh Averif store (extracted GF180MCU D, nominal,
+3.3 V, 27 °C). Normal verification includes both curves in both views.
 An incomplete or invalid scan leaves the previous YAML intact. The input
 SHA256 covers the extracted SPICE, bench, PDK inputs, normalized nominal
 deck, check, measurement and fitting sources. Both generated files record
 this digest and the YAML digest. They identify the fit used for a build.
 Generation does not check the layout for changes.
 
-The bench uses a 1 pF column and reference, 5 pF bus and output, a padding
+The buffered bench uses a 1 pF column and reference, 5 pF bus and output, a padding
 interval and a dark preceding row. The 0.75 µs aperture starts 7.5 µs into a
 10 µs dwell. Zero injected charge sets DARK and the constant dummy REF.
 For charge q in fC, the fitted raw voltage is
@@ -161,8 +175,7 @@ layout:
 ```
 
 `topology` selects the array placement, internal wiring and simulation model.
-The only supported value is `generic-column`. Existing configs that omit it
-use this default. Both `config.resolved.yaml` and the manifest record the
+Choose `generic-column` (the default) or `generic-column-nobuffer`. Both `config.resolved.yaml` and the manifest record the
 selection. The `family` supplies the physical cells. Leaf commands need no
 topology.
 
@@ -182,6 +195,11 @@ footprints; create another family instead of scaling existing IP.
   to PDK_ROOT or absolute). Defaults match the open_pdks directory convention.
   Optional `klayout.drc` and `klayout.layer_props` specify PDK-relative or
   absolute KLayout assets.
+- `technologies/<technology>/technology.mk` supplies the PDK, Xschem startup
+  file (`ARRAY_XSCHEMRC`) and SPICE library (`MODEL`) for family and model
+  Makefiles. Keep corners and operating points in the technology's `models/`
+  directory. Keep extraction dependencies in the family Makefile and
+  bench timing and signal mapping in its `calibrate_rnm.py`.
 - `technologies/<technology>/<family>/family.yaml`: X/Y pixel
   pitch, supply voltages,
   physical cell footprints, macro access windows, and Liberty integration
@@ -348,6 +366,10 @@ were included in the original estimates and do not separately model fixed
 edge loads. They are not extracted or characterised timing data.
 
 ## Validation
+
+Run `python -m unittest discover -s tests` with PyYAML and Make. Temporary
+profiles and layout stubs exercise configuration isolation, grid validation,
+topology selection and calibration handling without a PDK.
 
 The original 48-column, 16-row, two-output Magic layout is byte-identical
 to the output of d19a7fa. Verilog now follows the common macro port order;

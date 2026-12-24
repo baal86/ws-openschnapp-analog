@@ -1,6 +1,6 @@
 from corners import MODEL_CORNERS, PVT_CORNERS, PVT_OVER
 from averif import Spec
-from measures import readout_gain, bus_change, scan_sample, rail_margin, dark_readout, dark_corrected
+from measures import raw_sample, readout_gain, bus_change, scan_sample, rail_margin, dark_readout, dark_corrected
 
 spec = Spec("OpenSchnapp column switch and signal processor")
 operating = {"vcm": [1.0, 1.5, 2.0], "cbus": [1e-12, 5e-12]}
@@ -45,4 +45,8 @@ spec.check(id="DARK_SUB_ERROR", text="Dark-subtracted response minus held-row re
 spec.check(id="RNM_TRANSFER", text="Buffered output at 10 us dwell for RNM calibration",
            measure=scan_sample, args={"result": "out", "dwell_us": 10, "aperture_us": 0.75},
            over={"charge_fc": [0, 1, 5, 10, 15, 20, 25, 30, 35, 40]},
+           tags=["rnm"], informative=True)
+
+spec.check(id="RNM_RAW", text="Unbuffered SF at 10 us dwell, 5 pF bus, mirror B open",
+           measure=raw_sample, over={"charge_fc": [0, 1, 5, 10, 15, 20, 25, 30, 35, 40]},
            tags=["rnm"], informative=True)

@@ -10,10 +10,13 @@ import subprocess
 import yaml
 
 from generator.config import ROOT, identifier, load_config, load_family, read_yaml
-from generator import generic_column
+from generator import generic_column, generic_column_nobuffer
 from generator.backends import magic, verilog, liberty
 
-TOPOLOGIES = {"generic-column": generic_column}
+TOPOLOGIES = {
+    "generic-column": generic_column,
+    "generic-column-nobuffer": generic_column_nobuffer,
+}
 
 
 def write_if_changed(path, content):
@@ -23,6 +26,26 @@ def write_if_changed(path, content):
         tmp = path.with_name(path.name + ".tmp")
         tmp.write_bytes(data)
         tmp.replace(path)
+
+
+def check_build(c, project, leaf, output):
+    """Partial generation has no manifest. Keep its identity separately."""
+    stamp = output / ".generator-stage.json"
+    identity = dict(family_dir=str(c.family_dir), pdk=c.technology.pdk, name=project, leaf=leaf)
+    if not leaf:
+        identity.update(topology=c.topology, rows=c.rows, columns=c.columns, outputs=c.outputs,
+                        rotation=c.rotation, row_select_side=c.row_select_side)
+    managed = [output / name for name in
+               "mag src lib lvs gds lef rnm xschem manifest.json config.resolved.yaml".split()]
+    if stamp.is_symlink() or any(path.is_symlink() for path in managed):
+        raise ValueError("Use a dedicated BUILD_DIR without linked outputs")
+    if stamp.exists():
+        if json.loads(stamp.read_text()) != identity:
+            raise ValueError(f"{output} belongs to another configuration. Use a fresh BUILD_DIR")
+    elif any(path.exists() for path in managed):
+        raise ValueError(f"Unidentified artifacts in {output}. Use a fresh BUILD_DIR")
+    else:
+        write_if_changed(stamp, json.dumps(identity, sort_keys=True) + "\n")
 
 
 def stage(c, output):
@@ -40,15 +63,9 @@ def stage(c, output):
             sources[Path("mag/tcl") / src.name] = src
     sources[Path("mag/Makefile")] = ROOT / "scripts/magic/Makefile"
     sources[Path("mag/.magicrc")] = c.layout_dir / ".magicrc"
-    # Refresh the staged source set, retaining generated macro layouts.
-    macros = {p.name.removesuffix(".nl.v") + ".mag" for p in (output / "src").glob("*.nl.v")}
-    if macro_name:
-        macros.add(macro_name + ".mag")
-    mag_dir = output / "mag"
-    for dest in mag_dir.rglob("*.mag"):
-        if dest.relative_to(output) not in sources and not (
-                dest.parent == mag_dir and dest.name in macros):
-            dest.unlink()
+    for dest in (output / "mag").rglob("*.mag"):
+        if dest.relative_to(output) not in sources and dest != output / "mag" / f"{macro_name}.mag":
+            raise ValueError(f"Unexpected layout {dest}. Use a fresh BUILD_DIR")
 
     for rel, src in sources.items():
         dest = output / rel
@@ -87,13 +104,16 @@ def stage_lvs(c, output, env):
     directory.mkdir(exist_ok=True)
     for dest in directory.glob("*.lvs.spice"):
         if dest.name not in sources:
-            dest.unlink()
+            raise ValueError(f"Unexpected LVS source {dest}. Use a fresh BUILD_DIR")
     for name, src in sources.items():
         write_if_changed(directory / name, src.read_bytes())
 
 
 def generate(c, topology, output, views):
     macro = topology.compile_sensor(c)
+    models = dict(topology.rnm(macro))
+    if not models and any((output / "rnm").glob("*.sv")):
+        raise ValueError("Stale RNM without calibration. Use a fresh BUILD_DIR")
     stage(c, output)
     paths = {
         "mag": (f"mag/{c.name}.mag", lambda: magic(macro)),
@@ -106,19 +126,15 @@ def generate(c, topology, output, views):
         path, render = paths[view]
         write_if_changed(output / path, render())
         generated.append(path)
-    resolved = {"name":c.name,"technology":c.technology.name,"family":c.family,"topology":c.topology,
+    resolved = {"name":c.name,"technology":c.family_dir.parent.name,"family":c.family,"topology":c.topology,
                 "array":{"rows":c.rows,"columns":c.columns,"outputs":c.outputs},
                 "layout":{"rotation":c.rotation,"row_select_side":c.row_select_side}}
     if set(views) != set(paths):
         (output/"manifest.json").unlink(missing_ok=True)
     else:
-        for path, source in topology.rnm(macro):
+        for path, source in models.items():
             write_if_changed(output / path, source)
             generated.append(path)
-            # Remove only identical legacy outputs, preserving any local edits.
-            legacy = output / "rnm" / ("tb.sv" if path.endswith(".rnm_tb.sv") else "model.sv")
-            if legacy.is_file() and not legacy.is_symlink() and legacy.read_bytes() == source.encode():
-                legacy.unlink()
         write_if_changed(output/"config.resolved.yaml", yaml.safe_dump(resolved, sort_keys=False))
         files = {path: hashlib.sha256((output/path).read_bytes()).hexdigest()
                  for path in generated}
@@ -142,6 +158,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         if args.family_target:
+            target = {"lvs-netlists": "lvs", "clean-family": "clean"}.get(args.family_target, args.family_target)
             if args.technology or args.family:
                 if not (args.technology and args.family):
                     raise ValueError("Select both --technology and --family")
@@ -152,7 +169,6 @@ def main(argv=None):
             else:
                 # Preserve the existing standalone verification defaults.
                 c, _ = load_family("gf180mcuD", "nd2ps_15um", args.technology_root)
-            target = {"lvs-netlists": "lvs", "clean-family": "clean"}.get(args.family_target, args.family_target)
             family_make(c, target, project=identifier(args.project_name) if args.project_name else None)
             return
         direct = bool(args.technology or args.family)
@@ -173,6 +189,8 @@ def main(argv=None):
         if leaf and not (c.layout_dir / f"{project}.mag").is_file():
             raise ValueError(f"No layout cell {project!r} in {c.layout_dir}")
         output = args.output.resolve()
+        if not (leaf and args.eda == "magic"):
+            check_build(c, project, leaf, output)
         if args.eda:
             env = dict(os.environ)
             if env.get("PDK") and env["PDK"] != c.technology.pdk:
@@ -230,7 +248,7 @@ def main(argv=None):
             stage(c,output)
         else:
             generate(c, topology, output, args.views)
-    except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as exc:
+    except (ValueError, KeyError, OSError, yaml.YAMLError, subprocess.CalledProcessError) as exc:
         parser.exit(1,f"generation failed: {exc}\n")
 
 

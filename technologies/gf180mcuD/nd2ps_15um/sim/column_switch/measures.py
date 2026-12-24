@@ -103,3 +103,13 @@ def dark_corrected(ctx, dwell_us: float, charge_fc: float, aperture_us: float, r
         return delta
     late = _mean(out, row + 9, 1) - _mean(dark, row + 9, 1)
     return delta - late
+
+
+@measure(unit="V")
+def raw_sample(ctx, charge_fc: float):
+    run = ctx.sim("scan", tb="raw", params={"step_s": 10e-6, "photo": charge_fc*1e-9},
+                  save=["bus", "pd", "unloaded"])
+    bus = run.wave("bus")
+    if isinstance(bus, TraceWave):
+        return 0.0
+    return _mean(bus, 57.5, 0.75)
