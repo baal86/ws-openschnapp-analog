@@ -113,7 +113,7 @@ def rnm(m):
                   **coefficients(doc))
     header = (f"// rnm.yaml SHA256 {hashlib.sha256(payload).hexdigest()}\n"
               f"// Calibration inputs SHA256 {doc['inputs_sha256']}\n")
-    for name in ("model.sv", "tb.sv"):
+    for name, suffix in (("model.sv", "rnm.sv"), ("tb.sv", "rnm_tb.sv")):
         template = Path(__file__).with_name("rnm") / (name + ".in")
         source = re.sub(r"@(\w+)@", lambda m: str(values[m[1]]), template.read_text())
-        yield "rnm/" + name, header + source
+        yield f"rnm/{c.name}.{suffix}", header + source

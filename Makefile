@@ -20,7 +20,9 @@ generate: prepare
 .PHONY: test-rnm
 test-rnm: generate
 	@test -z "$(PROJECT_NAME)" || { echo "test-rnm requires an array configuration"; exit 1; }
-	cd "$(BUILD_DIR)/rnm" && verilator --binary --timing --top-module tb model.sv tb.sv && ./obj_dir/Vtb
+	name=$$($(PYTHON) -c 'import json, sys; print(json.load(sys.stdin)["config"]["name"])' < "$(BUILD_DIR)/manifest.json") && \
+		cd "$(BUILD_DIR)/rnm" && \
+		verilator --binary --timing --top-module tb "$$name.rnm.sv" "$$name.rnm_tb.sv" && ./obj_dir/Vtb
 
 mag:
 	$(GEN) --views mag

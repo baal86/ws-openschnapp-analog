@@ -112,6 +112,10 @@ def generate(c, macro, output, views):
         for path, source in rnm(macro):
             write_if_changed(output / path, source)
             generated.append(path)
+            # Remove only identical legacy outputs, preserving any local edits.
+            legacy = output / "rnm" / ("tb.sv" if path.endswith(".rnm_tb.sv") else "model.sv")
+            if legacy.is_file() and not legacy.is_symlink() and legacy.read_bytes() == source.encode():
+                legacy.unlink()
         write_if_changed(output/"config.resolved.yaml", yaml.safe_dump(resolved, sort_keys=False))
         files = {path: hashlib.sha256((output/path).read_bytes()).hexdigest()
                  for path in generated}

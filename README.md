@@ -30,8 +30,8 @@ build/
 ├── src/ip_pixel_array.v
 ├── src/ip_pixel_array.nl.v
 ├── lib/ip_pixel_array.lib
-├── rnm/model.sv
-├── rnm/tb.sv
+├── rnm/ip_pixel_array.rnm.sv
+├── rnm/ip_pixel_array.rnm_tb.sv
 ├── gds/ip_pixel_array.gds
 └── lef/ip_pixel_array.lef
 ```
@@ -64,13 +64,13 @@ For downstream LibreLane integration, use the macro artifact paths under
 
 ## Standalone real-number simulation
 
-Full array generation also writes `rnm/model.sv` and `rnm/tb.sv`. Run the
+Full array generation writes `rnm/<name>.rnm.sv` and `rnm/<name>.rnm_tb.sv`. Run the
 self-check with Verilator 5 and a C++ toolchain (tested with 5.032).
 
 ```sh
 make test-rnm CONFIG=config.example.yaml
 # Or, from the generated rnm directory alone
-verilator --binary --timing --top-module tb model.sv tb.sv
+verilator --binary --timing --top-module tb ip_pixel_array.rnm.sv ip_pixel_array.rnm_tb.sv
 ./obj_dir/Vtb
 ```
 
