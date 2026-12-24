@@ -6,9 +6,13 @@ temperature = "27"
 vdd = "3.3"
 vcm = "1.0"
 cbus = "5e-12"
+step_s = "10e-6"
+photo = "1e-9"
 
 [testbenches]
+scan = "tb/scan.cir"
 default = "tb/readout.cir"
 
 [analyses]
+scan = "scan"
 tran = "default"

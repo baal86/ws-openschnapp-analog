@@ -1,2 +1,8 @@
 .include "../../../../xschem/simulation/ip_column_switch.spice"
 .include "../../../../xschem/simulation/ip_sigproc.spice"
+.include "../../../../xschem/simulation/ip_current_source.spice"
+.include "../../../../xschem/simulation/ip_pixel_nd2ps.spice"
+.subckt scan_pixel vdd rst row col sel pd
+Xcell vdd rst row 0 col sel ip_pixel_nd2ps
+Vtap pd xcell.siminj 0
+.ends scan_pixel

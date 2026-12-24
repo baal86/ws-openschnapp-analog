@@ -6,3 +6,12 @@ Xswitch vss col rst vdd sel bus ip_column_switch_parax
 .subckt ip_sigproc vdd out sig ref vss
 Xprocessor vss vdd sig ref out ip_sigproc_parax
 .ends ip_sigproc
+.include "../../../../parax/ip_current_source.sim.spice"
+.include "../../../../parax/ip_pixel_nd2ps.sim.spice"
+.subckt ip_current_source vdd a vss b
+Xlayout vdd vss b a ip_current_source_parax
+.ends ip_current_source
+.subckt scan_pixel vdd rst row col sel pd
+Xcell 0 row col sel vdd rst ip_pixel_nd2ps_parax
+Vtap pd xcell.siminj 0
+.ends scan_pixel

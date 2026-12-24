@@ -24,3 +24,47 @@ def readout_gain(ctx, delay_us: float):
 def bus_change(ctx, edge: str):
     start = {"selected": 2, "release": 8, "off": 10}[edge]
     return _change(ctx, "bus", start - 0.01, start + 0.02)
+
+
+def _scan(ctx, dwell_us, charge_fc):
+    # Hold the second row for a late reference even for shorter dwell times.
+    return ctx.sim("scan", params={"step_s": dwell_us * 1e-6, "photo": charge_fc * 1e-9},
+                   save=["out", "ref", "bus", "row0", "row1", "pd"])
+
+
+def _mean(w, start_us, width_us):
+    a, b = start_us * 1e-6, (start_us + width_us) * 1e-6
+    if not w.x[0] <= a < b <= w.x[-1]:
+        raise ValueError("Incomplete scan aperture")
+    t = np.r_[a, w.x[(w.x > a) & (w.x < b)], b]
+    y = np.interp(t, w.x, w.y)
+    if not np.isfinite(y).all():
+        raise ValueError("Nonfinite scan waveform")
+    return float(np.sum(np.diff(t) * (y[1:] + y[:-1]) / 2) / (b - a))
+
+
+@measure(unit="V")
+def scan_sample(ctx, dwell_us: float, charge_fc: float, aperture_us: float, result: str):
+    run = _scan(ctx, dwell_us, charge_fc)
+    out = run.wave("out")
+    if isinstance(out, TraceWave):
+        return 0.0
+    if not 0 < aperture_us < dwell_us / 4 or not 0 < dwell_us <= 10:
+        return invalid("Aperture must fit inside the last D=4 clock")
+    row = 30 + 2 * dwell_us
+    sample = _mean(out, row + 0.75 * dwell_us, aperture_us)
+    if result == "out":
+        return sample
+    return abs(sample - _mean(out, row + 9, 1))
+
+
+@measure(unit="V")
+def rail_margin(ctx, dwell_us: float, charge_fc: float):
+    run = _scan(ctx, dwell_us, charge_fc)
+    if isinstance(run.wave("out"), TraceWave):
+        return 0.0
+    late = 30 + 2 * dwell_us + 9
+    ref = _mean(run.wave("ref"), late, 1)
+    bus = _mean(run.wave("bus"), late, 1)
+    ideal = ref + 10 * (ref - bus)
+    return min(ideal, ctx.param("vdd") - ideal)

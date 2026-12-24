@@ -1,3 +1,4 @@
+from corners import operating_profile
 import os
 
 from averif import MonteCarlo, Spec, lib, in_range, gt
@@ -120,3 +121,9 @@ spec.check(id="FOLLOWER_NOISE_LOAD", text="Follower RMS, 10 kOhm load, 0.1 Hz to
            fixed={"rload": 10000, "ac_sig": 1.0, "ac_v": 0.0, "ac_i": 0.0},
            over={"cload": [0, 5e-12], "vcm": [0.5, 1.0, 1.5, 2.0]},
            informative=True)
+
+spec.check(id="PVT", text="Follower phase margin at 1 V and 5 pF",
+           measure=lib.tian_phase_margin,
+           args={"analysis": "ac_follower", "voltage": "fb", "current": "Vinj:p"},
+           fixed={"vcm": 1.0, "cload": 5e-12, "rload": 10000, "ac_sig": 0.0},
+           **operating_profile())

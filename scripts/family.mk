@@ -8,6 +8,10 @@ SCHEMATIC_DIR ?= xschem
 LAYOUT_DIR ?= mag
 SIM_DIR ?= sim
 MODELS_DIR ?= ../models
+export PYTHONPATH := $(abspath $(MODELS_DIR))$(if $(PYTHONPATH),:$(PYTHONPATH))
+PROFILE ?= quick
+SCAN ?= target
+export PROFILE SCAN
 AVERIF ?= averif
 GLOW ?= glow
 PANDOC ?= pandoc
@@ -105,7 +109,7 @@ verify-plan: action = plan
 verify verify-plan sim-netlist: $(selected)
 
 models:
-	$(MAKE) -C "$(MODELS_DIR)" all
+	$(MAKE) -C "$(MODELS_DIR)" SIM="$(abspath $(SIM_DIR))" all
 
 # Secondary expansion selects each project's prerequisites using its name.
 .SECONDEXPANSION:

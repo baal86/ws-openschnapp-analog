@@ -21,4 +21,4 @@ lvs/ip_column_switch_first.lvs.spice: lvs/ip_column_switch.lvs.spice
 pixel_nd2ps: $(call schematic,current_source)
 
 # The switch drives a matching-view signal processor in the readout bench.
-column_switch: $(foreach v,$(views),$(call $(v),sigproc))
+column_switch: $(foreach v,$(views),$(call $(v),sigproc) $(call $(v),current_source) $(call $(v),pixel_nd2ps))

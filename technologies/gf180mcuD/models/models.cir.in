@@ -1,9 +1,9 @@
-* GF180 models, sections and variation switches selected by corner.
-.lib "@MODEL@" @SECTION@
-.lib "@MODEL@" cap_mim
-.lib "@MODEL@" res_@SECTION@
-.lib "@MODEL@" moscap_typical
-.lib "@MODEL@" diode_typical
-.lib "@MODEL@" mimcap_typical
-.param sw_stat_global=@GLOBAL@ sw_stat_mismatch=@MISMATCH@
+* GF180MCU D. Diodes and MOS capacitors stay typical.
+.lib "{model}" {mos}
+.lib "{model}" cap_mim
+.lib "{model}" res_{res}
+.lib "{model}" moscap_typical
+.lib "{model}" diode_typical
+.lib "{model}" mimcap_{mim}
+.param sw_stat_global={glob} sw_stat_mismatch={local}
 .param mc_skew=1 res_mc_skew=3 cap_mc_skew=3 fnoicor=0

@@ -1,3 +1,4 @@
+from corners import operating_profile
 from averif import Spec, lib, in_range
 from measures import transfer_gain, tracking_offset, sample_error, settled_swing
 
@@ -42,3 +43,6 @@ spec.check(id="OFFSET", text="Output relative to REF with SIG = REF",
 spec.check(id="SAMPLE_ERROR", text="Absolute mean error vs late SIG plateau, 200 ns aperture",
            measure=sample_error, over={**operating, "delay_us": [0.2, 1.0, 5.0]},
            informative=True)
+
+spec.check(id="PVT", text="SIG slope at 1 V and 5 pF", measure=transfer_gain,
+           args={"drive": "sig"}, fixed={"vcm": 1.0, "cload": 5e-12}, **operating_profile())

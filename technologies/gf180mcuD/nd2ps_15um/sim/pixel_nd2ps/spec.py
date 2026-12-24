@@ -1,3 +1,4 @@
+from corners import operating_profile
 from averif import Spec, in_range
 from measures import response_error, reset_change, equivalent_noise, dc, current, settling, gain, cds
 
@@ -34,3 +35,6 @@ spec.check(id="CDS_ENC", text="Column read noise in RMS electrons (1 fC calibrat
            measure=equivalent_noise,
            over={**loads, "aperture_us": [0.5, 1.0, 2.0], "separation_us": [100, 1000]},
            informative=True)
+
+spec.check(id="PVT", text="Selected column at PD = 2.3 V", measure=dc,
+           args={"signal": "col", "voltage": 2.3}, **operating_profile())

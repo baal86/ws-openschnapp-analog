@@ -1,3 +1,4 @@
+from corners import operating_profile
 import os
 
 from averif import MonteCarlo, Spec, gt, in_range, lt
@@ -58,7 +59,6 @@ spec.check(id="LINE", text="Branch A current versus supply at fixed drain bias",
 spec.check(id="ROUT_BIAS", text="Branch A common-drive |Z| at 1 kHz",
            measure=output_impedance, args={"frequency": 1000.0},
            over={"vmir": biases}, informative=True)
-spec.check(id="PVT", text="Branch A at 1.5 V, paired MOS and resistor corners",
-           measure=sink_current, args={"branch": "VIA:p", "voltage": 1.5},
-           corners=["ff", "ss"], over={"vdd": [3.0, 3.6], "temperature": [-20, 85]},
-           informative=True)
+
+spec.check(id="PVT", text="Branch A current at 1.5 V", measure=sink_current,
+           args={"branch": "VIA:p", "voltage": 1.5}, **operating_profile())
