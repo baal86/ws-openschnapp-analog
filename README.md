@@ -10,7 +10,7 @@ profile and rejects a conflicting shell PDK. GNU Make 4.3+ is required for
 grouped GDS/LEF targets.
 
 ```sh
-# Generate the four source views without requiring the EDA tools
+# Generate the source views without requiring the EDA tools
 make generate CONFIG=config.example.yaml
 
 # Generate, export GDS/LEF, run hierarchical LVS and verify all analog DUTs
@@ -30,6 +30,8 @@ build/
 ├── src/ip_pixel_array.v
 ├── src/ip_pixel_array.nl.v
 ├── lib/ip_pixel_array.lib
+├── rnm/model.sv
+├── rnm/tb.sv
 ├── gds/ip_pixel_array.gds
 └── lef/ip_pixel_array.lef
 ```
@@ -59,6 +61,72 @@ python scripts/generate.py --config config.example.yaml
 
 For downstream LibreLane integration, use the macro artifact paths under
 `build/` (or the selected BUILD_DIR).
+
+## Standalone real-number simulation
+
+Full array generation also writes `rnm/model.sv` and `rnm/tb.sv`. Run the
+self-check with Verilator 5 and a C++ toolchain (tested with 5.032).
+
+```sh
+make test-rnm CONFIG=config.example.yaml
+# Or, from the generated rnm directory alone
+verilator --binary --timing --top-module tb model.sv tb.sv
+./obj_dir/Vtb
+```
+
+Instantiate `<name>_rnm` in a simulation harness. It keeps the logical
+`row_select`, `col_select` and `col_reset` indexing across layout rotations.
+Each channel owns a contiguous group of columns. Read unpacked real
+`sf_out[ch]` and `buf_out[ch]` in volts only when `valid[ch]` is high.
+This unidirectional interface has no supply pins, electrical loading or
+bidirectional pad resolution. Keep the existing black box for synthesis.
+
+1. Start with all column resets high and pulse `step`. An asserted reset
+   clears every pixel in that column. Deassert before adding charge.
+2. Call `dut.inject_fc(row, col, amount)` with zero-based indices or
+   `dut.expose(row, col, current_na, duration_us)`. Positive charge lowers
+   the follower voltage. Exposure adds current × duration immediately,
+   without advancing time. Repeated calls accumulate until reset.
+3. Hold the controls and charge constant for an interval, then pulse
+   `step` high at its **end**. Read after the update, as in the generated
+   testbench. Include a pulse before changing inputs, even during padding.
+   The model updates settling from elapsed simulation time between pulses.
+   For continuous illumination, split exposure into explicit increments.
+4. Select one row and one column per active channel. No selection, multiple
+   selections or reset of the selected or dummy column invalidate that
+   channel. Invalid outputs use dark raw voltage and zero buffered voltage.
+   Each dummy is reset by the segment's second column. Its selected reference
+   is approximated as constant, ignoring column-select feedthrough.
+
+### Calibration and scope
+
+The nominal fit uses the ND2PS 15 µm extracted column-switch scan at
+`0501fbd` (GF180MCU D, 3.3 V, 27 °C). The bench has a 1 pF column and
+reference, 5 pF bus and output, a padding interval and a dark preceding row.
+At 10 µs dwell, the 0.75 µs aperture starts 7.5 µs after row selection.
+A quadratic approximates the loaded raw bus through 25 fC. The buffered
+path uses gain −10 relative to the 1.167764 V dummy, a residual offset
+and an upper clip at 3.28904 V. The raw path uses a 0.14 V/µs slew limit
+and 0.45 µs exponential tail. The buffered path follows it directly.
+
+| Charge (fC) | Extracted raw (V) | Model raw (V) | Extracted buffered (V) | Model buffered (V) |
+| ---: | ---: | ---: | ---: | ---: |
+| 0 | 1.168451 | 1.168451 | 1.158068 | 1.158068 |
+| 1 | 1.161984 | 1.161984 | 1.222721 | 1.222739 |
+| 25 | 1.007892 | 1.007889 | 2.763086 | 2.763693 |
+| 40 | 0.913078 | 0.912667 | 3.289039 | 3.289040 |
+
+These are fit checks. Repeating the same charge sequence at 5 and 4 µs
+dwell, with the aperture starting at 75% of dwell, gave maximum absolute
+buffered errors of 9.06 and 8.59 mV respectively (rounded up). The testbench
+checks settled levels and basic dynamics, not ADC timing accuracy.
+
+Use this model for addressing, polarity, clipping and readout sequencing.
+Charge above 40 fC reuses the endpoint. This is a model boundary, not a
+physical full-well estimate. The fit omits array-dependent RC, first-column
+differences, reset drift, noise, mismatch, PVT, dark current and optical
+conversion. The extracted processor also has an unresolved REF wire
+resistance warning. Use analog verification for circuit decisions.
 
 ## Configuration
 

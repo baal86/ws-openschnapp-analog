@@ -1,0 +1,79 @@
+// Simulation only. Sample controls at the end of each constant-input interval.
+`timescale 1ns/1ps
+module @NAME@_rnm (
+    input logic step,
+    input logic [@ROWS@-1:0] row_select,
+    input logic [@COLS@-1:0] col_select, col_reset,
+    output logic [@OUTPUTS@-1:0] valid,
+    output real sf_out [@OUTPUTS@], buf_out [@OUTPUTS@]
+);
+    localparam int ROWS = @ROWS@, COLS = @COLS@, CHANNELS = @OUTPUTS@;
+    localparam int WIDTH = COLS / CHANNELS;
+    localparam real DARK = 1.168451, REF = 1.167764;
+    real charge_fc [COLS][ROWS];
+    realtime last_ns = 0;
+
+    task automatic inject_fc(input int row, col, input real amount);
+        if (row < 0 || row >= ROWS || col < 0 || col >= COLS || amount < 0)
+            $fatal(1, "Invalid charge injection");
+        if (!col_reset[col])
+            charge_fc[col][row] = charge_fc[col][row] + amount;
+    endtask
+
+    // Explicit exposure increment. 1 nA for 1 us deposits 1 fC.
+    task automatic expose(input int row, col, input real current_na, duration_us);
+        if (current_na < 0 || duration_us < 0) $fatal(1, "Invalid exposure");
+        inject_fc(row, col, current_na * duration_us);
+    endtask
+
+    // Nominal selected bus fit. Clamp outside the characterized charge range.
+    function automatic real follower(input real charge);
+        real q;
+        q = charge > 40.0 ? 40.0 : charge;
+        return DARK - 0.006469*q + 0.00000186*q*q;
+    endfunction
+
+    // Slew at constant rate until the remaining error fits a one-pole tail.
+    function automatic real settle(input real old_v, target, dt_us);
+        real delta, error_v, linear_us;
+        localparam real RATE = 0.14, TAU = 0.45;
+        delta = old_v - target;
+        error_v = delta < 0 ? -delta : delta;
+        linear_us = error_v > RATE*TAU ? error_v/RATE - TAU : 0.0;
+        if (dt_us < linear_us)
+            error_v = error_v - RATE*dt_us;
+        else
+            error_v = (error_v - RATE*linear_us) * $exp(-(dt_us-linear_us)/TAU);
+        return target + (delta < 0 ? -error_v : error_v);
+    endfunction
+
+    always @(posedge step) begin
+        int row, col, base;
+        real dt_us, buffered;
+        dt_us = ($realtime - last_ns) / 1000.0;
+        last_ns = $realtime;
+        for (int c = 0; c < COLS; c++)
+            if (col_reset[c])
+                for (int r = 0; r < ROWS; r++) charge_fc[c][r] = 0.0;
+
+        row = 0;
+        for (int r = 0; r < ROWS; r++) if (row_select[r]) row = r;
+        for (int ch = 0; ch < CHANNELS; ch++) begin
+            base = ch * WIDTH;
+            col = base;
+            for (int i = 0; i < WIDTH; i++)
+                if (col_select[base+i]) col = base+i;
+            // The always-selected dummy is reset by local column 1.
+            valid[ch] = $onehot(row_select) && $onehot(col_select[base +: WIDTH])
+                        && !col_reset[col] && !col_reset[base+1];
+            if (!valid[ch]) begin
+                sf_out[ch] = DARK;
+                buf_out[ch] = 0.0;
+            end else begin
+                sf_out[ch] = settle(sf_out[ch], follower(charge_fc[col][row]), dt_us);
+                buffered = REF + 10.0*(REF - sf_out[ch]) - 0.002826;
+                buf_out[ch] = buffered > 3.28904 ? 3.28904 : (buffered < 0 ? 0.0 : buffered);
+            end
+        end
+    end
+endmodule

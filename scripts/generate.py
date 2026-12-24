@@ -11,7 +11,7 @@ import yaml
 
 from generator.config import ROOT, identifier, load_config, load_family, read_yaml
 from generator.nd2ps import compile_sensor
-from generator.backends import magic, verilog, liberty
+from generator.backends import magic, verilog, liberty, rnm
 
 
 def write_if_changed(path, content):
@@ -98,18 +98,23 @@ def generate(c, macro, output, views):
         "nl": (f"src/{c.name}.nl.v", lambda: verilog(macro, True)),
         "lib": (f"lib/{c.name}.lib", lambda: liberty(macro)),
     }
+    generated = []
     for view in views:
-        path,render = paths[view]
+        path, render = paths[view]
         write_if_changed(output / path, render())
+        generated.append(path)
     resolved = {"name":c.name,"technology":c.technology.name,"family":c.family,
                 "array":{"rows":c.rows,"columns":c.columns,"outputs":c.outputs},
                 "layout":{"rotation":c.rotation,"row_select_side":c.row_select_side}}
     if set(views) != set(paths):
         (output/"manifest.json").unlink(missing_ok=True)
-    if set(views) == set(paths):
+    else:
+        for path, source in rnm(macro):
+            write_if_changed(output / path, source)
+            generated.append(path)
         write_if_changed(output/"config.resolved.yaml", yaml.safe_dump(resolved, sort_keys=False))
         files = {path: hashlib.sha256((output/path).read_bytes()).hexdigest()
-                 for path,_ in paths.values() if (output/path).exists()}
+                 for path in generated}
         write_if_changed(output/"manifest.json", json.dumps({"config":resolved,"pitch_nm":c.pitch,
                          "unrotated_bbox_nm":macro.bbox,"files":files,
                          "cell_footprints_nm":{r:cell.size for r,cell in c.cells.items()},

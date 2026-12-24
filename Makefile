@@ -17,6 +17,11 @@ all: gds lvs verify
 
 generate: prepare
 
+.PHONY: test-rnm
+test-rnm: generate
+	@test -z "$(PROJECT_NAME)" || { echo "test-rnm requires an array configuration"; exit 1; }
+	cd "$(BUILD_DIR)/rnm" && verilator --binary --timing --top-module tb model.sv tb.sv && ./obj_dir/Vtb
+
 mag:
 	$(GEN) --views mag
 
@@ -40,7 +45,7 @@ magic:
 
 clean:
 	@if [ -d "$(BUILD_DIR)" ]; then \
-		cd "$(BUILD_DIR)" && rm -rf -- mag gds lef src lib lvs xschem \
+		cd "$(BUILD_DIR)" && rm -rf -- mag gds lef src lib lvs xschem rnm \
 			config.resolved.yaml manifest.json .generator-stage.json; \
 	fi
 

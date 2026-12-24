@@ -1,4 +1,6 @@
 """Render compiled macro views without duplicating architecture calculations."""
+from pathlib import Path
+
 from .nd2ps import connections
 
 
@@ -94,3 +96,14 @@ def liberty(m):
         lines.append("}")
     lines.extend(["}", "}"])
     return "\n".join(lines)+"\n"
+
+
+def rnm(m):
+    """Render the simulation-only model and its standalone testbench together."""
+    c = m.config
+    for name in ("model.sv", "tb.sv"):
+        template = Path(__file__).with_name("rnm") / (name + ".in")
+        yield "rnm/" + name, (template.read_text().replace("@NAME@", c.name)
+                              .replace("@ROWS@", str(c.rows))
+                              .replace("@COLS@", str(c.columns))
+                              .replace("@OUTPUTS@", str(c.outputs)))
