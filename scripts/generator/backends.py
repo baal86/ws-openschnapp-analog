@@ -1,4 +1,11 @@
 """Render compiled macro views without duplicating architecture calculations."""
+import hashlib
+import re
+from pathlib import Path
+
+import yaml
+
+from .calibration import coefficients
 from .nd2ps import connections
 
 
@@ -94,3 +101,19 @@ def liberty(m):
         lines.append("}")
     lines.extend(["}", "}"])
     return "\n".join(lines)+"\n"
+
+
+def rnm(m):
+    """Render the simulation-only model and its standalone testbench together."""
+    c = m.config
+    path = c.family_dir / "rnm.yaml"
+    payload = path.read_bytes()
+    doc = yaml.safe_load(payload)
+    values = dict(NAME=c.name, ROWS=c.rows, COLS=c.columns, OUTPUTS=c.outputs,
+                  **coefficients(doc))
+    header = (f"// rnm.yaml SHA256 {hashlib.sha256(payload).hexdigest()}\n"
+              f"// Calibration inputs SHA256 {doc['inputs_sha256']}\n")
+    for name, suffix in (("model.sv", "rnm.sv"), ("tb.sv", "rnm_tb.sv")):
+        template = Path(__file__).with_name("rnm") / (name + ".in")
+        source = re.sub(r"@(\w+)@", lambda m: str(values[m[1]]), template.read_text())
+        yield f"rnm/{c.name}.{suffix}", header + source

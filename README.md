@@ -10,7 +10,7 @@ profile and rejects a conflicting shell PDK. GNU Make 4.3+ is required for
 grouped GDS/LEF targets.
 
 ```sh
-# Generate the four source views without requiring the EDA tools
+# Generate the source views without requiring the EDA tools
 make generate CONFIG=config.example.yaml
 
 # Generate, export GDS/LEF, run hierarchical LVS and verify all analog DUTs
@@ -30,6 +30,8 @@ build/
 ├── src/ip_pixel_array.v
 ├── src/ip_pixel_array.nl.v
 ├── lib/ip_pixel_array.lib
+├── rnm/ip_pixel_array.rnm.sv
+├── rnm/ip_pixel_array.rnm_tb.sv
 ├── gds/ip_pixel_array.gds
 └── lef/ip_pixel_array.lef
 ```
@@ -59,6 +61,88 @@ python scripts/generate.py --config config.example.yaml
 
 For downstream LibreLane integration, use the macro artifact paths under
 `build/` (or the selected BUILD_DIR).
+
+## Standalone real-number simulation
+
+Full array generation writes `rnm/<name>.rnm.sv` and `rnm/<name>.rnm_tb.sv`. Run the
+self-check with Verilator 5 and a C++ toolchain (tested with 5.032).
+
+```sh
+make test-rnm CONFIG=config.example.yaml
+# Or, from the generated rnm directory alone
+verilator --binary --timing --top-module tb ip_pixel_array.rnm.sv ip_pixel_array.rnm_tb.sv
+./obj_dir/Vtb
+```
+
+Instantiate `<name>_rnm` in a simulation harness. It keeps the logical
+`row_select`, `col_select` and `col_reset` indexing across layout rotations.
+Each channel owns a contiguous group of columns. Read unpacked real
+`sf_out[ch]` and `buf_out[ch]` in volts only when `valid[ch]` is high.
+This unidirectional interface has no supply pins, electrical loading or
+bidirectional pad resolution. Keep the existing black box for synthesis.
+
+1. Start with all column resets high and pulse `step`. An asserted reset
+   clears every pixel in that column. Deassert before adding charge.
+2. Call `dut.inject_fc(row, col, amount)` with zero-based indices or
+   `dut.expose(row, col, current_na, duration_us)`. Positive charge lowers
+   the follower voltage. Exposure adds current × duration immediately,
+   without advancing time. Repeated calls accumulate until reset.
+3. Hold the controls and charge constant for an interval, then pulse
+   `step` high at its **end**. Read after the update, as in the generated
+   testbench. Include a pulse before changing inputs, even during padding.
+   The model updates settling from elapsed simulation time between pulses.
+   For continuous illumination, split exposure into explicit increments.
+4. Select one row and one column per active channel. No selection, multiple
+   selections or reset of the selected or dummy column invalidate that
+   channel. Invalid outputs use dark raw voltage and zero buffered voltage.
+   Each dummy is reset by the segment's second column. Its selected reference
+   is approximated as constant, ignoring column-select feedthrough.
+
+### Calibration and scope
+
+Generation reads the family's checked-in `rnm.yaml` without running a
+simulator. After changing the analog path, refresh and review it explicitly
+with the verification toolchain and PDK installed:
+
+```sh
+make rnm-calibrate CONFIG=config.example.yaml  # or make rnm-calibrate in the family
+make test-rnm CONFIG=config.example.yaml
+```
+
+Calibration uses a temporary Averif store and only the `rnm`-tagged
+`RNM_TRANSFER` check in the extracted column-switch bench (GF180MCU D,
+nominal, 3.3 V, 27 °C). Normal verification includes the curve in both views.
+An incomplete or invalid scan leaves the previous YAML intact. The input
+SHA256 covers the extracted SPICE, bench, PDK inputs, normalized nominal
+deck, check, measurement and fitting sources. Both generated files record
+this digest and the YAML digest. They identify the fit used for a build.
+Generation does not check the layout for changes.
+
+The bench uses a 1 pF column and reference, 5 pF bus and output, a padding
+interval and a dark preceding row. The 0.75 µs aperture starts 7.5 µs into a
+10 µs dwell. Zero injected charge sets DARK and the constant dummy REF.
+For charge q in fC, the fitted raw voltage is
+`dark_v - drop_v_fc*q + curve_v_fc2*q²`. The buffer follows the raw bus
+directly as `ref_v + gain*(ref_v - raw) + offset_v`, fitted through 25 fC.
+The upper clip averages the 35 and 40 fC plateau. Zero is a protective
+floor, never measured in this sweep. The slew rate (V/µs) and exponential
+tail (µs) fit the first 4 µs of each nonzero step relative to the dark
+trace. YAML residuals report maximum absolute static errors and RMS
+differential transient error. Testbench anchors are sampled voltages.
+
+With the committed calibration, the generated model's peak aperture
+errors across all ten charges were 0.041 mV raw and 1.00 mV buffered
+(rounded up). At 5 and 4 µs dwell, comparing 0, 1, 25 and 40 fC at the
+same 75% phase and 0.75 µs width gave peak buffered errors of 11.71
+and 15.28 mV. The fit targets 10 µs and ignores dwell-dependent REF
+drift and independent buffer dynamics.
+
+Use this model for addressing, polarity, clipping and readout sequencing.
+Charge above 40 fC reuses the endpoint. This is a model boundary, not a
+physical full-well estimate. The fit omits array-dependent RC, first-column
+differences, reset drift, noise, mismatch, PVT, dark current and optical
+conversion. The extracted processor also has an unresolved REF wire
+resistance warning. Use analog verification for circuit decisions.
 
 ## Configuration
 

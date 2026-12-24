@@ -22,3 +22,7 @@ pixel_nd2ps: $(call schematic,current_source)
 
 # The switch drives a matching-view signal processor in the readout bench.
 column_switch: $(foreach v,$(views),$(call $(v),sigproc) $(call $(v),current_source) $(call $(v),pixel_nd2ps))
+
+.PHONY: rnm-calibrate
+rnm-calibrate: models $(foreach cell,column_switch sigproc current_source pixel_nd2ps,$(call parax,$(cell)))
+	$(PYTHON) "$(SCRIPTS_DIR)/calibrate_rnm.py"
