@@ -175,21 +175,19 @@ make parax PROJECT_NAME=ip_current_source
 make verify                              # same suite as bare make in the family
 make verify DUT=current_source VIEW=both
 make verify-plan DUT=amplifier VIEW=parax
-make verify-show DUT=amplifier VIEW=both  # display saved scorecards
 make verify-view DUT=amplifier VIEW=both  # open one combined offline report
 make sim-netlist DUT=current_source VIEW=schematic
 make clean-family                        # remove family-generated netlists
 ```
 
-The report targets read the saved invocation labels without running simulations.
-`verify-show` uses Glow if installed, otherwise prints Markdown.
+The report target reads the saved invocation labels without running simulations.
 `verify-view` uses Pandoc and the Averif Python environment to write one
 self-contained `sim/verification.html` in the family directory. Each successful
 render replaces that file. Its index links to each selected DUT and view,
 embedded plots and expandable per-point results. Labels can refer to different
 runs, so check the invocation and timestamp on each card. Missing or inconsistent
 saved artifacts stop the render. The report opens in the default browser
-(`open` on macOS, `xdg-open` on Linux). Override `GLOW`,
+(`open` on macOS, `xdg-open` on Linux). Override
 `PANDOC` or `OPEN` to select different executables. Run `make verify` first.
 
 The amplifier AC checks report Tian loop phase margin and closed-loop half-power

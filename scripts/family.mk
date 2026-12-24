@@ -11,7 +11,6 @@ MODELS_DIR ?= ../models
 export PYTHONPATH := $(abspath $(MODELS_DIR))$(if $(PYTHONPATH),:$(PYTHONPATH))
 PYTHON ?= python
 AVERIF ?= averif
-GLOW ?= glow
 PANDOC ?= pandoc
 OPEN ?= $(if $(filter Darwin,$(shell uname -s)),open,xdg-open)
 export PDK PDK_ROOT
@@ -109,21 +108,7 @@ $(projects): models $$(foreach v,$$(views),$$(call $$(v),$$@))
 	done; exit $$status; })
 
 # Read saved invocations rather than rebuilding the DUT or running simulations.
-.PHONY: verify-show verify-view
-verify-show:
-	@set -e; for dut in $(selected); do \
-		for view in $(views); do \
-			(cd "$(SIM_DIR)/$$dut"; \
-				scorecard=$$($(AVERIF) show "$$view" --path) || exit 1; \
-				printf '\n=== %s / %s ===\n' "$$dut" "$$view"; \
-				if command -v "$(GLOW)" >/dev/null 2>&1; then \
-					$(GLOW) "$$scorecard"; \
-				else \
-					cat "$$scorecard"; \
-				fi); \
-		done; \
-	done
-
+.PHONY: verify-view
 verify-view:
 	$(PYTHON) "$(SCRIPTS_DIR)/verification_report.py" "$(SIM_DIR)" \
 		--averif "$(AVERIF)" --pandoc "$(PANDOC)" --dut $(selected) --view $(views)

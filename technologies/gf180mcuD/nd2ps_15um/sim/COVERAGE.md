@@ -3,8 +3,8 @@
 Run `make` or `make verify` in the family directory. From the repository
 root use `make verify` with the usual CONFIG. Only DUT and VIEW narrow the run.
 For example, `make DUT=current_source VIEW=schematic` runs the entire
-current-source suite on its schematic. Use `make verify-plan` to preview,
-`make verify-show` to print saved results or `make verify-view` to open them.
+current-source suite on its schematic. Use `make verify-plan` to preview the plan and
+`make verify-view` to open saved results.
 
 All new checks are informative. Review individual conditions in each run's
 `store/invocations/*/results.parquet`. A summary PASS alone does not establish
