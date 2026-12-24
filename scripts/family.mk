@@ -9,6 +9,7 @@ LAYOUT_DIR ?= mag
 SIM_DIR ?= sim
 MODELS_DIR ?= ../models
 export PYTHONPATH := $(abspath $(MODELS_DIR))$(if $(PYTHONPATH),:$(PYTHONPATH))
+PYTHON ?= python
 AVERIF ?= averif
 GLOW ?= glow
 PANDOC ?= pandoc
@@ -109,24 +110,21 @@ $(projects): models $$(foreach v,$$(views),$$(call $$(v),$$@))
 
 # Read saved invocations rather than rebuilding the DUT or running simulations.
 .PHONY: verify-show verify-view
-verify-show verify-view:
+verify-show:
 	@set -e; for dut in $(selected); do \
 		for view in $(views); do \
 			(cd "$(SIM_DIR)/$$dut"; \
 				scorecard=$$($(AVERIF) show "$$view" --path) || exit 1; \
-				if [ "$@" = verify-show ]; then \
-					printf '\n=== %s / %s ===\n' "$$dut" "$$view"; \
-					if command -v "$(GLOW)" >/dev/null 2>&1; then \
-						$(GLOW) "$$scorecard"; \
-					else \
-						cat "$$scorecard"; \
-					fi; \
+				printf '\n=== %s / %s ===\n' "$$dut" "$$view"; \
+				if command -v "$(GLOW)" >/dev/null 2>&1; then \
+					$(GLOW) "$$scorecard"; \
 				else \
-					cd "$$(dirname "$$scorecard")"; \
-					$(PANDOC) --from=gfm --standalone --embed-resources \
-						--metadata title="Averif: $$dut / $$view" \
-						-o scorecard.html scorecard.md; \
-					$(OPEN) "$$PWD/scorecard.html" & \
+					cat "$$scorecard"; \
 				fi); \
 		done; \
 	done
+
+verify-view:
+	$(PYTHON) "$(SCRIPTS_DIR)/verification_report.py" "$(SIM_DIR)" \
+		--averif "$(AVERIF)" --pandoc "$(PANDOC)" --dut $(selected) --view $(views)
+	$(OPEN) "$(abspath $(SIM_DIR))/verification.html"
