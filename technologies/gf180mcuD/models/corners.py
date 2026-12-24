@@ -24,12 +24,12 @@ DECKS = {
 }
 
 
-def check_corners(spec, text, **probe):
+def check_corners(spec, text, *, suffix="", **probe):
     """Separate single-factor model changes from combined operating stress."""
-    spec.check(id="MODELS", text=text + " across MOS and passive models",
+    spec.check(id="MODELS" + suffix, text=text + " across MOS and passive models",
                corners=["tt", "ff", "ss", "fs", "sf", "rmin", "rmax", "cmin", "cmax"],
                informative=True, **probe)
-    spec.check(id="PVT", text=text + " across supply and temperature",
+    spec.check(id="PVT" + suffix, text=text + " across supply and temperature",
                corners=["tt", "ff", "ss"],
                over={"vdd": [3.0, 3.6], "temperature": [-20, 85]},
                informative=True, **probe)

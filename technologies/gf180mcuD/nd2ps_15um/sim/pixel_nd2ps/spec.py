@@ -1,19 +1,26 @@
 from corners import check_corners
-from averif import Spec, in_range
-from measures import response_error, reset_change, equivalent_noise, dc, current, settling, gain, cds
+from averif import MonteCarlo, Spec, in_range
+from measures import response_error, reset_change, equivalent_noise, current, settling, gain, cds, sf_gain, sf_offset
 
 spec = Spec("OpenSchnapp ND2PS pixel")
 loads = {"cload": [1e-12, 5e-12]}
 
-for voltage in (1.5, 2.0, 2.3):
-    for name, signal, bounds in (
-        ("COL", "col", (f"{voltage - 1.3:.2f}V", f"{voltage - 0.4:.2f}V")),
-        ("BIAS", "Vsense:p", ("0.9uA", "1.1uA")),
-    ):
-        spec.check(id=f"DC_{name}_{round(voltage*100)}",
-                   text=f"{name} at PD = {voltage} V",
-                   measure=dc if name == "COL" else current, args={"signal": signal, "voltage": voltage},
-                   limit=in_range(*bounds))
+# "voltage" samples the VPD sweep. The design parameter "bias" sets the noise OP.
+biases = {"voltage": [1.5, 2.0, 2.3]}
+spec.check(id="DC_BIAS", text="Selected column bias current",
+           measure=current, over=biases, limit=in_range("0.9uA", "1.1uA"))
+
+mismatch = MonteCarlo(samples=50, stat="std", seed=42, variations="mismatch")
+for name, text, measure in (
+    ("SF_GAIN", "Selected follower dVcol/dVPD", sf_gain),
+    ("SF_OFFSET", "Selected follower VPD minus Vcol", sf_offset),
+):
+    spec.check(id=name, text=text, measure=measure, over=biases, informative=True)
+    check_corners(spec, text + " at 2.3 V", suffix="_" + name,
+                  measure=measure, args={"voltage": 2.3})
+    spec.check(id="MC_" + name + "_STD", text=text + " mismatch spread at 2.3 V",
+               measure=measure, args={"voltage": 2.3}, corners=["mismatch"],
+               mc=mismatch, informative=True)
 
 for phase in ("reset", "reference", "signal"):
     spec.check(id=f"SETTLE_{phase.upper()}", text=f"{phase} settling time",
@@ -35,6 +42,3 @@ spec.check(id="CDS_ENC", text="Column read noise in RMS electrons (1 fC calibrat
            measure=equivalent_noise,
            over={**loads, "aperture_us": [0.5, 1.0, 2.0], "separation_us": [100, 1000]},
            informative=True)
-
-check_corners(spec, "Selected column at PD = 2.3 V", measure=dc,
-           args={"signal": "col", "voltage": 2.3})

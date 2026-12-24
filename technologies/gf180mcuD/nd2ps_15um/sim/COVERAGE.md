@@ -17,7 +17,7 @@ Parameters ending in _us or _fc use microseconds or femtocoulombs.
 | current_source | 215 | Signed branch imbalance, usable voltage span, rail and temperature dependence, common-drive impedance and branch matching |
 | amplifier | 168 | Follower DC tracking, worst absolute error across both edges, loaded RMS noise at the existing phase-margin endpoints |
 | sigproc | 125 | Slopes of OUT − REF, baseline offset and finite-aperture settling |
-| pixel_nd2ps | 59 | Charge residual, late reset drift, release step and equivalent read noise |
+| pixel_nd2ps | 183 | Follower gain, offset and mismatch, charge residual, late reset drift, release step and equivalent read noise |
 | column_switch | 159 | One column driving the same-view signal processor, including release, off-state coupling and a two-row scan |
 
 ## Reading the measurements
@@ -55,11 +55,11 @@ Parameters ending in _us or _fc use microseconds or femtocoulombs.
 
 ## Corner policy
 
-Every project has one informative PVT probe. In table order above these are
+Each project includes informative PVT measurements. In table order above these are
 branch A at 1.5 V, follower phase margin at 1 V and 5 pF, SIG slope at
-1 V and 5 pF, column voltage at PD = 2.3 V and switch-path gain after
-5 µs. Two checks share each probe
-in `../../models/corners.py`. Every run includes both.
+1 V and 5 pF, pixel follower gain and offset at PD = 2.3 V and switch-path gain after
+5 µs. Each probe uses both matrices in `../../models/corners.py`.
+Pixel check IDs append SF_GAIN or SF_OFFSET to the matrix name.
 
 | Check | Models | VDD and temperature | Points per view |
 | --- | --- | --- | ---: |

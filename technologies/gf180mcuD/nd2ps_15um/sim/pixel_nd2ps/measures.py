@@ -3,16 +3,29 @@ from averif import invalid, measure
 from averif.measure import TraceWave
 
 
+def dc_wave(ctx, signal):
+    return ctx.sim("dc", save=["col", "Vsense:p"]).wave(signal)
+
+
+@measure(unit="V/V")
+def sf_gain(ctx, voltage: float):
+    col = dc_wave(ctx, "col")
+    if isinstance(col, TraceWave):
+        return 0.0
+    if len(col.x) < 3 or not col.x[1] <= voltage <= col.x[-2]:
+        return invalid("Incomplete follower sweep")
+    slope = np.gradient(col.y, col.x)
+    return float(np.interp(voltage, col.x, slope))
+
+
 @measure(unit="V")
-def dc(ctx, signal: str, voltage: float):
-    run = ctx.sim("dc", save=["col", "Vsense:p"])
-    return run.wave(signal).value_at(t=voltage)
+def sf_offset(ctx, voltage: float):
+    return voltage - dc_wave(ctx, "col").value_at(t=voltage)
 
 
 @measure(unit="A")
-def current(ctx, signal: str, voltage: float):
-    run = ctx.sim("dc", save=["col", "Vsense:p"])
-    return run.wave(signal).value_at(t=voltage)
+def current(ctx, voltage: float):
+    return dc_wave(ctx, "Vsense:p").value_at(t=voltage)
 
 
 def transient(ctx):
