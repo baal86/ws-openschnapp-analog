@@ -13,7 +13,7 @@ GEN = $(PYTHON) scripts/generate.py \
 
 .NOTPARALLEL:
 .PHONY: all generate mag verilog lib prepare gds lvs drc magic klayout_drc clean
-all: gds lvs
+all: gds lvs verify
 
 generate: prepare
 
@@ -45,6 +45,6 @@ clean:
 	fi
 
 # Family-local operations do not require array generation.
-.PHONY: lvs-netlists parax verify verify-plan verify-show verify-view sim-netlist clean-family
-lvs-netlists parax verify verify-plan verify-show verify-view sim-netlist clean-family:
+.PHONY: lvs-netlists parax verify verify-plan verify-view sim-netlist clean-family
+lvs-netlists parax verify verify-plan verify-view sim-netlist clean-family:
 	$(GEN) --family-target $@

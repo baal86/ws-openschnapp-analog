@@ -20,6 +20,7 @@ follower = "tb/follower.cir"
 inverter = "tb/inverter.cir"
 
 [analyses]
+noise_loaded = "ac_follower"
 tran_follower = "tran_follower"
 tran_inverter = "tran_inverter"
 noise_follower = "follower"

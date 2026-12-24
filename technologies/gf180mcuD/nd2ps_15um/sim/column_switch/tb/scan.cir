@@ -1,0 +1,21 @@
+* One regular column. Padding dwell, dark row, then illuminated row.
+VDD vdd 0 {vdd}
+Vrst rst 0 PWL(0 0 1u 0 1.01u {vdd} 21u {vdd} 21.01u 0)
+Vsel sel 0 PWL(0 0 30u 0 30.01u {vdd})
+Vrow0 row0 0 PWL(0 0 '30u+{step_s}' 0 '30.01u+{step_s}' {vdd}
++ '30u+2*{step_s}' {vdd} '30.01u+2*{step_s}' 0)
+Vrow1 row1 0 PWL(0 0 '30u+2*{step_s}' 0 '30.01u+2*{step_s}' {vdd})
+Xprev vdd rst row0 col sel pd0 scan_pixel
+Xactive vdd rst row1 col sel pd scan_pixel
+* Dummy schematic ties row high and connects directly to mirror B and REF.
+Xdummy vdd rst vdd ref sel dpd scan_pixel
+Xsw col bus sel 0 vdd rst ip_column_switch
+Xbias vdd bus 0 ref ip_current_source
+Xproc vdd out bus ref 0 ip_sigproc
+Ccol col 0 1p
+Cref ref 0 1p
+Cbus bus 0 {cbus}
+Cout out 0 5p
+.ic V(pd0)=1.2 V(pd)=1.2 V(dpd)=1.2
+* Effective width 1 us, 1 nA per fC.
+Iphoto pd 0 PWL(0 0 23u 0 23.1u {photo} 24u {photo} 24.1u 0)

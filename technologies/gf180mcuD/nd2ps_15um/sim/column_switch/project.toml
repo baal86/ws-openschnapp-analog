@@ -1,0 +1,23 @@
+[project]
+name = "openschnapp_column_switch"
+
+[simulator]
+default = "ngspice"
+
+[corners]
+default = ["nom"]
+
+[corners.files]
+nom = "../../../models/nom.cir"
+process = "../../../models/process.cir"
+mismatch = "../../../models/mismatch.cir"
+statistical = "../../../models/statistical.cir"
+tt = "../../../models/tt.cir"
+ff = "../../../models/ff.cir"
+ss = "../../../models/ss.cir"
+fs = "../../../models/fs.cir"
+sf = "../../../models/sf.cir"
+rmin = "../../../models/rmin.cir"
+rmax = "../../../models/rmax.cir"
+cmin = "../../../models/cmin.cir"
+cmax = "../../../models/cmax.cir"

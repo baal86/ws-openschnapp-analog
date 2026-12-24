@@ -1,5 +1,6 @@
+from corners import check_corners
 from averif import Spec, in_range
-from measures import dc, current, settling, gain, cds
+from measures import response_error, reset_change, equivalent_noise, dc, current, settling, gain, cds
 
 spec = Spec("OpenSchnapp ND2PS pixel")
 loads = {"cload": [1e-12, 5e-12]}
@@ -23,3 +24,17 @@ spec.check(id="GAIN", text="Dark-corrected response per 1 fC",
            measure=gain, over=loads, limit=in_range("1mV", "100mV"))
 spec.check(id="CDS", text="Column CDS RMS, 1 us aperture, 1 ms separation",
            measure=cds, over=loads, limit=in_range("1uV", "1mV"))
+
+spec.check(id="LINEARITY", text="Dark-corrected response minus scaled 1 fC response",
+           measure=response_error, over={**loads, "charge_fc": [0.25, 0.5, 2.0]},
+           informative=True)
+spec.check(id="RESET_CHANGE", text="PD change over last reset us or across release",
+           measure=reset_change, over={**loads, "interval": ["late", "release"]},
+           informative=True)
+spec.check(id="CDS_ENC", text="Column read noise in RMS electrons (1 fC calibration)",
+           measure=equivalent_noise,
+           over={**loads, "aperture_us": [0.5, 1.0, 2.0], "separation_us": [100, 1000]},
+           informative=True)
+
+check_corners(spec, "Selected column at PD = 2.3 V", measure=dc,
+           args={"signal": "col", "voltage": 2.3})

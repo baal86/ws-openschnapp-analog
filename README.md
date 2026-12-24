@@ -13,7 +13,7 @@ grouped GDS/LEF targets.
 # Generate the four source views without requiring the EDA tools
 make generate CONFIG=config.example.yaml
 
-# Generate, export GDS/LEF and run hierarchical LVS
+# Generate, export GDS/LEF, run hierarchical LVS and verify all analog DUTs
 make CONFIG=config.example.yaml
 
 # Independent output directory, suitable for building multiple configurations
@@ -158,24 +158,36 @@ only for the array macro.
 
 ### Standalone netlist generation and simulation
 
+From `technologies/gf180mcuD/nd2ps_15um`, run `make` or `make verify`.
+Both run every configured check on every DUT in schematic and extracted views.
+With the PDK, Averif and ngspice available, the only run selectors are
+`DUT` and `VIEW` (schematic, parax or both). For example,
+`make DUT=column_switch VIEW=parax` runs its complete extracted suite.
+See [coverage and timing](technologies/gf180mcuD/nd2ps_15um/sim/COVERAGE.md)
+for fixed corner sweeps, Monte Carlo sampling and readout assumptions.
+
 From the repository root:
 
 ```sh
 make lvs-netlists                        # all schematic LVS references
 make parax                               # all parasitic views
 make parax PROJECT_NAME=ip_current_source
+make verify                              # same suite as bare make in the family
 make verify DUT=current_source VIEW=both
 make verify-plan DUT=amplifier VIEW=parax
-make verify-show DUT=amplifier VIEW=both  # display saved scorecards
-make verify-view DUT=amplifier VIEW=both  # open HTML reports with waveform plots
+make verify-view DUT=amplifier VIEW=both  # open one combined offline report
 make sim-netlist DUT=current_source VIEW=schematic
 make clean-family                        # remove family-generated netlists
 ```
 
-The report targets read the saved invocation labels without running simulations.
-`verify-show` uses Glow if installed, otherwise prints Markdown;
-`verify-view` requires Pandoc and opens a self-contained HTML scorecard in the
-default browser (`open` on macOS, `xdg-open` on Linux). Override `GLOW`,
+The report target reads the saved invocation labels without running simulations.
+`verify-view` uses Pandoc and the Averif Python environment to write one
+self-contained `sim/verification.html` in the family directory. Each successful
+render replaces that file. Its index links to each selected DUT and view,
+embedded plots and expandable per-point results. Labels can refer to different
+runs, so check the invocation and timestamp on each card. Missing or inconsistent
+saved artifacts stop the render. The report opens in the default browser
+(`open` on macOS, `xdg-open` on Linux). Override
 `PANDOC` or `OPEN` to select different executables. Run `make verify` first.
 
 The amplifier AC checks report Tian loop phase margin and closed-loop half-power
@@ -183,11 +195,6 @@ bandwidth relative to 1 kHz. The follower drives 10 kΩ directly. The inverter
 senses feedback before the two 500 Ω resistors and measures bandwidth at the
 100 kΩ termination. Capacitance is applied at the follower output or the
 inverter resistor midpoint (0 and 5 pF). Each AC check sweeps bias and load.
-
-`make verify DUT=amplifier VIEW=both` reports nominal values. Prefix the command
-with `AC_MC=10` to report AC standard deviations using the statistical corner
-instead. To isolate one check, add `CHECK=AC_PM_INVERTER`.
-
 
 Amplifier TRAN checks use 0, 1, 2 and 5 pF of added capacitance. The follower
 steps from 1 to 0.75 V and back with a direct load. The −10 inverter steps
@@ -198,8 +205,7 @@ The second cycle uses the median of the final 500 ns of each plateau.
 Provisional limits are ±5% around 250 mV or 1 V of settled swing and 10%
 of measured swing for each peak excursion beyond the corresponding plateau.
 The reported 10–90% rise and fall slope magnitudes include the 50 ns input
-edges and load response. They are informative. To run one check, use
-`make verify DUT=amplifier VIEW=both CHECK=TRAN_OVERSHOOT_INVERTER`.
+edges and load response. They are informative.
 
 These targets use CONFIG if it exists, or default to gf180mcuD/nd2ps_15um
 when no config.yaml exists. Select another family with TECHNOLOGY and FAMILY.
