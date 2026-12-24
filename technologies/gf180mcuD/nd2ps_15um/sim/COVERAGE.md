@@ -17,7 +17,7 @@ Parameters ending in _us or _fc use microseconds or femtocoulombs.
 | current_source | 215 | Signed branch imbalance, usable voltage span, rail and temperature dependence, common-drive impedance and branch matching |
 | amplifier | 168 | Follower DC tracking, worst absolute error across both edges, loaded RMS noise at the existing phase-margin endpoints |
 | sigproc | 125 | Slopes of OUT − REF, baseline offset and finite-aperture settling |
-| pixel_nd2ps | 183 | Follower gain, offset and mismatch, charge residual, late reset drift, release step and equivalent read noise |
+| pixel_nd2ps | 183 | Follower gain, offset and statistical spread, charge residual, late reset drift, release step and equivalent read noise |
 | column_switch | 159 | One column driving the same-view signal processor, including release, off-state coupling and a two-row scan |
 
 ## Reading the measurements
@@ -26,13 +26,13 @@ Parameters ending in _us or _fc use microseconds or femtocoulombs.
   0.9–1.1 µA band, on a 10 mV grid. Zero means no positive span. Subtract a
   positive span from 2.5 V to recover its lower endpoint. ROUT_BIAS drives
   both drains together like AC_Z. It is not an isolated two-port resistance.
-* MC_I_A_STD selects process.cir (global on, mismatch off). The ngspice
-  adapter accepts the variations string "mismatch" but the included model
-  switches determine what varies. Nominal PAIR_DELTA is systematic imbalance.
-  MC_PAIR_STD takes A−B within each mismatch draw at 1.5 V.
-  MC_OFFSET_STD measures follower offset at 1 V. Each uses 50 mismatch-only
-  samples. The original process check uses 100. All use seed 42 and run
-  independently of the deterministic sweeps.
+* All Monte Carlo checks use the statistical deck at 3.3 V and 27 °C
+  with seed 42. MC_I_A_STD measures branch A spread with 100 draws.
+  MC_PAIR_STD takes A−B within each of 50 draws at 1.5 V. MC_OFFSET_STD
+  measures follower offset at 1 V with 50 draws. The two pixel checks
+  share 50 draws at PD = 2.3 V. Each reports sample standard deviation.
+  These estimates combine process and local variation. They do not bound
+  worst-case behavior. Nominal PAIR_DELTA measures systematic imbalance.
 * FOLLOWER_ERROR includes static offset. Each 100 ns aperture begins the
   requested delay after the end of a 50 ns transition. The noise bench
   uses a closed loop with zero feedback injection and a 10 kΩ load.
@@ -58,7 +58,9 @@ Parameters ending in _us or _fc use microseconds or femtocoulombs.
 Each project includes informative PVT measurements. In table order above these are
 branch A at 1.5 V, follower phase margin at 1 V and 5 pF, SIG slope at
 1 V and 5 pF, pixel follower gain and offset at PD = 2.3 V and switch-path gain after
-5 µs. Each probe uses both matrices in `../../models/corners.py`.
+5 µs. Each spec uses `MODEL_CORNERS` for individual model changes and
+`PVT_CORNERS` with `PVT_OVER` for combined stress. These constants live
+in `../../models/corners.py`.
 Pixel check IDs append SF_GAIN or SF_OFFSET to the matrix name.
 
 | Check | Models | VDD and temperature | Points per view |
@@ -78,9 +80,11 @@ stress. These are engineering probes without sign-off coverage or new limits.
   rmin/rmax use res_ff/res_ss (800/1200 Ω per square for ppolyf_u_1k).
   cmin/cmax use mimcap_ff/mimcap_ss (0.9/1.1 for 2 fF/µm² MIM).
   Diodes and MOS capacitors stay typical. Extracted wire R and C are fixed.
-* Statistical decks process, mismatch and statistical set global/local
-  to 1/0, 0/1 and 1/1 respectively. Keep random draws separate from
-  deterministic conditions. The combined deck is reserved for future studies.
+* The ngspice adapter in Averif e90bd77 only accepts its default
+  `variations="mismatch"` setting. The selected GF180 model deck controls
+  the actual draws. `statistical.cir` loads statistical MOS and resistor
+  sections with both `sw_stat_global=1` and `sw_stat_mismatch=1`. The
+  separate process and mismatch aliases remain available for diagnostics.
 * Edit `../../models/corners.py` for aliases, model selection and
   voltage/temperature sweeps. Averif e90bd77 needs local corner paths.
   When adding an alias, mirror its file entry in each project.toml.

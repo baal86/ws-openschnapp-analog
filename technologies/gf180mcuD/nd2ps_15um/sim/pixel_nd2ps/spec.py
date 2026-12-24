@@ -1,4 +1,4 @@
-from corners import check_corners
+from corners import MODEL_CORNERS, PVT_CORNERS, PVT_OVER
 from averif import MonteCarlo, Spec, in_range
 from measures import response_error, reset_change, equivalent_noise, current, settling, gain, cds, sf_gain, sf_offset
 
@@ -10,17 +10,20 @@ biases = {"voltage": [1.5, 2.0, 2.3]}
 spec.check(id="DC_BIAS", text="Selected column bias current",
            measure=current, over=biases, limit=in_range("0.9uA", "1.1uA"))
 
-mismatch = MonteCarlo(samples=50, stat="std", seed=42, variations="mismatch")
+statistical = MonteCarlo(samples=50, stat="std", seed=42)
 for name, text, measure in (
     ("SF_GAIN", "Selected follower dVcol/dVPD", sf_gain),
     ("SF_OFFSET", "Selected follower VPD minus Vcol", sf_offset),
 ):
     spec.check(id=name, text=text, measure=measure, over=biases, informative=True)
-    check_corners(spec, text + " at 2.3 V", suffix="_" + name,
-                  measure=measure, args={"voltage": 2.3})
-    spec.check(id="MC_" + name + "_STD", text=text + " mismatch spread at 2.3 V",
-               measure=measure, args={"voltage": 2.3}, corners=["mismatch"],
-               mc=mismatch, informative=True)
+    spec.check(id="MODELS_" + name, text=text + " at 2.3 V across MOS and passive models",
+               measure=measure, args={"voltage": 2.3}, corners=MODEL_CORNERS, informative=True)
+    spec.check(id="PVT_" + name, text=text + " at 2.3 V across supply and temperature",
+               measure=measure, args={"voltage": 2.3}, corners=PVT_CORNERS, over=PVT_OVER,
+               informative=True)
+    spec.check(id="MC_" + name + "_STD", text=text + " statistical spread at 2.3 V",
+               measure=measure, args={"voltage": 2.3}, corners=["statistical"],
+               mc=statistical, informative=True)
 
 for phase in ("reset", "reference", "signal"):
     spec.check(id=f"SETTLE_{phase.upper()}", text=f"{phase} settling time",

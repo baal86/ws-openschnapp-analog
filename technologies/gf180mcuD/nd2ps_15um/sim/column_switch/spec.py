@@ -1,4 +1,4 @@
-from corners import check_corners
+from corners import MODEL_CORNERS, PVT_CORNERS, PVT_OVER
 from averif import Spec
 from measures import readout_gain, bus_change, scan_sample, rail_margin, dark_readout, dark_corrected
 
@@ -12,9 +12,12 @@ spec.check(id="BUS_CHANGE", text="Signed bus step over 30 ns",
            measure=bus_change, over={**operating, "edge": ["selected", "release", "off"]},
            informative=True)
 
-check_corners(spec, "Readout gain 5 us after step at 1 V and 5 pF",
-           measure=readout_gain, args={"delay_us": 5.0},
-           fixed={"vcm": 1.0, "cbus": 5e-12})
+probe = dict(measure=readout_gain, args={"delay_us": 5.0},
+             fixed={"vcm": 1.0, "cbus": 5e-12})
+spec.check(id="MODELS", text="Readout gain 5 us after step at 1 V and 5 pF across MOS and passive models",
+           corners=MODEL_CORNERS, informative=True, **probe)
+spec.check(id="PVT", text="Readout gain 5 us after step at 1 V and 5 pF across supply and temperature",
+           corners=PVT_CORNERS, over=PVT_OVER, informative=True, **probe)
 
 scan = {"charge_fc": [0, 1, 25, 40], "dwell_us": [10, 5, 4]}
 windows = {**scan, "aperture_us": [0.25, 0.75]}

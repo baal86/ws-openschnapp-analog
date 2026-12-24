@@ -19,9 +19,11 @@ for both the pixel and the pixel nested inside the dummy.
   the row switch and mirror loading. Both are informative. GAIN remains
   the separate transient charge response.
 * At 2.3 V both follower measurements share the MODELS and PVT sweeps
-  and 50 paired mismatch draws at 3.3 V and 27 °C (seed 42). The latter
-  include local variation in the pixel and schematic bias circuit, with
-  global variation off. This estimates path spread, not temporal noise.
+  and 50 paired statistical draws at 3.3 V and 27 °C (seed 42). Each
+  draw combines global process and local mismatch in the pixel and
+  schematic bias circuit. The reported standard deviations describe
+  loaded path spread. They do not estimate temporal noise or guarantee
+  worst-case bounds.
 * Start both diodes at 1.2 V with the rows off. Assert reset from 1 to
   21 µs. A soft reset continues to creep. Report the first time after
   the last excursion outside ±25 mV of the 20–21 µs mean, measured
