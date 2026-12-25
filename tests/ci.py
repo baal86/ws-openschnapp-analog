@@ -1,7 +1,10 @@
 """Analog CI checks. Run from the repository root."""
 from collections import Counter
 from pathlib import Path
+from contextlib import contextmanager
 import json
+import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -36,9 +39,21 @@ def klayout(report, top, log):
             "KLayout run incomplete or marker count disagrees with report")
 
 
-def detector(config):
+@contextmanager
+def detector_build():
     with tempfile.TemporaryDirectory() as tmp:
         build = Path(tmp)
+        try:
+            yield build
+        finally:
+            if reports := os.getenv("CI_REPORT_DIR"):
+                for pattern in ("mag/*.lvs.report", "gds/*.lyrdb"):
+                    for report in build.glob(pattern):
+                        shutil.copy2(report, reports)
+
+
+def detector(config):
+    with detector_build() as build:
         cmd = ["make", f"CONFIG={config}", f"BUILD_DIR={build}"]
         subprocess.run([*cmd, "test-rnm", "lvs"], check=True)
         top = json.loads((build / "manifest.json").read_text())["config"]["name"]
