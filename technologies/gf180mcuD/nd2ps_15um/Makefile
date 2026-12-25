@@ -1,9 +1,9 @@
-# Family-specific settings; common rules live in scripts/family.mk.
+# Family-specific settings; common rules live in scripts/eda/family.mk.
 include ../technology.mk
 SCRIPTS_DIR := $(abspath ../../../scripts)
 LVS_EXTRA := lvs/ip_column_switch_first.lvs.spice
 
-include $(SCRIPTS_DIR)/family.mk
+include $(SCRIPTS_DIR)/eda/family.mk
 
 # The 3T corner removes 7 x 3 um from the 13.5 um square. Perimeter stays 54 um.
 # Both exports include the diode in the dummy's nested pixel definition.
