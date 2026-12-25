@@ -20,6 +20,7 @@ generate: prepare
 .PHONY: test-rnm
 test-rnm: generate
 	@test -z "$(PROJECT_NAME)" || { echo "test-rnm requires an array configuration"; exit 1; }
+	@grep -q '"rnm/' "$(BUILD_DIR)/manifest.json" || { echo "Missing RNM for this topology. Run make rnm-calibrate for the family."; exit 1; }
 	name=$$($(PYTHON) -c 'import json, sys; print(json.load(sys.stdin)["config"]["name"])' < "$(BUILD_DIR)/manifest.json") && \
 		cd "$(BUILD_DIR)/rnm" && \
 		verilator --binary --timing --top-module tb "$$name.rnm.sv" "$$name.rnm_tb.sv" && ./obj_dir/Vtb

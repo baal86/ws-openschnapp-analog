@@ -18,7 +18,7 @@ Parameters ending in _us or _fc use microseconds or femtocoulombs.
 | amplifier | 168 | Follower DC tracking, worst absolute error across both edges, loaded RMS noise at the existing phase-margin endpoints |
 | sigproc | 125 | Slopes of OUT − REF, baseline offset and finite-aperture settling |
 | pixel_nd2ps | 183 | Follower gain, offset and statistical spread, charge residual, late reset drift, release step and equivalent read noise |
-| column_switch | 169 | One column driving the same-view signal processor, including release, off-state coupling and a two-row scan with RNM transfer curve |
+| column_switch | 179 | One column driving the same-view signal processor, including release, off-state coupling and a two-row scan with buffered and unbuffered RNM transfer curves |
 
 ## Reading the measurements
 

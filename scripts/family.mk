@@ -13,10 +13,10 @@ PYTHON ?= python
 AVERIF ?= averif
 PANDOC ?= pandoc
 OPEN ?= $(if $(filter Darwin,$(shell uname -s)),open,xdg-open)
-export PDK PDK_ROOT
+export PDK PDK_ROOT ARRAY_XSCHEMRC MODEL
 
 IP_FILES := $(wildcard $(SCHEMATIC_DIR)/ip_*.sch)
-SCHEMATIC_DEPS := $(IP_FILES) $(wildcard $(SCHEMATIC_DIR)/*.sym) $(SCHEMATIC_DIR)/xschemrc $(MAKEFILE_LIST)
+SCHEMATIC_DEPS := $(IP_FILES) $(wildcard $(SCHEMATIC_DIR)/*.sym) $(SCHEMATIC_DIR)/xschemrc $(ARRAY_XSCHEMRC) $(MAKEFILE_LIST)
 LAYOUT_DEPS := $(shell find "$(LAYOUT_DIR)" -name '*.mag' -type f) $(LAYOUT_DIR)/.magicrc
 LVS_FILES := $(patsubst $(SCHEMATIC_DIR)/%.sch,lvs/%.lvs.spice,$(IP_FILES)) $(LVS_EXTRA)
 PARAX_CELLS := $(basename $(notdir $(IP_FILES)))

@@ -1,0 +1,90 @@
+// Standalone smoke test. Voltage tolerances check the fit, not silicon limits.
+`timescale 1ns/1ps
+module tb;
+    localparam int ROWS = @ROWS@, COLS = @COLS@, CHANNELS = @OUTPUTS@;
+    localparam int WIDTH = COLS / CHANNELS;
+    logic step;
+    logic [ROWS-1:0] row_select;
+    logic [COLS-1:0] col_select, col_reset;
+    logic [CHANNELS-1:0] valid;
+    real sf_out [CHANNELS];
+    @NAME@_rnm dut (.*);
+
+    task automatic advance(input time duration_ns);
+        #(duration_ns);
+        step = 1;
+        #1ps;
+        step = 0;
+    endtask
+
+    task automatic check_v(input real actual, expected, tol);
+        if (!(actual >= expected-tol && actual <= expected+tol))
+            $fatal(1, "Got %f V, expected %f +/- %f V", actual, expected, tol);
+    endtask
+
+    initial begin
+        step = 0;
+        row_select = '0;
+        col_select = '0;
+        col_reset = '1;
+        advance(20000);
+        col_reset = '0;
+        advance(10000);
+        if (valid != '0) $fatal(1, "Idle marked valid");
+
+        row_select[0] = 1;
+        for (int k = 0; k < CHANNELS; k++) col_select[k*WIDTH] = 1;
+        advance(10000);
+        if (valid != '1) $fatal(1, "Missing channel");
+        for (int k = 0; k < CHANNELS; k++) begin
+            check_v(sf_out[k], @dark_v@, 0.001);
+        end
+
+        // Distinguish the last pixel of the last segment from all others.
+        dut.inject_fc(ROWS-1, COLS-1, 1.0);
+        advance(10000);
+        check_v(sf_out[CHANNELS-1], @dark_v@, 0.001);
+        col_select = '0;
+        for (int k = 1; k <= CHANNELS; k++) col_select[k*WIDTH-1] = 1;
+        if (ROWS > 1) begin
+            advance(10000);
+            check_v(sf_out[CHANNELS-1], @dark_v@, 0.001);
+            row_select = '1;
+            advance(100);
+            if (valid != '0) $fatal(1, "Multiple rows accepted");
+        end
+        row_select = '0;
+        row_select[ROWS-1] = 1;
+        advance(10000);
+        if (valid != '1) $fatal(1, "Missing last column");
+        for (int k = 0; k < CHANNELS-1; k++) check_v(sf_out[k], @dark_v@, 0.001);
+        check_v(sf_out[CHANNELS-1], @raw1@, 0.001);
+        dut.expose(ROWS-1, COLS-1, 3.0, 8.0);
+        advance(500);
+        if (!(sf_out[CHANNELS-1] > @raw25@ && sf_out[CHANNELS-1] < @raw1@))
+            $fatal(1, "Expected partial settling");
+        advance(9500);
+        check_v(sf_out[CHANNELS-1], @raw25@, 0.001);
+        dut.inject_fc(ROWS-1, COLS-1, 15.0);
+        advance(10000);
+        check_v(sf_out[CHANNELS-1], @raw40@, 0.001);
+
+        col_select[COLS-WIDTH] = 1;
+        advance(100);
+        if (valid[CHANNELS-1]) $fatal(1, "Multiple columns accepted");
+        col_select[COLS-WIDTH] = 0;
+        // A reset in another column must not gate the raw output.
+        col_reset[COLS-WIDTH+(WIDTH > 2 ? 1 : 0)] = 1;
+        advance(10000);
+        if (!valid[CHANNELS-1]) $fatal(1, "Unrelated reset blocked readout");
+        check_v(sf_out[CHANNELS-1], @raw40@, 0.001);
+        col_reset[COLS-1] = 1;
+        advance(100);
+        if (valid[CHANNELS-1]) $fatal(1, "Selected column in reset");
+        col_reset = '0;
+        advance(10000);
+        check_v(sf_out[CHANNELS-1], @dark_v@, 0.001);
+        $display("PASS @NAME@ RNM %0dx%0d, %0d channels", ROWS, COLS, CHANNELS);
+        $finish;
+    end
+endmodule
