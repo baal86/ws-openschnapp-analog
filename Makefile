@@ -37,14 +37,8 @@ lib:
 prepare:
 	$(GEN)
 
-gds lvs drc: prepare
+gds lvs drc klayout_drc magic:
 	$(GEN) --eda $@
-
-klayout_drc: gds
-	$(GEN) --eda $@
-
-magic:
-	$(GEN) --eda magic
 
 clean:
 	@if [ -d "$(BUILD_DIR)" ]; then \

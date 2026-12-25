@@ -7,6 +7,11 @@ from .model import Macro, Placement, Port, Access
 
 
 def compile_sensor(c):
+    return column_layout(c, buffered=True)
+
+
+def column_layout(c, *, buffered):
+    """Both variants share a frame, control buses and column switches."""
     px, py = c.pitch
     x, y, outputs = c.segment_columns, c.rows, c.outputs
     cells = c.cells
@@ -26,12 +31,14 @@ def compile_sensor(c):
     require("column_switch_first", (px, sh))
     require("bottom_right", (rw, bh))
     require("bottom_left", (lw, bh))
-    for role in ("current_source", "dummy", "sigproc"):
-        require(role, (cells[role].size[0], th))
-    # Dummy control signals must abut the second column switch.
     require("current_source", (px, th))
-    require("dummy", (px, th))
-    used = sum(cells[r].size[0] for r in ("current_source", "dummy", "sigproc"))
+    used = px
+    if buffered:
+        # Dummy control signals must abut the second column switch.
+        require("dummy", (px, th))
+        sig_width = cells["sigproc"].size[0]
+        require("sigproc", (sig_width, th))
+        used += px + sig_width
     remain = x * px - used
     if x < 2 or remain < 0 or remain % tw:
         raise ValueError("Readout segment too narrow or remainder not tileable by top filler")
@@ -58,8 +65,10 @@ def compile_sensor(c):
         input_bus("col_select", c.columns, "col_bus", y),
         input_bus("row_select", y, "row_bus", c.columns),
         Port("sf_out", outputs, "inout", bus_type="out_bus"),
-        Port("buf_out", outputs, "inout", bus_type="out_bus"),
     ])
+    if buffered:
+        macro.ports.append(Port("buf_out", outputs, "inout", bus_type="out_bus"))
+
     def place(role, name, x0, y0, **kwargs):
         p = Placement(cells[role], name, x0, y0, **kwargs)
         macro.placements.append(p)
@@ -83,10 +92,11 @@ def compile_sensor(c):
         place("column_switch_first", f"column_switch_first_{o}", ox, height)
         place("column_switch", f"column_switch_array_{o}", ox+px, height, nx=x-1, dx=px, ix=1, array=True)
         current = place("current_source", f"current_source_{o}", ox, top_y)
-        dummy = place("dummy", f"dummy_pixel_{o}", ox+current.cell.size[0], top_y)
-        sigproc = place("sigproc", f"sigproc_{o}", dummy.x+dummy.cell.size[0], top_y)
         macro.label(f"sf_out[{o}]", current.access("sf_out"))
-        macro.label(f"buf_out[{o}]", sigproc.access("buf_out"))
+        if buffered:
+            dummy = place("dummy", f"dummy_pixel_{o}", ox+px, top_y)
+            sigproc = place("sigproc", f"sigproc_{o}", dummy.x+px, top_y)
+            macro.label(f"buf_out[{o}]", sigproc.access("buf_out"))
         if remain:
             # Array index is a name, not a physical distance.
             place("top", f"frame_top_array_{o}", ox+used, top_y, nx=remain//tw,
@@ -121,13 +131,24 @@ def connections(c):
         yield "sigproc", f"sigproc_{o}", dict(v, REF=dummy, SIG=sf, OUTP=f"buf_out[{o}]")
         yield "current_source", f"current_source_{o}", dict(v, src_a=sf, src_b=dummy)
         yield "dummy", f"dummy_pixel_{o}", dict(v, dummy=dummy, signal=sf, col_reset=f"col_reset[{b+1}]", col_select=f"col_select[{b+1}]")
-        for i in range(x):
-            for j in range(c.rows):
-                yield "pixel", f"pixel_{o}_{i}_{j}", dict(v, col_reset=f"col_reset[{b+i}]", row_select=f"row_select[{j}]", col=f"col[{b+i}]", col_select=f"col_select[{b+i}]")
-        for i in range(x):
-            role = "column_switch" if i else "column_switch_first"
-            name = f"column_switch_{o}_{i}" if i else f"column_switch_first_{o}"
-            yield role, name, dict(v, bus=sf, col=f"col[{b+i}]", col_select=f"col_select[{b+i}]", col_reset=f"col_reset[{b+i}]")
+        yield from segment_connections(c, o, sf, v)
+
+
+def segment_connections(c, o, sf, supplies):
+    """Emit the shared pixels and switches in structural netlist order."""
+    width = c.segment_columns
+    for i in range(width):
+        k = o * width + i
+        for j in range(c.rows):
+            yield "pixel", f"pixel_{o}_{i}_{j}", dict(
+                supplies, col_reset=f"col_reset[{k}]", row_select=f"row_select[{j}]",
+                col=f"col[{k}]", col_select=f"col_select[{k}]")
+    for i in range(width):
+        k = o * width + i
+        role = "column_switch" if i else "column_switch_first"
+        name = f"column_switch_{o}_{i}" if i else f"column_switch_first_{o}"
+        yield role, name, dict(supplies, bus=sf, col=f"col[{k}]",
+                               col_select=f"col_select[{k}]", col_reset=f"col_reset[{k}]")
 
 
 def rnm(m):
