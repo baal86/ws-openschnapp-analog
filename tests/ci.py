@@ -1,7 +1,10 @@
 """Analog CI checks. Run from the repository root."""
 from collections import Counter
 from pathlib import Path
+from contextlib import contextmanager
 import json
+import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -36,9 +39,21 @@ def klayout(report, top, log):
             "KLayout run incomplete or marker count disagrees with report")
 
 
-def detector(config):
+@contextmanager
+def detector_build():
     with tempfile.TemporaryDirectory() as tmp:
         build = Path(tmp)
+        try:
+            yield build
+        finally:
+            if reports := os.getenv("CI_REPORT_DIR"):
+                for pattern in ("mag/*.lvs.report", "gds/*.lyrdb"):
+                    for report in build.glob(pattern):
+                        shutil.copy2(report, reports)
+
+
+def detector(config):
+    with detector_build() as build:
         cmd = ["make", f"CONFIG={config}", f"BUILD_DIR={build}"]
         subprocess.run([*cmd, "test-rnm", "lvs"], check=True)
         top = json.loads((build / "manifest.json").read_text())["config"]["name"]
@@ -53,13 +68,14 @@ def detector(config):
         klayout(build / "gds" / f"{top}.lyrdb", top, log)
 
 
-def measurements(family):
+def measurements(family, view="both"):
     import pandas as pd
     import numpy as np
     projects = list((family / "sim").glob("*/project.toml"))
     require(projects, f"No verification projects in {family}")
+    views = ("schematic", "parax") if view == "both" else (view,)
     for project in projects:
-        for view in ("schematic", "parax"):
+        for view in views:
             path, = (project.parent / "store/invocations").glob(f"*_{view}_run/results.parquet")
             rows = pd.read_parquet(path)
             require(len(rows) and (rows.status == "ok").all() and np.isfinite(rows.value).all(),
@@ -68,8 +84,10 @@ def measurements(family):
 
 
 def verify(family):
-    subprocess.run(["make", "-C", family, "verify", "VIEW=both"], check=True)
-    measurements(family)
+    view = os.getenv("CI_VIEW", "both")
+    require(view in ("schematic", "parax", "both"), f"Invalid view: {view}")
+    subprocess.run(["make", "-C", family, "verify", f"VIEW={view}"], check=True)
+    measurements(family, view)
 
 
 def fingerprints(payload, family):

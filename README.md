@@ -391,8 +391,15 @@ new family. PDK upgrades should use a fresh build directory (or clean first).
 
 ## Analog CI
 
-Pushes and pull requests run one job per family and one per detector in
+Pushes to `main` and all pull requests run separate schematic and parax jobs per family
+and one job per detector in
 `tests/detectors/`. Each family needs a config for each column topology.
+The parax job checks calibration even if verification fails after setup.
+New runs supersede older runs on the same PR or main ref. Each matrix job
+uploads available logs and reports for seven days, even on failure. Family
+artifacts include scorecards and plots. Detector artifacts include RNM and
+Magic output in `detector.log`, the LVS report and the KLayout marker database.
+
 The workflow uses this repository’s own Nix flake and lockfile. Run `nix develop`
 from the repository root to enter the same shell. CI enables the pinned GF180MCU D
 PDK with Ciel and requires no parent checkout or private cache.
