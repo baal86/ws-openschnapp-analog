@@ -393,7 +393,9 @@ new family. PDK upgrades should use a fresh build directory (or clean first).
 
 Pushes and pull requests run one job per family and one per detector in
 `tests/detectors/`. Each family needs a config for each column topology.
-The workflow uses the pinned chip project's Nix shell and GF180MCU D PDK.
+The workflow uses this repository’s own Nix flake and lockfile. Run `nix develop`
+from the repository root to enter the same shell. CI enables the pinned GF180MCU D
+PDK with Ciel and requires no parent checkout or private cache.
 Run these checks from a clean checkout in that environment:
 
 ```sh

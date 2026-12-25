@@ -30,7 +30,6 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.discover.outputs.matrix) }}
     env:
-      CHIP: github:baal86/ws-openschnapp-1x1/b78a046053cc24754eb41241b6736a9cacba4c13
       CASE_PATH: ${{ matrix.path }}
     steps:
       - uses: AdityaGarg8/remove-unwanted-software@v5
@@ -43,21 +42,23 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: baal86/ws-openschnapp-1x1/.github/actions/setup_nix@b78a046053cc24754eb41241b6736a9cacba4c13
+      - uses: DeterminateSystems/nix-installer-action@c8249a3f7a40404c74628cf4686960563414c544
         with:
-          nix_cache_domain: ${{ vars.NIX_CACHE }}
-          nix_public_key: ${{ vars.NIX_PUBLIC_KEY }}
-      - name: Enter chip toolchain and enable GF180MCU D
+          determinate: false
+          extra-conf: |
+            extra-substituters = https://nix-cache.fossi-foundation.org
+            extra-trusted-public-keys = nix-cache.fossi-foundation.org:3+K59iFwXqKsL7BNu6Guy0v+uTlwsxYQxjspXzqLYQs=
+      - name: Enter analog toolchain and enable GF180MCU D
         id: pdk
         run: |
-          nix develop --accept-flake-config "$CHIP" --command bash -ec '
+          nix develop --accept-flake-config . --command bash -ec '
             ciel enable 2fdf40d5736413bb321c31418462aefc17b919b8 --pdk-root "$PDK_ROOT" --pdk gf180mcuD --include-libraries all'
       - name: Full verification in both views
         if: matrix.kind == 'family'
-        run: nix develop --accept-flake-config "$CHIP" --command python tests/ci.py verify "$CASE_PATH"
+        run: nix develop --accept-flake-config . --command python tests/ci.py verify "$CASE_PATH"
       - name: Compare fresh calibration with committed YAML
         if: matrix.kind == 'family' && !cancelled() && steps.pdk.outcome == 'success'
-        run: nix develop --accept-flake-config "$CHIP" --command python tests/ci.py calibrate "$CASE_PATH"
+        run: nix develop --accept-flake-config . --command python tests/ci.py calibrate "$CASE_PATH"
       - name: RNM, LVS, Magic and KLayout DRC
         if: matrix.kind == 'detector'
-        run: nix develop --accept-flake-config "$CHIP" --command python tests/ci.py detector "$CASE_PATH"
+        run: nix develop --accept-flake-config . --command python tests/ci.py detector "$CASE_PATH"
