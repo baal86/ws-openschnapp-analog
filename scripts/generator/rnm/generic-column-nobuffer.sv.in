@@ -1,0 +1,9 @@
+// Simulation only. Outputs follow controls and deposited charge in simulation time.
+`timescale 1ns/1ps
+module @NAME@_rnm (
+    input logic [@ROWS@-1:0] row_select,
+    input logic [@COLS@-1:0] col_select, col_reset,
+    output real sf_out [@OUTPUTS@]
+);
+@FOLLOWER@
+endmodule

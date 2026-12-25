@@ -1,0 +1,111 @@
+    localparam int ROWS = @ROWS@, COLS = @COLS@, CHANNELS = @OUTPUTS@;
+    localparam int WIDTH = COLS / CHANNELS;
+    localparam real DARK = @dark_v@;
+    real charge_fc [COLS][ROWS];
+    real goal [CHANNELS];
+    int col [CHANNELS];
+    bit selected [CHANNELS];
+    bit moving;
+    event injected, refresh;
+
+    task automatic inject_fc(input int row, col, input real amount);
+        if (row < 0 || row >= ROWS || col < 0 || col >= COLS || amount < 0)
+            $fatal(1, "Invalid charge injection");
+        if (!col_reset[col]) begin
+            charge_fc[col][row] = charge_fc[col][row] + amount;
+            -> injected;
+        end
+    endtask
+
+    // Explicit exposure increment. 1 nA for 1 us deposits 1 fC.
+    task automatic expose(input int row, col, input real current_na, duration_us);
+        if (current_na < 0 || duration_us < 0) $fatal(1, "Invalid exposure");
+        inject_fc(row, col, current_na * duration_us);
+    endtask
+
+    // Nominal selected bus fit. Clamp outside the characterized charge range.
+    function automatic real follower(input real charge);
+        real q;
+        q = charge > @max_fc@ ? @max_fc@ : charge;
+        return DARK - @drop_v_fc@*q + @curve_v_fc2@*q*q;
+    endfunction
+
+    // Slew at constant rate until the remaining error fits a one-pole tail.
+    function automatic real settle(input real old_v, target, dt_us);
+        real delta, error_v, linear_us;
+        localparam real RATE = @rate_v_us@, TAU = @tau_us@;
+        delta = old_v - target;
+        error_v = delta < 0 ? -delta : delta;
+        linear_us = error_v > RATE*TAU ? error_v/RATE - TAU : 0.0;
+        if (dt_us < linear_us)
+            error_v = error_v - RATE*dt_us;
+        else
+            error_v = (error_v - RATE*linear_us) * $exp(-(dt_us-linear_us)/TAU);
+        return target + (delta < 0 ? -error_v : error_v);
+    endfunction
+
+    // Only schedule output refreshes during settling. Control changes and
+    // charge injections wake the model independently, even between refreshes.
+    initial forever begin
+        wait (moving);
+        #5ns;
+        -> refresh;
+    end
+
+    initial begin
+        realtime last_ns;
+        real dt_us, error_v;
+        logic [COLS-1:0] reset_before, cols_before;
+        logic [ROWS-1:0] rows_before;
+        int row, base;
+
+        last_ns = $realtime;
+        reset_before = '0;
+        for (int ch = 0; ch < CHANNELS; ch++) begin
+            goal[ch] = DARK;
+            sf_out[ch] = DARK;
+        end
+        forever begin
+            if (col_reset != reset_before) begin
+                for (int c = 0; c < COLS; c++)
+                    if (col_reset[c] && !reset_before[c])
+                        for (int r = 0; r < ROWS; r++) charge_fc[c][r] = 0.0;
+                reset_before = col_reset;
+            end
+
+            // Decode only on selection changes, never scan pixels on a timer.
+            if (row_select !== rows_before || col_select !== cols_before) begin
+                rows_before = row_select;
+                cols_before = col_select;
+                row = 0;
+                for (int r = 0; r < ROWS; r++) if (row_select[r]) row = r;
+                for (int ch = 0; ch < CHANNELS; ch++) begin
+                    base = ch * WIDTH;
+                    col[ch] = base;
+                    for (int i = 0; i < WIDTH; i++)
+                        if (col_select[base+i]) col[ch] = base+i;
+                    selected[ch] = $onehot(row_select) && $onehot(col_select[base +: WIDTH]);
+                end
+            end
+
+            dt_us = ($realtime - last_ns) / 1000.0;
+            last_ns = $realtime;
+            moving = 0;
+            for (int ch = 0; ch < CHANNELS; ch++) begin
+                if (!selected[ch] || col_reset[col[ch]]) begin
+                    sf_out[ch] = DARK;
+                    goal[ch] = DARK;
+                end else begin
+                    // Elapsed time belongs to the previous target.
+                    sf_out[ch] = settle(sf_out[ch], goal[ch], dt_us);
+                    goal[ch] = follower(charge_fc[col[ch]][row]);
+                    error_v = goal[ch] - sf_out[ch];
+                    if (error_v > 1e-6 || error_v < -1e-6)
+                        moving = 1;
+                    else
+                        sf_out[ch] = goal[ch];
+                end
+            end
+            @(row_select or col_select or col_reset or injected or refresh);
+        end
+    end
