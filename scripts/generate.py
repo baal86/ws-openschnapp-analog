@@ -75,15 +75,26 @@ def stage(c, output):
             shutil.copymode(src, dest)
 
 
-def family_make(c, target, env=None, project=None):
-    """Run the selected family's shared leaf-IP rules."""
-    env = dict(os.environ if env is None else env)
-    if env.get("PDK") and env["PDK"] != c.technology.pdk:
+def pdk_environment(tech, *, required=False):
+    env = os.environ.copy()
+    if env.get("PDK") and env["PDK"] != tech.pdk:
         raise ValueError("PDK environment disagrees with selected technology")
-    env["PDK"] = c.technology.pdk
-    if env.get("PDK_ROOT"):
-        env["PDK_ROOT"] = str(Path(env["PDK_ROOT"]).resolve())
-        env["ARRAY_MAGICRC"] = str(Path(env["PDK_ROOT"]) / c.technology.magicrc)
+    env["PDK"] = tech.pdk
+    if not env.get("PDK_ROOT"):
+        if required:
+            raise ValueError("Set PDK_ROOT to the installed PDK root")
+        return env
+    root = Path(env["PDK_ROOT"]).resolve()
+    env["PDK_ROOT"] = str(root)
+    env["ARRAY_MAGICRC"] = str(root / tech.magicrc)
+    env["ARRAY_NETGEN_SETUP"] = str(root / tech.netgen_setup)
+    env["ARRAY_KLAYOUT_DRC"] = str(root / tech.klayout_drc) if tech.klayout_drc else ""
+    if tech.klayout_layer_props:
+        env["ARRAY_KLAYOUT_LAYER_PROPS"] = str(root / tech.klayout_layer_props)
+    return env
+
+
+def family_make(c, target, env, project=None):
     command = [os.environ.get("MAKE", "make"), "-C", str(c.family_dir),
                f"PDK={c.technology.pdk}", f"SCHEMATIC_DIR={c.schematic_dir}",
                f"LAYOUT_DIR={c.layout_dir}"]
@@ -153,35 +164,32 @@ def main(argv=None):
     parser.add_argument("--project-name", help="Select a family layout cell instead of generating the array")
     parser.add_argument("--technology", help="Select a technology directly for leaf-cell work")
     parser.add_argument("--family", help="Select an IP family directly for leaf-cell work")
-    parser.add_argument("--eda", choices=["gds","lvs","gdslvs","drc","magic","klayout_drc","gds2png"])
+    parser.add_argument("--eda", choices=["gds", "lvs", "gdslvs", "drc", "magic", "klayout_drc", "gds2png"])
     parser.add_argument("--family-target", choices=["lvs-netlists", "parax", "rnm-calibrate", "verify", "verify-plan", "verify-view", "sim-netlist", "clean-family"])
     args = parser.parse_args(argv)
     try:
+        project = identifier(args.project_name) if args.project_name else None
+        if args.technology or args.family:
+            if not (args.technology and args.family):
+                raise ValueError("Select both --technology and --family")
+            if not (project or args.family_target):
+                raise ValueError("Direct family selection requires --project-name")
+            c, _ = load_family(args.technology, args.family, args.technology_root)
+        elif args.family_target:
+            # Standalone verification needs only the family selectors.
+            config = (read_yaml(args.config) if args.config.exists() or args.config != Path("config.yaml")
+                      else {"technology": "gf180mcuD", "family": "nd2ps_15um"})
+            c, _ = load_family(config["technology"], config["family"], args.technology_root)
+        else:
+            c = load_config(args.config, args.technology_root)
+            project = project or c.name
+
         if args.family_target:
             target = {"lvs-netlists": "lvs", "clean-family": "clean"}.get(args.family_target, args.family_target)
-            if args.technology or args.family:
-                if not (args.technology and args.family):
-                    raise ValueError("Select both --technology and --family")
-                c, _ = load_family(args.technology, args.family, args.technology_root)
-            elif args.config.is_file() or args.config != Path("config.yaml"):
-                config = read_yaml(args.config)
-                c, _ = load_family(config["technology"], config["family"], args.technology_root)
-            else:
-                # Preserve the existing standalone verification defaults.
-                c, _ = load_family("gf180mcuD", "nd2ps_15um", args.technology_root)
-            family_make(c, target, project=identifier(args.project_name) if args.project_name else None)
+            family_make(c, target, pdk_environment(c.technology), project)
             return
-        direct = bool(args.technology or args.family)
-        if direct:
-            if not (args.technology and args.family and args.project_name):
-                raise ValueError("Direct family selection requires --technology, --family and --project-name")
-            c, _ = load_family(args.technology,args.family,args.technology_root)
-            project = identifier(args.project_name)
-            leaf = True
-        else:
-            c = load_config(args.config,args.technology_root)
-            project = identifier(args.project_name) if args.project_name else c.name
-            leaf = project != c.name
+
+        leaf = project != getattr(c, "name", None)
         if not leaf:
             if not isinstance(c.topology, str) or c.topology not in TOPOLOGIES:
                 raise ValueError(f"Unknown topology {c.topology!r}. Choose from {', '.join(TOPOLOGIES)}")
@@ -189,65 +197,30 @@ def main(argv=None):
         if leaf and not (c.layout_dir / f"{project}.mag").is_file():
             raise ValueError(f"No layout cell {project!r} in {c.layout_dir}")
         output = args.output.resolve()
-        if not (leaf and args.eda == "magic"):
-            check_build(c, project, leaf, output)
-        if args.eda:
-            env = dict(os.environ)
-            if env.get("PDK") and env["PDK"] != c.technology.pdk:
-                raise ValueError("PDK environment disagrees with selected technology")
-            env["PDK"] = c.technology.pdk
-            if not env.get("PDK_ROOT"):
-                raise ValueError("Set PDK_ROOT to the installed PDK root")
-            env["PDK_ROOT"] = str(Path(env["PDK_ROOT"]).resolve())
-            if not Path(env["PDK_ROOT"]).is_dir():
-                raise ValueError(f"PDK_ROOT is not a directory: {env['PDK_ROOT']}")
-            env["ARRAY_MAGICRC"] = str(Path(env["PDK_ROOT"]) / c.technology.magicrc)
-            env["ARRAY_NETGEN_SETUP"] = str(Path(env["PDK_ROOT"]) / c.technology.netgen_setup)
-            if args.eda in ("klayout_drc", "gds2png"):
-                key, path = (("ARRAY_KLAYOUT_DRC", c.technology.klayout_drc)
-                             if args.eda == "klayout_drc" else
-                             ("ARRAY_KLAYOUT_LAYER_PROPS", c.technology.klayout_layer_props))
-                if not path:
-                    raise ValueError(f"Technology does not define the KLayout asset for {args.eda}")
-                asset = Path(env["PDK_ROOT"]) / path
-                if not asset.is_file():
-                    raise ValueError(f"Missing KLayout asset: {asset}")
-                env[key] = str(asset)
-                if not shutil.which("klayout"):
-                    raise ValueError("KLayout is not installed")
-            if not shutil.which("magic"):
-                raise ValueError("Magic is not installed; enter the wafer.space Nix shell")
-            if args.eda in ("lvs","gdslvs") and not shutil.which("netgen"):
-                raise ValueError("Netgen is not installed; enter the wafer.space Nix shell")
-            if not Path(env["ARRAY_MAGICRC"]).is_file():
-                raise ValueError(f"Missing PDK Magic startup: {env['ARRAY_MAGICRC']}")
-            if args.eda in ("lvs","gdslvs") and not Path(env["ARRAY_NETGEN_SETUP"]).is_file():
-                raise ValueError(f"Missing PDK Netgen setup: {env['ARRAY_NETGEN_SETUP']}")
-            if args.eda == "magic":
-                if leaf:
-                    # Edit the authoritative source cell, never a staged copy.
-                    directory = c.layout_dir
-                else:
-                    # The array is generated IP; open its build copy.
-                    generate(c, topology, output, args.views)
-                    directory = output / "mag"
-                if not (directory / ".magicrc").is_file():
-                    raise ValueError(f"Missing family Magic startup file: {directory / '.magicrc'}")
-                subprocess.run(["magic","-d","CAIRO","-rcfile",".magicrc",f"{project}.mag"],
-                               cwd=directory,env=env,check=True)
-            else:
-                if not (output / "mag" / f"{project}.mag").is_file():
-                    raise ValueError(f"Layout {project!r} is not staged; prepare the build first")
-                if args.eda == "lvs":
-                    stage_lvs(c, output, env)
-                subprocess.run([os.environ.get("MAKE","make"),"-C",str(output/"mag"),
-                                f"PROJECT_NAME={project}",args.eda],env=env,check=True)
-        elif leaf:
+        if leaf and args.eda == "magic":
+            # The editor opens the source cell. All other targets use build copies.
+            env = pdk_environment(c.technology, required=True)
+            for path in (c.layout_dir / ".magicrc", Path(env["ARRAY_MAGICRC"])):
+                if not path.is_file():
+                    raise ValueError(f"Missing Magic startup: {path}")
+            subprocess.run(["magic", "-d", "CAIRO", "-rcfile", ".magicrc", f"{project}.mag"],
+                           cwd=c.layout_dir, env=env, check=True)
+            return
+
+        check_build(c, project, leaf, output)
+        if leaf:
             if "mag" not in args.views:
                 raise ValueError("Verilog and Liberty generation are only supported for the array macro")
-            stage(c,output)
+            stage(c, output)
         else:
             generate(c, topology, output, args.views)
+
+        if args.eda:
+            env = pdk_environment(c.technology, required=True)
+            if args.eda == "lvs":
+                stage_lvs(c, output, env)
+            subprocess.run([os.environ.get("MAKE", "make"), "-C", output / "mag",
+                            f"PROJECT_NAME={project}", args.eda], env=env, check=True)
     except (ValueError, KeyError, OSError, yaml.YAMLError, subprocess.CalledProcessError) as exc:
         parser.exit(1,f"generation failed: {exc}\n")
 
