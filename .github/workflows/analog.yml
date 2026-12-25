@@ -15,7 +15,8 @@ jobs:
   discover:
     runs-on: ubuntu-24.04
     outputs:
-      matrix: ${{ steps.plan.outputs.matrix }}
+      families: ${{ steps.plan.outputs.families }}
+      detectors: ${{ steps.plan.outputs.detectors }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -24,19 +25,24 @@ jobs:
         shell: bash
         run: |
           shopt -s failglob
-          matrix=$(printf '%s\n' technologies/*/*/family.yaml tests/detectors/*.yaml |
-            jq -Rsc 'split("\n") | map(select(length > 0) |
-              if startswith("technologies/") then {kind:"family", path:rtrimstr("/family.yaml")}
-              else {kind:"detector", path:.} end | .artifact = (.path | gsub("/"; "-"))) | {include:.}')
-          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          emit_matrix() {
+            local key=$1 matrix
+            shift
+            matrix=$(printf '%s\n' "$@" | jq -Rsc 'split("\n") | map(select(length > 0) |
+              {path: ., artifact: gsub("/"; "-")}) | {include: .}')
+            echo "$key=$matrix" >> "$GITHUB_OUTPUT"
+          }
+          families=(technologies/*/*/family.yaml)
+          emit_matrix families "${families[@]%/family.yaml}"
+          emit_matrix detectors tests/detectors/*.yaml
 
-  analog:
+  verify-family:
     needs: discover
     runs-on: ubuntu-24.04
-    name: ${{ matrix.path }}
+    name: verify-family - ${{ matrix.path }}
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(needs.discover.outputs.matrix) }}
+      matrix: ${{ fromJSON(needs.discover.outputs.families) }}
     env:
       CI_REPORT_DIR: ci-reports
       CASE_PATH: ${{ matrix.path }}
@@ -44,33 +50,48 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: DeterminateSystems/nix-installer-action@c8249a3f7a40404c74628cf4686960563414c544
-        with:
-          determinate: false
-          extra-conf: |
-            extra-substituters = https://nix-cache.fossi-foundation.org
-            extra-trusted-public-keys = nix-cache.fossi-foundation.org:3+K59iFwXqKsL7BNu6Guy0v+uTlwsxYQxjspXzqLYQs=
-      - name: Prepare reports
-        run: mkdir "$CI_REPORT_DIR"
-      - name: Enter analog toolchain and enable GF180MCU D
-        id: pdk
-        run: |
-          nix develop --accept-flake-config . --command bash -ec '
-            ciel enable 2fdf40d5736413bb321c31418462aefc17b919b8 --pdk-root "$PDK_ROOT" --pdk gf180mcuD --include-libraries all'
+      - uses: ./.github/actions/setup-analog
+        id: setup
       - name: Full verification in both views
-        if: matrix.kind == 'family'
         shell: bash
         run: |
           nix develop --accept-flake-config . --command python -u tests/ci.py verify "$CASE_PATH" 2>&1 |
             tee "$CI_REPORT_DIR/verify.log"
       - name: Compare fresh calibration with committed YAML
-        if: matrix.kind == 'family' && !cancelled() && steps.pdk.outcome == 'success'
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         shell: bash
         run: |
           nix develop --accept-flake-config . --command python -u tests/ci.py calibrate "$CASE_PATH" 2>&1 |
             tee "$CI_REPORT_DIR/calibrate.log"
+      - name: Upload diagnostic reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports-${{ matrix.artifact }}
+          retention-days: 7
+          if-no-files-found: warn
+          path: |
+            ci-reports/*.log
+            ${{ matrix.path }}/sim/*/store/invocations/*/scorecard.md
+            ${{ matrix.path }}/sim/*/store/invocations/*/scorecard.yaml
+            ${{ matrix.path }}/sim/*/store/invocations/*/assets/*.png
+
+  verify-detector:
+    needs: discover
+    runs-on: ubuntu-24.04
+    name: verify-detector - ${{ matrix.path }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.discover.outputs.detectors) }}
+    env:
+      CI_REPORT_DIR: ci-reports
+      CASE_PATH: ${{ matrix.path }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-analog
       - name: RNM, LVS, Magic and KLayout DRC
-        if: matrix.kind == 'detector'
         shell: bash
         run: |
           nix develop --accept-flake-config . --command python -u tests/ci.py detector "$CASE_PATH" 2>&1 |
@@ -86,6 +107,3 @@ jobs:
             ci-reports/*.log
             ci-reports/*.lvs.report
             ci-reports/*.lyrdb
-            technologies/*/*/sim/*/store/invocations/*/scorecard.md
-            technologies/*/*/sim/*/store/invocations/*/scorecard.yaml
-            technologies/*/*/sim/*/store/invocations/*/assets/*.png
