@@ -10,8 +10,7 @@ module tb;
     real sf_out [CHANNELS];
     @NAME@_rnm dut (.*);
 
-    task automatic advance(input time duration_ns);
-        #(duration_ns);
+    task automatic pulse_step();
         step = 1;
         #1ps;
         step = 0;
@@ -27,14 +26,14 @@ module tb;
         row_select = '0;
         col_select = '0;
         col_reset = '1;
-        advance(20000);
+        #20000ns pulse_step();
         col_reset = '0;
-        advance(10000);
+        #10000ns pulse_step();
         if (valid != '0) $fatal(1, "Idle marked valid");
 
         row_select[0] = 1;
         for (int k = 0; k < CHANNELS; k++) col_select[k*WIDTH] = 1;
-        advance(10000);
+        #10000ns pulse_step();
         if (valid != '1) $fatal(1, "Missing channel");
         for (int k = 0; k < CHANNELS; k++) begin
             check_v(sf_out[k], @dark_v@, 0.001);
@@ -42,47 +41,47 @@ module tb;
 
         // Distinguish the last pixel of the last segment from all others.
         dut.inject_fc(ROWS-1, COLS-1, 1.0);
-        advance(10000);
+        #10000ns pulse_step();
         check_v(sf_out[CHANNELS-1], @dark_v@, 0.001);
         col_select = '0;
         for (int k = 1; k <= CHANNELS; k++) col_select[k*WIDTH-1] = 1;
         if (ROWS > 1) begin
-            advance(10000);
+            #10000ns pulse_step();
             check_v(sf_out[CHANNELS-1], @dark_v@, 0.001);
             row_select = '1;
-            advance(100);
+            #100ns pulse_step();
             if (valid != '0) $fatal(1, "Multiple rows accepted");
         end
         row_select = '0;
         row_select[ROWS-1] = 1;
-        advance(10000);
+        #10000ns pulse_step();
         if (valid != '1) $fatal(1, "Missing last column");
         for (int k = 0; k < CHANNELS-1; k++) check_v(sf_out[k], @dark_v@, 0.001);
         check_v(sf_out[CHANNELS-1], @raw1@, 0.001);
         dut.expose(ROWS-1, COLS-1, 3.0, 8.0);
-        advance(500);
+        #500ns pulse_step();
         if (!(sf_out[CHANNELS-1] > @raw25@ && sf_out[CHANNELS-1] < @raw1@))
             $fatal(1, "Expected partial settling");
-        advance(9500);
+        #9500ns pulse_step();
         check_v(sf_out[CHANNELS-1], @raw25@, 0.001);
         dut.inject_fc(ROWS-1, COLS-1, 15.0);
-        advance(10000);
+        #10000ns pulse_step();
         check_v(sf_out[CHANNELS-1], @raw40@, 0.001);
 
         col_select[COLS-WIDTH] = 1;
-        advance(100);
+        #100ns pulse_step();
         if (valid[CHANNELS-1]) $fatal(1, "Multiple columns accepted");
         col_select[COLS-WIDTH] = 0;
         // A reset in another column must not gate the raw output.
         col_reset[COLS-WIDTH+(WIDTH > 2 ? 1 : 0)] = 1;
-        advance(10000);
+        #10000ns pulse_step();
         if (!valid[CHANNELS-1]) $fatal(1, "Unrelated reset blocked readout");
         check_v(sf_out[CHANNELS-1], @raw40@, 0.001);
         col_reset[COLS-1] = 1;
-        advance(100);
+        #100ns pulse_step();
         if (valid[CHANNELS-1]) $fatal(1, "Selected column in reset");
         col_reset = '0;
-        advance(10000);
+        #10000ns pulse_step();
         check_v(sf_out[CHANNELS-1], @dark_v@, 0.001);
         $display("PASS @NAME@ RNM %0dx%0d, %0d channels", ROWS, COLS, CHANNELS);
         $finish;

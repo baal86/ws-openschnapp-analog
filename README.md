@@ -388,3 +388,29 @@ make drc CONFIG=config.example.yaml BUILD_DIR=build/verification
 Do not treat software regression checks as physical sign-off. Check Magic
 DRC feedback, macro and GDS LVS reports, and per-cell / abutment DRC for any
 new family. PDK upgrades should use a fresh build directory (or clean first).
+
+## Analog CI
+
+Pushes and pull requests run one job per family and one per detector in
+`tests/detectors/`. Each family needs a config for each column topology.
+The workflow uses this repository’s own Nix flake and lockfile. Run `nix develop`
+from the repository root to enter the same shell. CI enables the pinned GF180MCU D
+PDK with Ciel and requires no parent checkout or private cache.
+Run these checks from a clean checkout in that environment:
+
+```sh
+python tests/ci.py verify technologies/gf180mcuD/nd2ps_15um
+python tests/ci.py calibrate technologies/gf180mcuD/nd2ps_15um
+python tests/ci.py detector tests/detectors/buffered.yaml
+python tests/ci.py detector tests/detectors/raw.yaml
+```
+
+Verification requires one fresh result set per DUT and view, including
+finite informative measurements. Calibration validates both artifacts and checks each buffered
+and raw check ID and `inputs_sha256` against HEAD, then restores the original.
+Simulator versions and fitted floats can differ across toolchains. Review differences before updating a fit with `make rnm-calibrate`.
+
+Detector jobs require RNM, unique LVS, Magic DRC and a complete KLayout
+report. Only the exact GF180 metal, poly and COMP density and fill rules
+listed in `tests/ci.py` are exempt. Check density again at die level,
+including the maximum active coverage rule DCF.1d.
