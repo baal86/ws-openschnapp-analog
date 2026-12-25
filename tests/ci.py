@@ -68,13 +68,14 @@ def detector(config):
         klayout(build / "gds" / f"{top}.lyrdb", top, log)
 
 
-def measurements(family):
+def measurements(family, view="both"):
     import pandas as pd
     import numpy as np
     projects = list((family / "sim").glob("*/project.toml"))
     require(projects, f"No verification projects in {family}")
+    views = ("schematic", "parax") if view == "both" else (view,)
     for project in projects:
-        for view in ("schematic", "parax"):
+        for view in views:
             path, = (project.parent / "store/invocations").glob(f"*_{view}_run/results.parquet")
             rows = pd.read_parquet(path)
             require(len(rows) and (rows.status == "ok").all() and np.isfinite(rows.value).all(),
@@ -83,8 +84,10 @@ def measurements(family):
 
 
 def verify(family):
-    subprocess.run(["make", "-C", family, "verify", "VIEW=both"], check=True)
-    measurements(family)
+    view = os.getenv("CI_VIEW", "both")
+    require(view in ("schematic", "parax", "both"), f"Invalid view: {view}")
+    subprocess.run(["make", "-C", family, "verify", f"VIEW={view}"], check=True)
+    measurements(family, view)
 
 
 def fingerprints(payload, family):

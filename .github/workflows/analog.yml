@@ -30,6 +30,9 @@ jobs:
             shift
             matrix=$(printf '%s\n' "$@" | jq -Rsc 'split("\n") | map(select(length > 0) |
               {path: ., artifact: gsub("/"; "-")}) | {include: .}')
+            if [[ $key == families ]]; then
+              matrix=$(jq -c '.include |= map(. + {view: ("schematic", "parax")})' <<< "$matrix")
+            fi
             echo "$key=$matrix" >> "$GITHUB_OUTPUT"
           }
           families=(technologies/*/*/family.yaml)
@@ -39,7 +42,7 @@ jobs:
   verify-family:
     needs: discover
     runs-on: ubuntu-24.04
-    name: verify-family - ${{ matrix.path }}
+    name: verify-family - ${{ matrix.path }} - ${{ matrix.view }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.discover.outputs.families) }}
@@ -52,13 +55,15 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup-analog
         id: setup
-      - name: Full verification in both views
+      - name: Full verification
+        env:
+          CI_VIEW: ${{ matrix.view }}
         shell: bash
         run: |
           nix develop --accept-flake-config . --command python -u tests/ci.py verify "$CASE_PATH" 2>&1 |
             tee "$CI_REPORT_DIR/verify.log"
       - name: Compare fresh calibration with committed YAML
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && matrix.view == 'parax' && steps.setup.outcome == 'success' }}
         shell: bash
         run: |
           nix develop --accept-flake-config . --command python -u tests/ci.py calibrate "$CASE_PATH" 2>&1 |
@@ -67,14 +72,14 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: reports-${{ matrix.artifact }}
+          name: reports-${{ matrix.artifact }}-${{ matrix.view }}
           retention-days: 7
           if-no-files-found: warn
           path: |
             ci-reports/*.log
-            ${{ matrix.path }}/sim/*/store/invocations/*/scorecard.md
-            ${{ matrix.path }}/sim/*/store/invocations/*/scorecard.yaml
-            ${{ matrix.path }}/sim/*/store/invocations/*/assets/*.png
+            ${{ matrix.path }}/sim/*/store/invocations/*_${{ matrix.view }}_run/scorecard.md
+            ${{ matrix.path }}/sim/*/store/invocations/*_${{ matrix.view }}_run/scorecard.yaml
+            ${{ matrix.path }}/sim/*/store/invocations/*_${{ matrix.view }}_run/assets/*.png
 
   verify-detector:
     needs: discover
