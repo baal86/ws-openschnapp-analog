@@ -9,6 +9,8 @@ import xml.etree.ElementTree as ET
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 # GF180MCU D density.rb only. Keep spacing, antenna and other rules mandatory.
 DENSITY = {"DCF.1a", "DCF.1b", "DCF.1d", "PL.8", "MT.3",
            "M1.4", "M2.4", "M3.4", "M4.4", "M5.4"}
@@ -70,16 +72,33 @@ def verify(family):
     measurements(family)
 
 
+def fingerprints(payload, family):
+    from scripts.generator.calibration import validate
+
+    doc = yaml.safe_load(payload)
+    validate(doc, family)
+    result = {}
+    for key in ("buffered", "raw"):
+        require(key in doc and doc[key].get("check"), f"Missing {key} calibration or check")
+        result[key] = (doc[key]["check"], doc[key]["inputs_sha256"])
+    return result
+
+
 def calibrate(family):
     path = family / "rnm.yaml"
     original = path.read_bytes()
+    committed = subprocess.check_output(["git", "show", f"HEAD:{path}"])
+    expected = fingerprints(committed, family)
     previous = path.stat()
     try:
         subprocess.run(["make", "-C", family, "rnm-calibrate"], check=True)
         # The family fitter atomically replaces the file even for an identical fit.
         require(path.stat().st_ino != previous.st_ino and path.stat().st_size,
                 "Calibration was not regenerated")
-        subprocess.run(["git", "diff", "--exit-code", "HEAD", "--", path], check=True)
+        actual = fingerprints(path.read_bytes(), family)
+        for key, value in expected.items():
+            require(actual[key] == value,
+                    f"Stale {key} calibration: committed {value}, fresh {actual[key]}")
     finally:
         if not path.exists() or path.read_bytes() != original:
             path.write_bytes(original)

@@ -404,9 +404,9 @@ python tests/ci.py detector tests/detectors/raw.yaml
 ```
 
 Verification requires one fresh result set per DUT and view, including
-finite informative measurements. Calibration compares the entire fresh
-file against HEAD, including simulator version and provenance, then restores
-the original. Review differences before updating a fit with `make rnm-calibrate`.
+finite informative measurements. Calibration validates both artifacts and checks each buffered
+and raw check ID and `inputs_sha256` against HEAD, then restores the original.
+Simulator versions and fitted floats can differ across toolchains. Review differences before updating a fit with `make rnm-calibrate`.
 
 Detector jobs require RNM, unique LVS, Magic DRC and a complete KLayout
 report. Only the exact GF180 metal, poly and COMP density and fill rules
