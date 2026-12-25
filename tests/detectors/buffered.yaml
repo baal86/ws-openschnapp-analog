@@ -1,0 +1,13 @@
+name: ip_pixel_array
+technology: gf180mcuD
+family: nd2ps_15um
+topology: generic-column
+
+array:
+  rows: 16
+  columns: 48  # total active columns, 24 per video output
+  outputs: 2
+
+layout:
+  rotation: 90
+  row_select_side: right  # left or right, before rotation

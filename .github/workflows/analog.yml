@@ -1,0 +1,63 @@
+name: Analog CI
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  discover:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: plan
+        shell: bash
+        run: |
+          shopt -s failglob
+          matrix=$(printf '%s\n' technologies/*/*/family.yaml tests/detectors/*.yaml |
+            jq -Rsc 'split("\n") | map(select(length > 0) |
+              if startswith("technologies/") then {kind:"family", path:rtrimstr("/family.yaml")}
+              else {kind:"detector", path:.} end) | {include:.}')
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
+  analog:
+    needs: discover
+    runs-on: ubuntu-24.04
+    name: ${{ matrix.path }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.discover.outputs.matrix) }}
+    env:
+      CHIP: github:baal86/ws-openschnapp-1x1/b78a046053cc24754eb41241b6736a9cacba4c13
+      CASE_PATH: ${{ matrix.path }}
+    steps:
+      - uses: AdityaGarg8/remove-unwanted-software@v5
+        with:
+          remove-dotnet: "true"
+          remove-android: "true"
+          remove-haskell: "true"
+          remove-codeql: "true"
+          remove-docker-images: "true"
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: baal86/ws-openschnapp-1x1/.github/actions/setup_nix@b78a046053cc24754eb41241b6736a9cacba4c13
+        with:
+          nix_cache_domain: ${{ vars.NIX_CACHE }}
+          nix_public_key: ${{ vars.NIX_PUBLIC_KEY }}
+      - name: Enter chip toolchain and enable GF180MCU D
+        id: pdk
+        run: |
+          nix develop --accept-flake-config "$CHIP" --command bash -ec '
+            ciel enable 2fdf40d5736413bb321c31418462aefc17b919b8 --pdk-root "$PDK_ROOT" --pdk gf180mcuD --include-libraries all'
+      - name: Full verification in both views
+        if: matrix.kind == 'family'
+        run: nix develop --accept-flake-config "$CHIP" --command python tests/ci.py verify "$CASE_PATH"
+      - name: Compare fresh calibration with committed YAML
+        if: matrix.kind == 'family' && !cancelled() && steps.pdk.outcome == 'success'
+        run: nix develop --accept-flake-config "$CHIP" --command python tests/ci.py calibrate "$CASE_PATH"
+      - name: RNM, LVS, Magic and KLayout DRC
+        if: matrix.kind == 'detector'
+        run: nix develop --accept-flake-config "$CHIP" --command python tests/ci.py detector "$CASE_PATH"
