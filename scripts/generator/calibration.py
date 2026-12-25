@@ -64,8 +64,9 @@ def render_rnm(c, key):
                   max_fc=float(doc["charge_fc"][-1]), **section["parameters"], **section["anchors_v"])
     header = (f"// rnm.yaml SHA256 {hashlib.sha256(payload).hexdigest()}\n"
               f"// Calibration inputs SHA256 {section['inputs_sha256']}\n")
-    prefix = "raw_" if key == "raw" else ""
-    for name, suffix in (("model.sv", "rnm.sv"), ("tb.sv", "rnm_tb.sv")):
-        template = Path(__file__).with_name("rnm") / (prefix + name + ".in")
-        source = re.sub(r"@(\w+)@", lambda m: str(values[m[1]]), template.read_text())
+    templates = Path(__file__).with_name("rnm")
+    follower = (templates / "follower.sv.in").read_text()
+    for tail, suffix in (("", "rnm.sv"), ("_tb", "rnm_tb.sv")):
+        template = (templates / f"{c.topology}{tail}.sv.in").read_text()
+        source = re.sub(r"@(\w+)@", lambda m: str(values[m[1]]), template.replace("@FOLLOWER@", follower))
         yield f"rnm/{c.name}.{suffix}", header + source

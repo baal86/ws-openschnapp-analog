@@ -63,7 +63,7 @@ For downstream LibreLane integration, use the macro artifact paths under
 ## Standalone real-number simulation
 
 With calibration, full array generation writes `rnm/<name>.rnm.sv` and `rnm/<name>.rnm_tb.sv`. Run the
-self-check with Verilator 5 and a C++ toolchain (tested with 5.032).
+self-check with Verilator 5 and a C++ toolchain (tested with 5.032 and 5.054).
 
 ```sh
 make test-rnm CONFIG=config.example.yaml
@@ -74,27 +74,35 @@ verilator --binary --timing --top-module tb ip_pixel_array.rnm.sv ip_pixel_array
 
 Instantiate `<name>_rnm` in a simulation harness. It keeps the logical
 `row_select`, `col_select` and `col_reset` indexing across layout rotations.
-Each channel owns a contiguous group of columns. Read unpacked real
-`sf_out[ch]` and, when present, `buf_out[ch]` in volts only when `valid[ch]` is high.
-This unidirectional interface has no supply pins, electrical loading or
-bidirectional pad resolution. Keep the existing black box for synthesis.
+Each channel owns a contiguous group of columns. Drive the controls and
+read the unpacked real outputs `sf_out[ch]` and, when present, `buf_out[ch]`
+in volts after an ordinary simulation delay. Remove the former `step` and
+`valid` connections from existing harnesses. This simulation interface has
+no supply pins, electrical loading or bidirectional pad resolution. Keep
+the existing black box for synthesis.
 
-1. Start with all column resets high and pulse `step`. An asserted reset
-   clears every pixel in that column. Deassert before adding charge.
-2. Call `dut.inject_fc(row, col, amount)` with zero-based indices or
-   `dut.expose(row, col, current_na, duration_us)`. Positive charge lowers
-   the follower voltage. Exposure adds current × duration immediately,
-   without advancing time. Repeated calls accumulate until reset.
-3. Hold the controls and charge constant for an interval, then pulse
-   `step` high at its **end**. Read after the update, as in the generated
-   testbench. Include a pulse before changing inputs, even during padding.
-   The model updates settling from elapsed simulation time between pulses.
+1. Start with all column resets high. Asserting a reset clears every pixel
+   in that column, including disconnected pixels. Release it before injecting.
+2. Use zero-based indices with `dut.inject_fc(row, col, amount)` or
+   `dut.expose(row, col, current_na, duration_us)`. Both add charge immediately
+   without advancing time. Positive charge lowers the follower voltage.
    For continuous illumination, split exposure into explicit increments.
-4. Select one row and one column per active channel. No selection, multiple
-   selections or reset of the selected or dummy column invalidate that
-   channel. The raw-only topology has no dummy reset. Invalid outputs use dark raw voltage and zero buffered voltage.
-   Each dummy is reset by the segment's second column. Its selected reference
-   is approximated as constant, ignoring column-select feedthrough.
+3. Select one row and one column per active channel. With no selection,
+   multiple selections or the selected column in reset, ignore that channel.
+   The model substitutes the dark raw voltage and zero buffered voltage.
+   Resetting a segment’s second column also resets its dummy, forcing only
+   the buffer to zero if another column is selected. The reference is
+   constant and ignores column-select feedthrough.
+
+The model advances the previous response to the exact time of each control
+or charge change before applying a new target. During settling it refreshes
+the real outputs every 5 ns and snaps to the target within 1 µV. A read can
+therefore lag by up to 5 ns. No periodic clock runs during long idle periods.
+These are simulation approximations, not detector specifications.
+
+The topology-named model and testbench templates in `scripts/generator/rnm/`
+share the follower code in `follower.sv.in`. Generation inlines it, so the
+emitted model needs no additional include files.
 
 ### Experimental raw-only readout
 

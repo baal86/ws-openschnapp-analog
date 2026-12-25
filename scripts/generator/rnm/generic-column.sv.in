@@ -1,0 +1,22 @@
+// Simulation only. Outputs follow controls and deposited charge in simulation time.
+`timescale 1ns/1ps
+module @NAME@_rnm (
+    input logic [@ROWS@-1:0] row_select,
+    input logic [@COLS@-1:0] col_select, col_reset,
+    output real sf_out [@OUTPUTS@], buf_out [@OUTPUTS@]
+);
+@FOLLOWER@
+
+    // Only the buffered path depends on the dummy at local column 1.
+    localparam real REF = @ref_v@;
+    always_comb begin
+        real buffered;
+        for (int ch = 0; ch < CHANNELS; ch++) begin
+            buffered = REF + @gain@*(REF - sf_out[ch]) + (@offset_v@);
+            if (!selected[ch] || col_reset[col[ch]] || col_reset[ch*WIDTH+1])
+                buf_out[ch] = 0.0;
+            else
+                buf_out[ch] = buffered > @clip_v@ ? @clip_v@ : (buffered < 0 ? 0.0 : buffered);
+        end
+    end
+endmodule
