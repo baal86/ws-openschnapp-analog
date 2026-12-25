@@ -1,9 +1,9 @@
 """Generic column topology: physical abutment and independent logical connectivity."""
 from math import isfinite
 
-from .calibration import render_rnm
-from .config import keys
-from .model import Macro, Placement, Port, Access
+from ..calibration import render_rnm
+from ..config import keys
+from ..model import Macro, Placement, Port, Access
 
 
 def compile_sensor(c):

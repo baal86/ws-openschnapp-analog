@@ -12,18 +12,12 @@ GEN = $(PYTHON) scripts/generate.py \
 	$(if $(strip $(FAMILY)),--family "$(FAMILY)")
 
 .NOTPARALLEL:
-.PHONY: all generate mag verilog lib prepare gds lvs drc magic klayout_drc clean
+.PHONY: all generate prepare mag verilog lib magic clean
 all: gds lvs verify
 
 generate: prepare
-
-.PHONY: test-rnm
-test-rnm: generate
-	@test -z "$(PROJECT_NAME)" || { echo "test-rnm requires an array configuration"; exit 1; }
-	@grep -q '"rnm/' "$(BUILD_DIR)/manifest.json" || { echo "Missing RNM for this topology. Run make rnm-calibrate for the family."; exit 1; }
-	name=$$($(PYTHON) -c 'import json, sys; print(json.load(sys.stdin)["config"]["name"])' < "$(BUILD_DIR)/manifest.json") && \
-		cd "$(BUILD_DIR)/rnm" && \
-		verilator --binary --timing --top-module tb "$$name.rnm.sv" "$$name.rnm_tb.sv" && ./obj_dir/Vtb
+prepare:
+	$(GEN)
 
 mag:
 	$(GEN) --views mag
@@ -34,11 +28,23 @@ verilog:
 lib:
 	$(GEN) --views lib
 
-prepare:
-	$(GEN)
+# Use a private, per-invocation include. Keep stdin available to interactive Magic.
+run = set -e; settings=$$(mktemp); trap 'rm -f "$$settings"' EXIT; \
+	$(GEN) --settings $(1) > "$$settings"; \
+	$(MAKE) -f "$$settings" -f scripts/eda/targets.mk $(2)
 
-gds lvs drc klayout_drc magic:
-	$(GEN) --eda $@
+# One generation for a multi-goal request such as test-rnm lvs drc.
+layout_targets := test-rnm gds lvs drc klayout_drc
+goals := $(or $(MAKECMDGOALS),all)
+requested := $(filter $(layout_targets),$(patsubst all,gds lvs,$(goals)))
+
+.PHONY: $(layout_targets) layout
+$(layout_targets): layout
+layout:
+	@$(call run,layout,$(requested))
+
+magic:
+	@$(call run,editor,$@)
 
 clean:
 	@if [ -d "$(BUILD_DIR)" ]; then \
@@ -49,4 +55,4 @@ clean:
 # Family-local operations do not require array generation.
 .PHONY: lvs-netlists parax rnm-calibrate verify verify-plan verify-view sim-netlist clean-family
 lvs-netlists parax rnm-calibrate verify verify-plan verify-view sim-netlist clean-family:
-	$(GEN) --family-target $@
+	@$(call run,family,$@)

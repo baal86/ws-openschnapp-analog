@@ -53,12 +53,9 @@ To clean the default build, run `make clean`; to clean a variant, run
 `make clean BUILD_DIR=build/example`. Cleaning does not require the
 configuration and preserves other variant directories.
 
-Individual targets remain available: `mag`, `verilog`, `lib`, `gds`,
-`lvs`, `gdslvs`, `drc`, `magic`, `klayout_drc`, `gds2png` and `clean`. There is a single Python command:
-
-```sh
-python scripts/generate.py --config config.example.yaml
-```
+Individual targets include `mag`, `verilog`, `lib`, `gds`, `lvs`, `drc`,
+`magic`, `klayout_drc`, `test-rnm` and `clean`. For generation alone,
+`python scripts/generate.py --config config.example.yaml` also works.
 
 For downstream LibreLane integration, use the macro artifact paths under
 `build/` (or the selected BUILD_DIR).
@@ -187,7 +184,32 @@ frames are always placed, but each row-select port is exposed only on
 the selected side. The IP family specifies the pixel pitch and physical
 footprints; create another family instead of scaling existing IP.
 
-## IP library organisation
+## Where to make changes
+
+```text
+Makefile                        Public targets, selectors and generation
+scripts/
+  generate.py                   Resolve the requested array or family
+  generator/
+    config.py, model.py         YAML, units, cells, ports and placements
+    topologies/                 Registry, placement and logical wiring
+    renderers.py, outputs.py    Magic, Verilog, Liberty, views and manifest
+    staging.py                  Build identity and layout/LVS source copies
+    calibration.py, fit.py      RNM validation, rendering and numeric fits
+    rnm/                        SystemVerilog model and testbench templates
+  eda/
+    targets.mk                  Dispatch selected family, editor and build tools
+    family.mk                   Shared netlisting, extraction and Averif targets
+    magic/Makefile              GDS/LEF, LVS, Magic and KLayout DRC
+    magic/tcl/                   Extraction, export and verification scripts
+  verification/report.py        Saved scorecards to HTML, styled by report.css
+```
+
+Make passes resolved settings to `scripts/eda/targets.mk` in a temporary include.
+Physical checks use copies of the Magic rules in `BUILD_DIR/mag` and
+`BUILD_DIR/mag/tcl`. Edit the originals under `scripts/eda/magic`.
+
+### IP library organisation
 
 - `technologies/<technology>/technology.yaml`: Magic technology name, file
   coordinate unit. Optional `pdk`,
@@ -214,14 +236,9 @@ footprints; create another family instead of scaling existing IP.
   LVS references and extracted parasitic views, respectively; neither is
   tracked in Git.
 - `technologies/<technology>/<family>/Makefile`: small family-specific
-  settings and LVS transformations; includes `scripts/family.mk`, which
-  contains the shared Xschem, Magic extraction and Averif recipes.
+  settings and LVS transformations. Includes `scripts/eda/family.mk`.
 - `technologies/<technology>/models/Makefile`: technology-specific simulation
   model preparation, shared by families using that technology.
-- `scripts/magic/`: shared Makefile and Tcl/Python verification tooling.
-- `scripts/generator/generic_column.py`: placement, logical connectivity and RNM
-  generation for `generic-column`, registered in `scripts/generate.py`.
-- `scripts/generator/backends.py`: technology-parameterised format writers.
 
 ### Working on leaf IP
 
@@ -244,7 +261,6 @@ The LVS target generates the family's schematic reference netlists as needed:
 PROJECT_NAME=ip_sigproc make lvs
 PROJECT_NAME=ip_sigproc make drc
 PROJECT_NAME=ip_sigproc make gds
-PROJECT_NAME=ip_sigproc make gdslvs
 ```
 
 These commands refresh the copies of the family layout without generating the
@@ -330,9 +346,7 @@ the selected technology. Direct Magic, Xschem and Netgen sessions require
 both PDK_ROOT and PDK in the shell.
 
 For technologies with the KLayout assets defined, `make klayout_drc`
-exports GDS and runs that technology's rule deck; `make gds2png`
-exports a PNG using the technology's layer properties. Both accept the
-same family and project selectors.
+exports GDS and runs that technology's rule deck for the selected project.
 
 The compiler works in integer nanometres and checks exact conversion to
 the selected Magic file grid. It preserves Magic hierarchy, and derives
@@ -381,7 +395,7 @@ case as the pg_pin voltage_name.
 Physical sign-off still requires the wafer.space environment:
 ```sh
 make CONFIG=config.example.yaml BUILD_DIR=build/verification
-make gdslvs CONFIG=config.example.yaml BUILD_DIR=build/verification
+make klayout_drc CONFIG=config.example.yaml BUILD_DIR=build/verification
 make drc CONFIG=config.example.yaml BUILD_DIR=build/verification
 ```
 

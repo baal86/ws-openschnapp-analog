@@ -42,10 +42,10 @@ lvs/%.lvs.spice: $(SCHEMATIC_DIR)/%.sch $(SCHEMATIC_DEPS)
 parax_cells = $(if $(PROJECT_NAME),$(PROJECT_NAME),$(PARAX_CELLS))
 parax: $(foreach cell,$(parax_cells),parax/$(cell).sim.spice parax/$(cell)_parax.sim)
 
-parax/%.sim.spice parax/%_parax.sim &: $(LAYOUT_DIR)/%.mag $(LAYOUT_DEPS) $(SCRIPTS_DIR)/magic/tcl/extract_for_sim.tcl $(MAKEFILE_LIST)
+parax/%.sim.spice parax/%_parax.sim &: $(LAYOUT_DIR)/%.mag $(LAYOUT_DEPS) $(SCRIPTS_DIR)/eda/magic/tcl/extract_for_sim.tcl $(MAKEFILE_LIST)
 	mkdir -p parax
 	rm -f "$(LAYOUT_DIR)/$*.sim.spice" "$(LAYOUT_DIR)/$*_parax.sim"
-	cd "$(LAYOUT_DIR)" && magic -rcfile .magicrc -noconsole -dnull "$(SCRIPTS_DIR)/magic/tcl/extract_for_sim.tcl" "$*"
+	cd "$(LAYOUT_DIR)" && magic -rcfile .magicrc -noconsole -dnull "$(SCRIPTS_DIR)/eda/magic/tcl/extract_for_sim.tcl" "$*"
 	test -s "$(LAYOUT_DIR)/$*.sim.spice"
 	test -s "$(LAYOUT_DIR)/$*_parax.sim"
 	mv "$(LAYOUT_DIR)/$*_parax.sim" parax/
@@ -110,6 +110,6 @@ $(projects): models $$(foreach v,$$(views),$$(call $$(v),$$@))
 # Read saved invocations rather than rebuilding the DUT or running simulations.
 .PHONY: verify-view
 verify-view:
-	$(PYTHON) "$(SCRIPTS_DIR)/verification_report.py" "$(SIM_DIR)" \
+	$(PYTHON) "$(SCRIPTS_DIR)/verification/report.py" "$(SIM_DIR)" \
 		--averif "$(AVERIF)" --pandoc "$(PANDOC)" --dut $(selected) --view $(views)
 	$(OPEN) "$(abspath $(SIM_DIR))/verification.html"
