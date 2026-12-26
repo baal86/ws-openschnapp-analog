@@ -25,7 +25,7 @@ charge_fc:
 - 40
 buffered:
   check: RNM_TRANSFER
-  inputs_sha256: eca2062adc9978de55bf71f444ec941f8ac8ecfbf8266e89001af9fc4542fe4e
+  inputs_sha256: 2beaf2af2155b9d4aca69876d1f0b50b254522507923ffc41b50a43e1a9134f2
   src_b: dummy
   parameters:
     dark_v: 1.168451101
@@ -49,7 +49,7 @@ buffered:
     out40: 3.289039032
 raw:
   check: RNM_RAW
-  inputs_sha256: c1d458f3b11a588b8a77b38de2be74d56f17937d347ce72de21aa925dc0c8295
+  inputs_sha256: c0cbd5781de6a35d1134b3ec8f52c56f9e45e0c86b90325e20c98bd86df331dd
   src_b: open
   parameters:
     dark_v: 1.168448861

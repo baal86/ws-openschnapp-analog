@@ -65,8 +65,8 @@ def render_rnm(c, key):
     header = (f"// rnm.yaml SHA256 {hashlib.sha256(payload).hexdigest()}\n"
               f"// Calibration inputs SHA256 {section['inputs_sha256']}\n")
     templates = Path(__file__).with_name("rnm")
-    follower = (templates / "follower.sv.in").read_text()
+    core = (templates / "pixel_array_core.sv.in").read_text()
     for tail, suffix in (("", "rnm.sv"), ("_tb", "rnm_tb.sv")):
         template = (templates / f"{c.topology}{tail}.sv.in").read_text()
-        source = re.sub(r"@(\w+)@", lambda m: str(values[m[1]]), template.replace("@FOLLOWER@", follower))
+        source = re.sub(r"@(\w+)@", lambda m: str(values[m[1]]), template.replace("@PIXEL_ARRAY_CORE@", core))
         yield f"rnm/{c.name}.{suffix}", header + source

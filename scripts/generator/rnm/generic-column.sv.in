@@ -5,18 +5,21 @@ module @NAME@_rnm (
     input logic [@COLS@-1:0] col_select, col_reset,
     output real sf_out [@OUTPUTS@], buf_out [@OUTPUTS@]
 );
-@FOLLOWER@
+@PIXEL_ARRAY_CORE@
 
     // Only the buffered path depends on the dummy at local column 1.
-    localparam real REF = @ref_v@;
+    // RNM_TRANSFER fits OUT - REF versus REF - BUS below the clipping knee.
+    // Use the zero-charge REF throughout. No separate buffer pole is fitted.
+    localparam real REF_V = @ref_v@, GAIN = @gain@;
+    localparam real OFFSET_V = @offset_v@, CLIP_V = @clip_v@;
     always_comb begin
         real buffered;
         for (int ch = 0; ch < CHANNELS; ch++) begin
-            buffered = REF + @gain@*(REF - sf_out[ch]) + (@offset_v@);
+            buffered = REF_V + GAIN*(REF_V - sf_out[ch]) + OFFSET_V;
             if (!selected[ch] || col_reset[col[ch]] || col_reset[ch*WIDTH+1])
                 buf_out[ch] = 0.0;
             else
-                buf_out[ch] = buffered > @clip_v@ ? @clip_v@ : (buffered < 0 ? 0.0 : buffered);
+                buf_out[ch] = buffered > CLIP_V ? CLIP_V : (buffered < 0 ? 0.0 : buffered);
         end
     end
 endmodule

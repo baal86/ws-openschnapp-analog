@@ -1,8 +1,14 @@
     localparam int ROWS = @ROWS@, COLS = @COLS@, CHANNELS = @OUTPUTS@;
     localparam int WIDTH = COLS / CHANNELS;
-    localparam real DARK = @dark_v@;
+    // RNM_RAW (open mirror B) or RNM_TRANSFER (dummy + processor).
+    // These constants describe the loaded pixel-to-bus path at nominal bias.
+    localparam real DARK_V = @dark_v@, MAX_FC = @max_fc@;
+    localparam real DROP_V_FC = @drop_v_fc@, CURVE_V_FC2 = @curve_v_fc2@;
+    localparam real SLEW_V_US = @rate_v_us@, TAU_US = @tau_us@;
+
+    // Stored charge in fC. No implicit illumination, leakage or noise.
     real charge_fc [COLS][ROWS];
-    real goal [CHANNELS];
+    real goal_v [CHANNELS];
     int col [CHANNELS];
     bit selected [CHANNELS];
     bit moving;
@@ -23,27 +29,28 @@
         inject_fc(row, col, current_na * duration_us);
     endtask
 
-    // Nominal selected bus fit. Clamp outside the characterized charge range.
-    function automatic real follower(input real charge);
-        real q;
-        q = charge > @max_fc@ ? @max_fc@ : charge;
-        return DARK - @drop_v_fc@*q + @curve_v_fc2@*q*q;
+    // Aperture-mean bus voltage versus injected charge, clamped at
+    // the last SPICE point. MAX_FC is not a physical full-well estimate.
+    function automatic real bus_target_v(input real injected_fc);
+        real q_fc;
+        q_fc = injected_fc > MAX_FC ? MAX_FC : injected_fc;
+        return DARK_V - DROP_V_FC*q_fc + CURVE_V_FC2*q_fc*q_fc;
     endfunction
 
     // Slew at constant rate until the remaining error fits a one-pole tail.
-    function automatic real settle(input real old_v, target, dt_us);
-        real delta, error_v, linear_us;
-        localparam real RATE = @rate_v_us@, TAU = @tau_us@;
-        delta = old_v - target;
-        error_v = delta < 0 ? -delta : delta;
-        linear_us = error_v > RATE*TAU ? error_v/RATE - TAU : 0.0;
-        if (dt_us < linear_us)
-            error_v = error_v - RATE*dt_us;
+    function automatic real settle(input real old_v, target_v, dt_us);
+        real delta_v, error_v, slew_us;
+        delta_v = old_v - target_v;
+        error_v = delta_v < 0 ? -delta_v : delta_v;
+        slew_us = error_v > SLEW_V_US*TAU_US ? error_v/SLEW_V_US - TAU_US : 0.0;
+        if (dt_us < slew_us)
+            error_v = error_v - SLEW_V_US*dt_us;
         else
-            error_v = (error_v - RATE*linear_us) * $exp(-(dt_us-linear_us)/TAU);
-        return target + (delta < 0 ? -error_v : error_v);
+            error_v = (error_v - SLEW_V_US*slew_us) * $exp(-(dt_us-slew_us)/TAU_US);
+        return target_v + (delta_v < 0 ? -error_v : error_v);
     endfunction
 
+    // Event scheduling and selection
     // Only schedule output refreshes during settling. Control changes and
     // charge injections wake the model independently, even between refreshes.
     initial forever begin
@@ -62,8 +69,8 @@
         last_ns = $realtime;
         reset_before = '0;
         for (int ch = 0; ch < CHANNELS; ch++) begin
-            goal[ch] = DARK;
-            sf_out[ch] = DARK;
+            goal_v[ch] = DARK_V;
+            sf_out[ch] = DARK_V;
         end
         forever begin
             if (col_reset != reset_before) begin
@@ -93,17 +100,17 @@
             moving = 0;
             for (int ch = 0; ch < CHANNELS; ch++) begin
                 if (!selected[ch] || col_reset[col[ch]]) begin
-                    sf_out[ch] = DARK;
-                    goal[ch] = DARK;
+                    sf_out[ch] = DARK_V;
+                    goal_v[ch] = DARK_V;
                 end else begin
                     // Elapsed time belongs to the previous target.
-                    sf_out[ch] = settle(sf_out[ch], goal[ch], dt_us);
-                    goal[ch] = follower(charge_fc[col[ch]][row]);
-                    error_v = goal[ch] - sf_out[ch];
+                    sf_out[ch] = settle(sf_out[ch], goal_v[ch], dt_us);
+                    goal_v[ch] = bus_target_v(charge_fc[col[ch]][row]);
+                    error_v = goal_v[ch] - sf_out[ch];
                     if (error_v > 1e-6 || error_v < -1e-6)
                         moving = 1;
                     else
-                        sf_out[ch] = goal[ch];
+                        sf_out[ch] = goal_v[ch];
                 end
             end
             @(row_select or col_select or col_reset or injected or refresh);

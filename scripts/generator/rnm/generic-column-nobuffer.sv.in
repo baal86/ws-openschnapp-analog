@@ -5,5 +5,5 @@ module @NAME@_rnm (
     input logic [@COLS@-1:0] col_select, col_reset,
     output real sf_out [@OUTPUTS@]
 );
-@FOLLOWER@
+@PIXEL_ARRAY_CORE@
 endmodule

@@ -101,7 +101,7 @@ therefore lag by up to 5 ns. No periodic clock runs during long idle periods.
 These are simulation approximations, not detector specifications.
 
 The topology-named model and testbench templates in `scripts/generator/rnm/`
-share the follower code in `follower.sv.in`. Generation inlines it, so the
+share charge storage, selection and settling in `pixel_array_core.sv.in`. Generation inlines it, so the
 emitted model needs no additional include files.
 
 ### Experimental raw-only readout
