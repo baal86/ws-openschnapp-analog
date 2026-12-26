@@ -1,18 +1,12 @@
 """Analog CI checks. Run from the repository root."""
 from collections import Counter
 from pathlib import Path
-from contextlib import contextmanager
 import json
 import os
-import shutil
-import subprocess
 import sys
-import tempfile
 import xml.etree.ElementTree as ET
 
 import yaml
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 # GF180MCU D density.rb only. Keep spacing, antenna and other rules mandatory.
 DENSITY = {"DCF.1a", "DCF.1b", "DCF.1d", "PL.8", "MT.3",
@@ -24,7 +18,10 @@ def require(ok, message):
         raise ValueError(message)
 
 
-def klayout(report, top, log):
+def klayout(build):
+    top = json.loads((build / "manifest.json").read_text())["config"]["name"]
+    report = build / "gds" / f"{top}.lyrdb"
+    log = (build / "klayout.log").read_text()
     root = ET.parse(report).getroot()
     require(root.tag == "report-database" and root.findtext("top-cell") == top
             and root.find("categories/category") is not None and root.find("items") is not None,
@@ -39,34 +36,10 @@ def klayout(report, top, log):
             "KLayout run incomplete or marker count disagrees with report")
 
 
-@contextmanager
-def detector_build():
-    with tempfile.TemporaryDirectory() as tmp:
-        build = Path(tmp)
-        try:
-            yield build
-        finally:
-            if reports := os.getenv("CI_REPORT_DIR"):
-                for pattern in ("mag/*.lvs.report", "gds/*.lyrdb"):
-                    for report in build.glob(pattern):
-                        shutil.copy2(report, reports)
-
-
-def detector(config):
-    with detector_build() as build:
-        cmd = ["make", f"CONFIG={config}", f"BUILD_DIR={build}"]
-        subprocess.run([*cmd, "test-rnm", "lvs", "drc"], check=True)
-        top = json.loads((build / "manifest.json").read_text())["config"]["name"]
-        proc = subprocess.run([*cmd, "klayout_drc"], stdout=subprocess.PIPE,
-                              stderr=subprocess.STDOUT, text=True)
-        print(proc.stdout)
-        proc.check_returncode()
-        klayout(build / "gds" / f"{top}.lyrdb", top, proc.stdout)
-
-
-def measurements(family, view="both"):
+def measurements(family, view):
     import pandas as pd
     import numpy as np
+    require(view in ("schematic", "parax", "both"), f"Invalid view: {view}")
     projects = list((family / "sim").glob("*/project.toml"))
     require(projects, f"No verification projects in {family}")
     views = ("schematic", "parax") if view == "both" else (view,)
@@ -82,12 +55,6 @@ def measurements(family, view="both"):
             print(project.parent.name, view, len(rows))
 
 
-def verify(family):
-    view = os.getenv("CI_VIEW", "both")
-    subprocess.run(["make", "-C", family, "verify", f"VIEW={view}"], check=True)
-    measurements(family, view)
-
-
 def fingerprint(payload, family):
     from scripts.generator.calibration import validate
 
@@ -97,22 +64,10 @@ def fingerprint(payload, family):
     return doc["check"], doc["inputs_sha256"]
 
 
-def calibrate(family):
-    path = family / "rnm.yaml"
-    original = path.read_bytes()
-    committed = subprocess.check_output(["git", "show", f"HEAD:{path}"])
-    expected = fingerprint(committed, family)
-    previous = path.stat()
-    try:
-        subprocess.run(["make", "-C", family, "rnm-calibrate"], check=True)
-        # The family fitter atomically replaces the file even for an identical fit.
-        require(path.stat().st_ino != previous.st_ino and path.stat().st_size,
-                "Calibration was not regenerated")
-        actual = fingerprint(path.read_bytes(), family)
-        require(actual == expected, f"Stale calibration: committed {expected}, fresh {actual}")
-    finally:
-        if not path.exists() or path.read_bytes() != original:
-            path.write_bytes(original)
+def compare(committed, fresh):
+    expected = fingerprint(committed.read_bytes(), fresh.parent)
+    actual = fingerprint(fresh.read_bytes(), fresh.parent)
+    require(actual == expected, f"Stale calibration: committed {expected}, fresh {actual}")
 
 
 def coverage():
@@ -126,9 +81,15 @@ def coverage():
 
 
 if __name__ == "__main__":
-    action, path = sys.argv[1:]
+    action, *args = sys.argv[1:]
+    # Preserve the previous local CLI while Make owns the jobs.
+    if action in ("verify", "calibrate", "detector"):
+        os.environ["CASE_PATH"] = args[0]
+        os.execlp("make", "make", "-f", "tests/Makefile", action)
     try:
-        coverage()
-        {"detector": detector, "verify": verify, "calibrate": calibrate}[action](Path(path))
-    except (ValueError, OSError, subprocess.CalledProcessError, ET.ParseError, yaml.YAMLError) as exc:
+        if action == "measurements":
+            measurements(Path(args[0]), args[1])
+        else:
+            {"coverage": coverage, "klayout": klayout, "compare": compare}[action](*map(Path, args))
+    except (ValueError, OSError, ET.ParseError, yaml.YAMLError) as exc:
         sys.exit(f"{action} failed: {exc}")
