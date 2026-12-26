@@ -34,7 +34,8 @@ def fingerprint(record):
     return hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()
 
 
-def samples(rows, store, check):
+def samples(rows, store):
+    check = "RNM_TRANSFER"
     rows = sorted(rows, key=lambda r: r["axes"]["charge_fc"])
     if [r["axes"]["charge_fc"] for r in rows] != Q.tolist():
         raise ValueError(f"Incomplete {check} charge sweep")
@@ -53,7 +54,7 @@ def samples(rows, store, check):
         inputs.add(fingerprint(record))
         raw = read_raw(record.raw_dir / "scan.raw")
         t = raw["x"] * 1e6 - 50
-        names = ("bus",) if check == "RNM_RAW" else ("bus", "ref", "out")
+        names = ("bus", "ref", "out")
         signals = [raw["signals"][f"v({k})"] for k in names]
         if not (t[0] < 0 and t[-1] >= 10 and np.isfinite([t, *signals]).all()
                 and np.isfinite(row["value"])):
@@ -68,18 +69,10 @@ def samples(rows, store, check):
     return np.array(traces).T, inputs.pop()
 
 
-def calibrate(rows, store, check):
-    data, digest = samples(rows, store, check)
-    raw = check == "RNM_RAW"
-    params, residuals = fit.fit(data, Q, TIME, raw_only=raw, linear_max_fc=25)
-    anchors = {"raw25": data[0, CHARGES.index(25)]}
-    for q in (0, 1, 25, 40):
-        if not raw or q:
-            anchors[f"{'raw' if raw else 'out'}{q}"] = data[0 if raw else 2, CHARGES.index(q)]
-    section = dict(check=check, inputs_sha256=digest, src_b="open" if raw else "dummy")
-    for key, values in (("parameters", params), ("residuals_mv", residuals), ("anchors_v", anchors)):
-        section[key] = {k: float(f"{v:.10g}") for k, v in values.items()}
-    return section
+def output_section(fit_result, measured_v, anchors):
+    fit_result["anchors_v"] = {q: measured_v[CHARGES.index(q)] for q in anchors}
+    return {group: {k: float(f"{v:.10g}") for k, v in values.items()}
+            for group, values in fit_result.items()}
 
 
 def main():
@@ -92,14 +85,16 @@ def main():
             raise RuntimeError("RNM scan failed")
         version = subprocess.check_output(["ngspice", "--version"], text=True)
         family = Path.cwd()
-        doc = dict(version=2, technology=family.parent.name, family=family.name,
+        data, digest = samples(engine.rows, store)
+        sf, buf = fit.fit(data, Q, TIME, linear_max_fc=25)
+        doc = dict(version=3, technology=family.parent.name, family=family.name,
                    simulator=next(s for s in version.split() if s.startswith("ngspice-")),
+                   check="RNM_TRANSFER", inputs_sha256=digest,
                    view="parax", corner="nom", vdd_v=3.3, temperature_c=27,
                    dwell_us=10, aperture_us=[7.5, 8.25], column_pf=1, bus_pf=5,
-                   charge_fc=CHARGES)
-        for key, check in (("buffered", "RNM_TRANSFER"), ("raw", "RNM_RAW")):
-            rows = [r for r in engine.rows if r["check"] == check]
-            doc[key] = calibrate(rows, store, check)
+                   charge_fc=CHARGES,
+                   sf_out=output_section(sf, data[0], [1, 25, 40]),
+                   buf_out=output_section(buf, data[2], [0, 1, 25, 40]))
         validate(doc, family)
         path = Path(tmp) / "rnm.yaml"
         path.write_text(yaml.safe_dump(doc, sort_keys=False))

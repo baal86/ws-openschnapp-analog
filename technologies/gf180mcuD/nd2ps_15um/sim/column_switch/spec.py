@@ -49,4 +49,4 @@ spec.check(id="RNM_TRANSFER", text="Buffered output at 10 us dwell for RNM calib
 
 spec.check(id="RNM_RAW", text="Unbuffered SF at 10 us dwell, 5 pF bus, mirror B open",
            measure=raw_sample, over={"charge_fc": [0, 1, 5, 10, 15, 20, 25, 30, 35, 40]},
-           tags=["rnm"], informative=True)
+           informative=True)

@@ -1,7 +1,9 @@
-version: 2
+version: 3
 technology: gf180mcuD
 family: nd2ps_15um
 simulator: ngspice-44.2
+check: RNM_TRANSFER
+inputs_sha256: 191fb21878281864651d2970827038b39b07fc449fb99eae58d99ace722b640b
 view: parax
 corner: nom
 vdd_v: 3.3
@@ -23,44 +25,30 @@ charge_fc:
 - 30
 - 35
 - 40
-buffered:
-  check: RNM_TRANSFER
-  inputs_sha256: 2beaf2af2155b9d4aca69876d1f0b50b254522507923ffc41b50a43e1a9134f2
-  src_b: dummy
+sf_out:
   parameters:
     dark_v: 1.168451101
-    drop_v_fc: 0.00648120882
-    curve_v_fc2: 2.3980695e-06
-    rate_v_us: 0.1378918243
-    tau_us: 0.5928089445
-    ref_v: 1.167763751
-    gain: 9.996661358
-    offset_v: -0.002803259386
-    clip_v: 3.289105096
+    drop_v_per_fc: 0.00648120882
+    curvature_v_per_fc2: 2.3980695e-06
+    slew_v_per_us: 0.1378918243
+    settling_tau_us: 0.5928089445
   residuals_mv:
-    raw_max: 0.0404029787
+    aperture_max: 0.0404029787
     differential_step_rms: 1.603884204
-    out_max: 0.9973504307
   anchors_v:
-    raw25: 1.007891733
-    out0: 1.158068181
-    out1: 1.222720739
-    out25: 2.763086177
-    out40: 3.289039032
-raw:
-  check: RNM_RAW
-  inputs_sha256: c0cbd5781de6a35d1134b3ec8f52c56f9e45e0c86b90325e20c98bd86df331dd
-  src_b: open
+    1: 1.16198423
+    25: 1.007891733
+    40: 0.9130782768
+buf_out:
   parameters:
-    dark_v: 1.168448861
-    drop_v_fc: 0.006481167617
-    curve_v_fc2: 2.397632534e-06
-    rate_v_us: 0.140692251
-    tau_us: 0.5817200083
+    dummy_reference_v: 1.167763751
+    differential_gain_v_per_v: 9.996661358
+    output_offset_v: -0.002803259386
+    upper_clip_v: 3.289105096
   residuals_mv:
-    raw_max: 0.0404138857
-    differential_step_rms: 1.588672689
+    aperture_max: 0.9973504307
   anchors_v:
-    raw25: 1.007890242
-    raw1: 1.161982034
-    raw40: 0.9130769946
+    0: 1.158068181
+    1: 1.222720739
+    25: 2.763086177
+    40: 3.289039032

@@ -10,8 +10,8 @@ module @NAME@_rnm (
     // Only the buffered path depends on the dummy at local column 1.
     // RNM_TRANSFER fits OUT - REF versus REF - BUS below the clipping knee.
     // Use the zero-charge REF throughout. No separate buffer pole is fitted.
-    localparam real REF_V = @ref_v@, GAIN = @gain@;
-    localparam real OFFSET_V = @offset_v@, CLIP_V = @clip_v@;
+    localparam real REF_V = @dummy_reference_v@, GAIN = @differential_gain_v_per_v@;
+    localparam real OFFSET_V = @output_offset_v@, CLIP_V = @upper_clip_v@;
     always_comb begin
         real buffered;
         for (int ch = 0; ch < CHANNELS; ch++) begin

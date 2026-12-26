@@ -112,14 +112,19 @@ unloaded. The selected column's reset controls validity independently of
 other columns. Use a separate build directory when comparing topologies.
 
 The extracted raw bench uses a 1 pF column, a 5 pF bus and no load on
-mirror B. The fit assumes a 10 µs dwell and omits external pad effects.
+mirror B. Both topologies use the same full-sensor `sf_out` fit. In the
+nominal extracted `RNM_RAW` sweep the shared curve gave 0.039 mV maximum
+aperture error (previously 0.040 mV). Differential step RMS over 0–4 µs
+rose from 1.59 to 1.80 mV, with peak error rising from 5.91 to 6.95 mV.
+These figures assume a 10 µs dwell and omit external pad effects.
 
 ### Family calibration
 
 Generation reads the selected family's `rnm.yaml` without simulation.
 A new family can generate Magic, both Verilog views and Liberty before
-calibration. A missing file or missing section skips the RNM pair.
-`test-rnm` requires the selected section. Invalid data, a mismatched
+calibration. A missing file skips the RNM pair. Every calibration requires
+`sf_out`. Without `buf_out`, only the no-buffer topology can emit an RNM.
+`test-rnm` requires all outputs for the selected topology. Invalid data, a mismatched
 family or stale RNM files cause an error.
 
 ```sh
@@ -127,10 +132,11 @@ make rnm-calibrate CONFIG=config.example.yaml  # or make rnm-calibrate in the fa
 make test-rnm CONFIG=config.example.yaml
 ```
 
-One calibration refreshes both `buffered` and `raw` sections regardless
-of topology. The ND2PS family runs the `rnm`-tagged `RNM_TRANSFER` and
-`RNM_RAW` checks in a fresh Averif store (extracted GF180MCU D, nominal,
-3.3 V, 27 °C). Normal verification includes both curves in both views.
+Version 3 stores one section per output. One fresh `rnm`-tagged
+`RNM_TRANSFER` scan fits both from the same extracted full sensor path
+(GF180MCU D, nominal, 3.3 V, 27 °C). This preserves the bus loading used
+by the processor. Normal verification still includes both `RNM_TRANSFER`
+and the independent `RNM_RAW` sweep in both views.
 An incomplete or invalid scan leaves the previous YAML intact. The input
 SHA256 covers the extracted SPICE, bench, PDK inputs, normalized nominal
 deck, check, measurement and fitting sources. Both generated files record
@@ -140,14 +146,17 @@ Generation does not check the layout for changes.
 The buffered bench uses a 1 pF column and reference, 5 pF bus and output, a padding
 interval and a dark preceding row. The 0.75 µs aperture starts 7.5 µs into a
 10 µs dwell. Zero injected charge sets DARK and the constant dummy REF.
-For charge q in fC, the fitted raw voltage is
-`dark_v - drop_v_fc*q + curve_v_fc2*q²`. The buffer follows the raw bus
-directly as `ref_v + gain*(ref_v - raw) + offset_v`, fitted through 25 fC.
+For charge q in fC, `sf_out.parameters` gives the bus target in volts as
+`dark_v - drop_v_per_fc*q + curvature_v_per_fc2*q²`.
+With R = `dummy_reference_v`, the unclipped `buf_out` voltage is
+`R + differential_gain_v_per_v*(R - sf_out) + output_offset_v`.
+Gain and offset are fitted through 25 fC using measured REF at each charge.
+The model holds R at the zero-charge REF.
 The upper clip averages the 35 and 40 fC plateau. Zero is a protective
 floor, never measured in this sweep. The slew rate (V/µs) and exponential
 tail (µs) fit the first 4 µs of each nonzero step relative to the dark
 trace. YAML residuals report maximum absolute static errors and RMS
-differential transient error. Testbench anchors are sampled voltages.
+differential transient error. Each `anchors_v` map gives measured aperture volts keyed by charge in fC.
 
 With the committed calibration, the generated model's peak aperture
 errors across all ten charges were 0.041 mV raw and 1.00 mV buffered
@@ -435,8 +444,8 @@ python tests/ci.py detector tests/detectors/raw.yaml
 ```
 
 Verification requires one fresh result set per DUT and view, including
-finite informative measurements. Calibration validates both artifacts and checks each buffered
-and raw check ID and `inputs_sha256` against HEAD, then restores the original.
+finite informative measurements. Calibration requires both outputs in both files. It compares
+the shared check ID and `inputs_sha256` against HEAD, then restores the original.
 Simulator versions and fitted floats can differ across toolchains. Review differences before updating a fit with `make rnm-calibrate`.
 
 Detector jobs require RNM, unique LVS, Magic DRC and a complete KLayout
