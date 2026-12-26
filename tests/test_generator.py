@@ -77,11 +77,14 @@ class Generation(unittest.TestCase):
         self.config["topology"] = "generic-column-nobuffer"
         self.make(build="raw")
         self.assertNotIn("buf_out", (self.root / "raw/rnm/sensor.rnm.sv").read_text())
-        del doc["raw"]
+        del doc["buf_out"]
         path.write_text(yaml.safe_dump(doc))
-        self.make(build="raw", error="Stale RNM")
+        self.make(build="raw")
+        self.assertIn("sf_out", (self.root / "raw/rnm/sensor.rnm.sv").read_text())
+        self.config["topology"] = "generic-column"
+        self.make(error="Stale RNM")
         self.make("test-rnm", "missing", "Missing RNM")
-        doc["buffered"]["parameters"]["tau_us"] = float("nan")
+        doc["sf_out"]["parameters"]["settling_tau_us"] = float("nan")
         path.write_text(yaml.safe_dump(doc))
         self.make(error="Invalid", build="bad")
         self.config.update(topology="generic-column", family="wide")

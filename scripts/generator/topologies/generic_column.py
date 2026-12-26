@@ -152,4 +152,4 @@ def segment_connections(c, o, sf, supplies):
 
 
 def rnm(m):
-    return render_rnm(m.config, "buffered")
+    return render_rnm(m.config, "sf_out", "buf_out")

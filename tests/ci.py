@@ -88,33 +88,28 @@ def verify(family):
     measurements(family, view)
 
 
-def fingerprints(payload, family):
+def fingerprint(payload, family):
     from scripts.generator.calibration import validate
 
     doc = yaml.safe_load(payload)
     validate(doc, family)
-    result = {}
-    for key in ("buffered", "raw"):
-        require(key in doc and doc[key].get("check"), f"Missing {key} calibration or check")
-        result[key] = (doc[key]["check"], doc[key]["inputs_sha256"])
-    return result
+    require("buf_out" in doc, "Missing buf_out calibration")
+    return doc["check"], doc["inputs_sha256"]
 
 
 def calibrate(family):
     path = family / "rnm.yaml"
     original = path.read_bytes()
     committed = subprocess.check_output(["git", "show", f"HEAD:{path}"])
-    expected = fingerprints(committed, family)
+    expected = fingerprint(committed, family)
     previous = path.stat()
     try:
         subprocess.run(["make", "-C", family, "rnm-calibrate"], check=True)
         # The family fitter atomically replaces the file even for an identical fit.
         require(path.stat().st_ino != previous.st_ino and path.stat().st_size,
                 "Calibration was not regenerated")
-        actual = fingerprints(path.read_bytes(), family)
-        for key, value in expected.items():
-            require(actual[key] == value,
-                    f"Stale {key} calibration: committed {value}, fresh {actual[key]}")
+        actual = fingerprint(path.read_bytes(), family)
+        require(actual == expected, f"Stale calibration: committed {expected}, fresh {actual}")
     finally:
         if not path.exists() or path.read_bytes() != original:
             path.write_bytes(original)

@@ -21,4 +21,4 @@ def connections(c):
 
 
 def rnm(m):
-    return render_rnm(m.config, "raw")
+    return render_rnm(m.config, "sf_out")
