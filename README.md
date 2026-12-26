@@ -137,6 +137,14 @@ Version 3 stores one section per output. One fresh `rnm`-tagged
 (GF180MCU D, nominal, 3.3 V, 27 °C). This preserves the bus loading used
 by the processor. Normal verification still includes both `RNM_TRANSFER`
 and the independent `RNM_RAW` sweep in both views.
+
+Edit `charge_sweep` in the family's `sim/column_switch/spec.py` to change
+the charge grid. Calibration checks the results against the Averif plan
+and records its axis in `rnm.yaml` as metadata. The project name refers
+to the switch, but `tb/scan.cir` exercises the preceding dark pixel,
+active pixel, dummy, column switch, current source and signal processor.
+It represents one loaded readout channel, not a transient of the full array.
+
 An incomplete or invalid scan leaves the previous YAML intact. The input
 SHA256 covers the extracted SPICE, bench, PDK inputs, normalized nominal
 deck, check, measurement and fitting sources. Both generated files record
