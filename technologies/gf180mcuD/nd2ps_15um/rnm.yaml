@@ -1,9 +1,9 @@
 version: 3
 technology: gf180mcuD
 family: nd2ps_15um
-simulator: ngspice-44.2
+simulator: ngspice-47
 check: RNM_TRANSFER
-inputs_sha256: f36c71d8222935b692d79949a604be28d068937def95412a2159657d88714338
+inputs_sha256: 125424c3bfbb33ecb4a4d997f35e5a23855207610cc1ffd2d6a10cdaf5b8825d
 view: parax
 corner: nom
 vdd_v: 3.3
@@ -27,28 +27,28 @@ charge_fc:
 - 40.0
 sf_out:
   parameters:
-    dark_v: 1.168451101
-    drop_v_per_fc: 0.00648120882
-    curvature_v_per_fc2: 2.3980695e-06
+    dark_v: 1.168458768
+    drop_v_per_fc: 0.006477797019
+    curvature_v_per_fc2: 2.275679839e-06
     slew_v_per_us: 0.1378918243
     settling_tau_us: 0.5928089445
   residuals_mv:
-    aperture_max: 0.0404029787
-    differential_step_rms: 1.603884204
+    aperture_max: 0.03948126186
+    differential_step_rms: 1.605763209
   anchors_v:
-    1: 1.16198423
-    25: 1.007891733
-    40: 0.9130782768
+    1: 1.161992663
+    25: 1.007913491
+    40: 0.9130243897
 buf_out:
   parameters:
-    dummy_reference_v: 1.167763751
-    differential_gain_v_per_v: 9.996661358
-    output_offset_v: -0.002803259386
-    upper_clip_v: 3.289105096
+    dummy_reference_v: 1.167763872
+    differential_gain_v_per_v: 9.996640921
+    output_offset_v: -0.002758801832
+    upper_clip_v: 3.289104538
   residuals_mv:
-    aperture_max: 0.9973504307
+    aperture_max: 1.039803136
   anchors_v:
-    0: 1.158068181
-    1: 1.222720739
-    25: 2.763086177
-    40: 3.289039032
+    0: 1.158036832
+    1: 1.222681725
+    25: 2.762909935
+    40: 3.289038412
