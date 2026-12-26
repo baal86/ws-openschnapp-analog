@@ -445,10 +445,10 @@ PDK with Ciel and requires no parent checkout or private cache.
 Run these checks from a clean checkout in that environment:
 
 ```sh
-python tests/ci.py verify technologies/gf180mcuD/nd2ps_15um
-python tests/ci.py calibrate technologies/gf180mcuD/nd2ps_15um
-python tests/ci.py detector tests/detectors/buffered.yaml
-python tests/ci.py detector tests/detectors/raw.yaml
+make -f tests/Makefile verify CASE_PATH=technologies/gf180mcuD/nd2ps_15um
+make -f tests/Makefile calibrate CASE_PATH=technologies/gf180mcuD/nd2ps_15um
+make -f tests/Makefile detector CASE_PATH=tests/detectors/buffered.yaml
+make -f tests/Makefile detector CASE_PATH=tests/detectors/raw.yaml
 ```
 
 Verification requires one fresh result set per DUT and view, including

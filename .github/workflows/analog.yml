@@ -60,13 +60,13 @@ jobs:
           CI_VIEW: ${{ matrix.view }}
         shell: bash
         run: |
-          nix develop --accept-flake-config . --command python -u tests/ci.py verify "$CASE_PATH" 2>&1 |
+          nix develop --accept-flake-config . --command make -f tests/Makefile verify 2>&1 |
             tee "$CI_REPORT_DIR/verify.log"
       - name: Compare fresh calibration with committed YAML
         if: ${{ !cancelled() && matrix.view == 'parax' && steps.setup.outcome == 'success' }}
         shell: bash
         run: |
-          nix develop --accept-flake-config . --command python -u tests/ci.py calibrate "$CASE_PATH" 2>&1 |
+          nix develop --accept-flake-config . --command make -f tests/Makefile calibrate 2>&1 |
             tee "$CI_REPORT_DIR/calibrate.log"
       - name: Upload diagnostic reports
         if: always()
@@ -99,7 +99,7 @@ jobs:
       - name: RNM, LVS, Magic and KLayout DRC
         shell: bash
         run: |
-          nix develop --accept-flake-config . --command python -u tests/ci.py detector "$CASE_PATH" 2>&1 |
+          nix develop --accept-flake-config . --command make -f tests/Makefile detector 2>&1 |
             tee "$CI_REPORT_DIR/detector.log"
       - name: Upload diagnostic reports
         if: always()

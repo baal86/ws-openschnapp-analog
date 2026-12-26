@@ -9,8 +9,21 @@ import unittest
 
 import yaml
 
-ROOT = Path(__file__).resolve().parents[1]
-REAL = ROOT / "technologies/gf180mcuD/nd2ps_15um"
+
+def calibration():
+    """Synthetic renderer inputs. No device measurements or PDK required."""
+    return dict(
+        version=3, technology="alpha", family="short", check="fixture",
+        inputs_sha256="0"*64, charge_fc=[0, 1, 25, 40], vdd_v=2,
+        sf_out=dict(parameters=dict(dark_v=1, drop_v_per_fc=.01, curvature_v_per_fc2=0,
+                                    slew_v_per_us=.2, settling_tau_us=1),
+                    anchors_v={1: .99, 25: .75, 40: .6},
+                    residuals_mv=dict(aperture_max=0, differential_step_rms=0)),
+        buf_out=dict(parameters=dict(dummy_reference_v=1, differential_gain_v_per_v=2,
+                                     output_offset_v=0, upper_clip_v=1.7),
+                     anchors_v={0: 1, 1: 1.02, 25: 1.5, 40: 1.7},
+                     residuals_mv=dict(aperture_max=0)),
+    )
 
 
 class Generation(unittest.TestCase):
@@ -18,8 +31,9 @@ class Generation(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
-        self.config = yaml.safe_load((ROOT / "config.example.yaml").read_text())
-        self.config.update(name="sensor", technology="alpha", family="short")
+        self.config = dict(name="sensor", technology="alpha", family="short",
+                           topology="generic-column", array=dict(rows=4, columns=12, outputs=2),
+                           layout=dict(rotation=90, row_select_side="right"))
 
     def family(self, tech="alpha", name="short", pitch=15, grid=0.05):
         folder = self.root / tech / name
@@ -34,15 +48,31 @@ class Generation(unittest.TestCase):
         (folder / "Makefile").write_text(
             "include ../technology.mk\nsim-netlist:\n"
             "\t@echo $(PDK) $(ARRAY_MAGICRC) $(ARRAY_XSCHEMRC) $(MODEL)\n")
-        # Use footprint metadata only. No layout geometry or real schematics.
-        data = yaml.safe_load((REAL / "family.yaml").read_text())
-        data["pitch_um"][0] = pitch
-        for role, cell in data["cells"].items():
-            cell["name"] = f"{name}_{role}"
-            if cell["size_um"][0] % 15 == 0:
-                cell["size_um"][0] = cell["size_um"][0] // 15 * pitch
-            (mag / (cell["name"] + ".mag")).write_text(f"magic\ntech grid_{tech}\n")
-        data["cells"]["pixel"]["pins"] = {"col": "sense"}
+        # Synthetic abutment geometry. Include all roles and a two-pitch processor.
+        def cell(role, width, height, *ports):
+            label = f"{name}_{role}"
+            (mag / f"{label}.mag").write_text(f"magic\ntech grid_{tech}\n")
+            access = {pin: dict(layer="wire", rect_um=[i, 0, i+1, 1])
+                      for i, pin in enumerate(ports)}
+            return dict(name=label, size_um=[width, height], access=access)
+
+        cells = {
+            "pixel": cell("pixel", pitch, 15),
+            "bottom": cell("bottom", pitch, 4, "VDD", "VSS", "col_reset", "col_select"),
+            "current_source": cell("current_source", pitch, 6, "VDD", "VSS", "sf_out"),
+            "sigproc": cell("sigproc", 2*pitch, 6, "buf_out"),
+        }
+        cells["pixel"]["pins"] = {"col": "sense"}
+        for side in ("left", "right"):
+            cells[side] = cell(side, 2, 15, "row_select")
+            cells["bottom_" + side] = cell("bottom_" + side, 2, 4)
+        for role in ("column_switch", "column_switch_first"):
+            cells[role] = cell(role, pitch, 2)
+        for role in ("dummy", "top"):
+            cells[role] = cell(role, pitch, 6)
+        caps = dict(col_reset=1, col_select=2, row_select=3)
+        data = dict(pitch_um=[pitch, 15], supplies=dict(VDD=2, VSS=0), cells=cells,
+                    liberty=dict(pixel_capacitance_ff=caps, max_transition_ns=5))
         (folder / "family.yaml").write_text(yaml.safe_dump(data))
         return folder
 
@@ -53,7 +83,7 @@ class Generation(unittest.TestCase):
         env.pop("PDK", None)
         result = subprocess.run(["make", target, f"PYTHON={sys.executable}", f"CONFIG={config}",
                                  f"TECHNOLOGY_ROOT={self.root}", f"BUILD_DIR={self.root/build}", *args],
-                                cwd=ROOT, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                                env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         if error:
             self.assertNotEqual(result.returncode, 0)
             self.assertIn(error, result.stdout)
@@ -68,8 +98,7 @@ class Generation(unittest.TestCase):
         build = self.root / "build"
         self.assertEqual(len(json.loads((build / "manifest.json").read_text())["files"]), 4)
         self.assertIn(".sense(col[0])", (build / "src/sensor.nl.v").read_text())
-        doc = yaml.safe_load((REAL / "rnm.yaml").read_text())
-        doc.update(technology="alpha", family="short")
+        doc = calibration()
         path = a / "rnm.yaml"
         path.write_text(yaml.safe_dump(doc))
         self.make()
