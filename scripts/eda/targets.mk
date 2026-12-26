@@ -21,12 +21,12 @@ test-rnm:
 
 FAMILY_MAKE = $(MAKE) -C "$(IP_DIR)" PDK="$(PROCESS)" PDK_ROOT="$(PDK_ROOT)" \
 	SCHEMATIC_DIR="$(IP_SCHEMATIC)" LAYOUT_DIR="$(IP_LAYOUT)"
-.PHONY: lvs-netlists clean-family parax rnm-calibrate verify verify-plan verify-view sim-netlist
+.PHONY: lvs-netlists clean-family parax rnm-calibrate verify verify-view sim-netlist
 lvs-netlists:
 	$(FAMILY_MAKE) lvs
 clean-family:
 	$(FAMILY_MAKE) clean
-parax rnm-calibrate verify verify-plan verify-view sim-netlist:
+parax rnm-calibrate verify verify-view sim-netlist:
 	$(FAMILY_MAKE) $@
 
 .PHONY: pdk gds lvs drc klayout_drc magic

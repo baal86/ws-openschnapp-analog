@@ -1,0 +1,7 @@
+* Ideal column driver, one selected path, then a deselected column step.
+VDD vdd 0 {vdd}
+VSEL sel 0 PWL(0 {vdd} 8u {vdd} 8.01u 0)
+VCOL col 0 PWL(0 {vcm} 2u {vcm} 2.01u '{vcm}-0.02'
++ 10u '{vcm}-0.02' 10.01u {vcm})
+Xswitch col bus sel 0 vdd 0 ip_column_switch
+Cbus bus 0 {cbus}

@@ -14,7 +14,7 @@ def calibration():
     """Synthetic renderer inputs. No device measurements or PDK required."""
     return dict(
         version=3, technology="alpha", family="short", check="fixture",
-        inputs_sha256="0"*64, charge_fc=[0, 1, 25, 40], vdd_v=2,
+        charge_fc=[0, 1, 25, 40], vdd_v=2,
         sf_out=dict(parameters=dict(dark_v=1, drop_v_per_fc=.01, curvature_v_per_fc2=0,
                                     slew_v_per_us=.2, settling_tau_us=1),
                     anchors_v={1: .99, 25: .75, 40: .6},

@@ -53,6 +53,6 @@ clean:
 	fi
 
 # Family-local operations do not require array generation.
-.PHONY: lvs-netlists parax rnm-calibrate verify verify-plan verify-view sim-netlist clean-family
-lvs-netlists parax rnm-calibrate verify verify-plan verify-view sim-netlist clean-family:
+.PHONY: lvs-netlists parax rnm-calibrate verify verify-view sim-netlist clean-family
+lvs-netlists parax rnm-calibrate verify verify-view sim-netlist clean-family:
 	@$(call run,family,$@)
