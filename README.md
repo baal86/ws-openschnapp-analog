@@ -119,8 +119,8 @@ mirror B. Both topologies use the same loaded `sf_out` table. The independent
 
 Generation reads the selected family's `rnm.yaml` without simulation.
 A new family can generate Magic, both Verilog views and Liberty before
-calibration. A missing file skips the RNM pair. Every row requires
-`sf_out_v`. Without `buf_out_v`, only the no-buffer topology can emit an RNM.
+calibration. A missing file skips the RNM pair. The `sf_out` section is
+required. Without `buf_out`, only the no-buffer topology can emit an RNM.
 `test-rnm` requires all outputs for the selected topology. Invalid data, a mismatched
 family or stale RNM files cause an error.
 
@@ -129,7 +129,8 @@ make rnm-calibrate CONFIG=config.example.yaml  # or make rnm-calibrate in the fa
 make test-rnm CONFIG=config.example.yaml
 ```
 
-Version 4 stores one table of paired voltages. Only an explicit
+Version 5 stores the `charge_fc` axis once. Each output section contains
+`transfer_v` in matching charge order, `slew_v_per_us` and `settling_tau_us`. Only an explicit
 `make rnm-calibrate` replaces the file. Verification and CI run the
 measurements without updating or comparing the table.
 
@@ -137,40 +138,48 @@ measurements without updating or comparing the table.
   and capacitive load.
 - `sim/readout` checks the processor-loaded bus, timing, dark subtraction,
   and the independent unbuffered `RNM_RAW` sweep.
-- `sim/rnm` runs `RNM_BUF_OUT_TRANSFER`, `RNM_SF_OUT_SLEW` and `RNM_SF_OUT_TAU`. The full-scale
-  point supplies both timing checks. The scan drives a dark pixel,
-  an illuminated pixel, dummy, switch, current source and signal processor.
-  Both outputs use this same loaded channel at nominal 3.3 V and 27 °C.
-  The family recipe runs the extracted scan and passes the saved waveforms
-  and timing results to `sim/rnm/export.py`. An invalid sweep leaves the prior YAML intact.
+- `sim/rnm` measures transfer, slew magnitude and effective tail time for
+  each of `sf_out` and `buf_out`. The six informative checks share 161 scans
+  of a dark pixel, illuminated pixel, dummy, switch, mirror and processor at
+  nominal 3.3 V and 27 °C. The largest charge supplies all four timing results.
+  `sim/rnm/export.py` reads only the saved scorecard and numerical results.
 
 The RNM project sweeps 0–40 fC in uniform 0.25 fC increments. Edit
 `CHARGE_FC` in `sim/rnm/spec.py` to change this axis. The independent readout
 sweep keeps its own charge points. The extracted scan uses a 1 pF column and
-reference, a 5 pF bus and output, and a 10 µs dwell. Each table row records
-the mean bus and buffer voltages 9–10 µs into the illuminated row. This
+reference, a 5 pF bus and output, and a 10 µs dwell. Both transfer checks report
+the mean from 59–60 µs, or 9–10 µs into the illuminated row. This
 late window reduces the contribution of the initial transient. There is
 still some drift.
 
-The model interpolates `charge_fc` → target `sf_out_v`. The **current**
+The model interpolates `charge_fc` → target `sf_out.transfer_v`. The **current**
 settling bus voltage indexes the same rows in reverse voltage order to
-interpolate `buf_out_v`. Both lookups clamp to the measured endpoints.
+interpolate `buf_out.transfer_v`. Both lookups clamp to the measured endpoints.
 The measured transfer includes the clipping knee. No separate gain,
 clipping threshold or buffer time constant is used.
 
-Averif reports the full-scale falling step in V/s and seconds. The exporter
-converts these timing results to V/µs and µs for the RNM.
-Slew in V/µs is 20% of the total drop divided by the time from 10% to 30%
-of the transition. Once the remaining error falls below slew × τ, the
-model settles exponentially. Since the error falls by a factor of five
-from 75% to 95% completion, τ = (t95 − t75) / ln(5). The same rates apply
-in both directions. The model omits independent buffer dynamics and
-dwell-dependent reference drift.
+Averif measures the falling `sf_out` and rising `buf_out` transitions from
+the value 10 ns before row selection to the late mean. Slew is 20% of
+the absolute change divided by the 10–30% crossing interval. Effective
+τ = (t95 − t75) / ln(5). The exporter converts V/s and seconds to V/µs and µs.
 
-For the checked-in nominal extraction (ngspice 44.2), the measured slew
+The RNM slews until the remaining error falls below slew × τ, then settles
+exponentially. Both directions use the measured `sf_out` rates. The
+`buf_out` timing describes the entire path including the follower and
+the clipped full-scale endpoint. It is diagnostic. Applying it after
+`sf_out` would count the follower delay twice. Independent buffer
+dynamics and dwell-dependent reference drift are omitted.
+
+For the checked-in nominal extraction (ngspice 44.2), the measured `sf_out` slew
 is 0.146 V/µs and τ is 0.547 µs. The bus falls strictly across the table.
 The buffer flattens around 33.5 fC and varies by a few µV on the plateau.
 Only the bus must be monotone for the inverse lookup.
+
+The effective `buf_out` slew is 1.433 V/µs and τ is 0.281 µs. Driving
+a separate buffer state with those rates reduced the full-scale RMS
+error from 125 to 103 mV but increased it from 90 to 119 mV across all
+161 dark-to-signal steps (first 4 µs, sampled every 5 ns). The model
+therefore keeps the voltage mapping.
 
 Peak absolute errors against the loaded SPICE bench, averaging 0.75 µs
 from 75% of each dwell in a standalone Verilator comparison:
