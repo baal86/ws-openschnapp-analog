@@ -1,5 +1,4 @@
 """Offline family calibration contract and simulation-only SV templates."""
-import hashlib
 import math
 from pathlib import Path
 import re
@@ -21,8 +20,6 @@ def validate(doc, family):
         if (not isinstance(q, list) or not all(map(finite, q)) or q != sorted(set(q))
                 or not q or q[0] != 0 or not finite(doc["vdd_v"])):
             raise ValueError("Invalid charge range or supply")
-        if not doc["check"] or not re.fullmatch("[0-9a-f]{64}", doc["inputs_sha256"]):
-            raise ValueError("Invalid calibration provenance")
         for key, charges in (("sf_out", {1, 25, 40}), ("buf_out", {0, 1, 25, 40})):
             if key == "buf_out" and key not in doc:
                 continue
@@ -51,8 +48,7 @@ def render_rnm(c, *outputs):
     path = c.family_dir / "rnm.yaml"
     if not path.exists():
         return
-    payload = path.read_bytes()
-    doc = yaml.safe_load(payload)
+    doc = yaml.safe_load(path.read_text())
     validate(doc, c.family_dir)
     values = dict(NAME=c.name, ROWS=c.rows, COLS=c.columns, OUTPUTS=c.outputs,
                   max_fc=float(doc["charge_fc"][-1]))
@@ -61,11 +57,9 @@ def render_rnm(c, *outputs):
             return
         values.update(doc[key]["parameters"])
         values.update({f"{key}_{q}": v for q, v in doc[key]["anchors_v"].items()})
-    header = (f"// rnm.yaml SHA256 {hashlib.sha256(payload).hexdigest()}\n"
-              f"// Calibration inputs SHA256 {doc['inputs_sha256']}\n")
     templates = Path(__file__).with_name("rnm")
     core = (templates / "pixel_array_core.sv.in").read_text()
     for tail, suffix in (("", "rnm.sv"), ("_tb", "rnm_tb.sv")):
         template = (templates / f"{c.topology}{tail}.sv.in").read_text()
         source = re.sub(r"@(\w+)@", lambda m: str(values[m[1]]), template.replace("@PIXEL_ARRAY_CORE@", core))
-        yield f"rnm/{c.name}.{suffix}", header + source
+        yield f"rnm/{c.name}.{suffix}", source

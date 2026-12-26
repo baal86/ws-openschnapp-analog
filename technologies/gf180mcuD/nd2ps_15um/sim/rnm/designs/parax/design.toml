@@ -1,0 +1,15 @@
+name = "parax"
+netlist = "designs/parax/dut.cir"
+
+[parameters]
+temperature = "27"
+vdd = "3.3"
+cbus = "5e-12"
+step_s = "10e-6"
+photo = "1e-9"
+
+[testbenches]
+scan = "tb/scan.cir"
+
+[analyses]
+scan = "scan"

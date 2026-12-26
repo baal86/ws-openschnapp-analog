@@ -3,7 +3,6 @@ technology: gf180mcuD
 family: nd2ps_15um
 simulator: ngspice-47
 check: RNM_TRANSFER
-inputs_sha256: 125424c3bfbb33ecb4a4d997f35e5a23855207610cc1ffd2d6a10cdaf5b8825d
 view: parax
 corner: nom
 vdd_v: 3.3

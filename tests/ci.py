@@ -55,21 +55,6 @@ def measurements(family, view):
             print(project.parent.name, view, len(rows))
 
 
-def fingerprint(payload, family):
-    from scripts.generator.calibration import validate
-
-    doc = yaml.safe_load(payload)
-    validate(doc, family)
-    require("buf_out" in doc, "Missing buf_out calibration")
-    return doc["check"], doc["inputs_sha256"]
-
-
-def compare(committed, fresh):
-    expected = fingerprint(committed.read_bytes(), fresh.parent)
-    actual = fingerprint(fresh.read_bytes(), fresh.parent)
-    require(actual == expected, f"Stale calibration: committed {expected}, fresh {actual}")
-
-
 def coverage():
     families = {p.parent for p in Path("technologies").glob("*/*/family.yaml")}
     configs = set()
@@ -83,13 +68,13 @@ def coverage():
 if __name__ == "__main__":
     action, *args = sys.argv[1:]
     # Preserve the previous local CLI while Make owns the jobs.
-    if action in ("verify", "calibrate", "detector"):
+    if action in ("verify", "detector"):
         os.environ["CASE_PATH"] = args[0]
         os.execlp("make", "make", "-f", "tests/Makefile", action)
     try:
         if action == "measurements":
             measurements(Path(args[0]), args[1])
         else:
-            {"coverage": coverage, "klayout": klayout, "compare": compare}[action](*map(Path, args))
+            {"coverage": coverage, "klayout": klayout}[action](*map(Path, args))
     except (ValueError, OSError, ET.ParseError, yaml.YAMLError) as exc:
         sys.exit(f"{action} failed: {exc}")

@@ -35,7 +35,7 @@ def fit(data, charge_fc, time_us, *, linear_max_fc):
     """Columns are injected charges starting at zero. Return fit
     parameters (V, fC, µs) and voltage residuals in mV.
     """
-    # calibrate_rnm.samples stacks aperture means (bus, ref, out)
+    # The RNM deck stacks aperture means (bus, ref, out)
     # above the first 4 µs of bus samples. Anchor the DC curve at zero charge.
     q = np.asarray(charge_fc)
     bus_v = data[0]

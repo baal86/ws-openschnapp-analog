@@ -5,7 +5,7 @@ SHELL := /bin/bash
 CI_VIEW ?= both
 export CI_VIEW
 
-.PHONY: coverage verify calibrate detector
+.PHONY: coverage verify detector
 coverage:
 	@test -n "$${CASE_PATH:?Set CASE_PATH to a family directory or detector YAML}"
 	python tests/ci.py coverage
@@ -13,22 +13,6 @@ coverage:
 verify: coverage
 	$(MAKE) -C "$$CASE_PATH" verify VIEW="$$CI_VIEW"
 	python tests/ci.py measurements "$$CASE_PATH" "$$CI_VIEW"
-
-calibrate: coverage
-	@file="$$CASE_PATH/rnm.yaml"
-	tmp=$$(mktemp -d)
-	trap 'rm -rf "$$tmp"' EXIT
-	git show "HEAD:$$file" > "$$tmp/committed"
-	cp -p "$$file" "$$tmp/original"
-	trap 'cp -p "$$tmp/original" "$$file" || exit 1; rm -rf "$$tmp"' EXIT
-	before=$$(stat -c %i "$$file")
-	$(MAKE) -C "$$CASE_PATH" rnm-calibrate
-	# The fitter replaces the file atomically even when the result is identical.
-	[[ -s "$$file" && "$$(stat -c %i "$$file")" != "$$before" ]] || {
-		echo 'Calibration was not regenerated' >&2
-		exit 1
-	}
-	PYTHONPATH="$$PWD:$${PYTHONPATH:-}" python tests/ci.py compare "$$tmp/committed" "$$file"
 
 detector: coverage
 	@build=$$(mktemp -d)

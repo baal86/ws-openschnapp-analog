@@ -132,24 +132,21 @@ make rnm-calibrate CONFIG=config.example.yaml  # or make rnm-calibrate in the fa
 make test-rnm CONFIG=config.example.yaml
 ```
 
-Version 3 stores one section per output. One fresh `rnm`-tagged
-`RNM_TRANSFER` scan fits both from the same extracted full sensor path
-(GF180MCU D, nominal, 3.3 V, 27 °C). This preserves the bus loading used
-by the processor. Normal verification still includes both `RNM_TRANSFER`
-and the independent `RNM_RAW` sweep in both views.
+Version 3 stores one section per output. Only an explicit `make rnm-calibrate`
+fits and replaces the file. Verification and CI run measurements without
+updating or comparing the fit.
 
-Edit `charge_sweep` in the family's `sim/column_switch/spec.py` to change
-the charge grid. Calibration checks the results against the Averif plan
-and records its axis in `rnm.yaml` as metadata. The project name refers
-to the switch, but `tb/scan.cir` exercises the preceding dark pixel,
-active pixel, dummy, column switch, current source and signal processor.
-It represents one loaded readout channel, not a transient of the full array.
+- `sim/column_switch` measures the switch alone with an ideal column driver
+  and capacitive load.
+- `sim/readout` checks the processor-loaded bus, timing, dark subtraction,
+  and the independent unbuffered `RNM_RAW` sweep.
+- `sim/rnm` contains only `RNM_TRANSFER`. Its scan drives a dark pixel,
+  an illuminated pixel, dummy, switch, current source and signal processor.
+  Both outputs use this same loaded channel at nominal 3.3 V and 27 °C.
+  The family recipe runs the extracted scan and passes its saved waveforms
+  to `sim/rnm/export.py`. An invalid sweep leaves the prior YAML intact.
 
-An incomplete or invalid scan leaves the previous YAML intact. The input
-SHA256 covers the extracted SPICE, bench, PDK inputs, normalized nominal
-deck, check, measurement and fitting sources. Both generated files record
-this digest and the YAML digest. They identify the fit used for a build.
-Generation does not check the layout for changes.
+Edit `CHARGE_FC` in `sim/stimulus.py` for the shared charge sweep.
 
 The buffered bench uses a 1 pF column and reference, 5 pF bus and output, a padding
 interval and a dark preceding row. The 0.75 µs aperture starts 7.5 µs into a
@@ -246,7 +243,7 @@ Physical checks use copies of the Magic rules in `BUILD_DIR/mag` and
   file (`ARRAY_XSCHEMRC`) and SPICE library (`MODEL`) for family and model
   Makefiles. Keep corners and operating points in the technology's `models/`
   directory. Keep extraction dependencies in the family Makefile and
-  bench timing and signal mapping in its `calibrate_rnm.py`.
+  bench timing and signal mapping in its `sim/rnm/export.py`.
 - `technologies/<technology>/<family>/family.yaml`: X/Y pixel
   pitch, supply voltages,
   physical cell footprints, macro access windows, and Liberty integration
@@ -314,8 +311,6 @@ Both run every configured check on every DUT in schematic and extracted views.
 With the PDK, Averif and ngspice available, the only run selectors are
 `DUT` and `VIEW` (schematic, parax or both). For example,
 `make DUT=column_switch VIEW=parax` runs its complete extracted suite.
-See [coverage and timing](technologies/gf180mcuD/nd2ps_15um/sim/COVERAGE.md)
-for fixed corner sweeps, Monte Carlo sampling and readout assumptions.
 
 From the repository root:
 
@@ -325,7 +320,6 @@ make parax                               # all parasitic views
 make parax PROJECT_NAME=ip_current_source
 make verify                              # same suite as bare make in the family
 make verify DUT=current_source VIEW=both
-make verify-plan DUT=amplifier VIEW=parax
 make verify-view DUT=amplifier VIEW=both  # open one combined offline report
 make sim-netlist DUT=current_source VIEW=schematic
 make clean-family                        # remove family-generated netlists
@@ -433,7 +427,6 @@ new family. PDK upgrades should use a fresh build directory (or clean first).
 Pushes to `main` and all pull requests run separate schematic and parax jobs per family
 and one job per detector in
 `tests/detectors/`. Each family needs a config for each column topology.
-The parax job checks calibration even if verification fails after setup.
 New runs supersede older runs on the same PR or main ref. Each matrix job
 uploads available logs and reports for seven days, even on failure. Family
 artifacts include scorecards and plots. Detector artifacts include RNM and
@@ -446,15 +439,12 @@ Run these checks from a clean checkout in that environment:
 
 ```sh
 make -f tests/Makefile verify CASE_PATH=technologies/gf180mcuD/nd2ps_15um
-make -f tests/Makefile calibrate CASE_PATH=technologies/gf180mcuD/nd2ps_15um
-make -f tests/Makefile detector CASE_PATH=tests/detectors/buffered.yaml
-make -f tests/Makefile detector CASE_PATH=tests/detectors/raw.yaml
+make -f tests/Makefile detector CASE_PATH=tests/detectors/gf180mcuD_generic-column_nd2ps_15um.yaml
+make -f tests/Makefile detector CASE_PATH=tests/detectors/gf180mcuD_generic-column-nobuffer_nd2ps_15um.yaml
 ```
 
 Verification requires one fresh result set per DUT and view, including
-finite informative measurements. Calibration requires both outputs in both files. It compares
-the shared check ID and `inputs_sha256` against HEAD, then restores the original.
-Simulator versions and fitted floats can differ across toolchains. Review differences before updating a fit with `make rnm-calibrate`.
+finite informative measurements.
 
 Detector jobs require RNM, unique LVS, Magic DRC and a complete KLayout
 report. Only the exact GF180 metal, poly and COMP density and fill rules

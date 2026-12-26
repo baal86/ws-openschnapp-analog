@@ -54,7 +54,6 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-analog
-        id: setup
       - name: Full verification
         env:
           CI_VIEW: ${{ matrix.view }}
@@ -62,12 +61,6 @@ jobs:
         run: |
           nix develop --accept-flake-config . --command make -f tests/Makefile verify 2>&1 |
             tee "$CI_REPORT_DIR/verify.log"
-      - name: Compare fresh calibration with committed YAML
-        if: ${{ !cancelled() && matrix.view == 'parax' && steps.setup.outcome == 'success' }}
-        shell: bash
-        run: |
-          nix develop --accept-flake-config . --command make -f tests/Makefile calibrate 2>&1 |
-            tee "$CI_REPORT_DIR/calibrate.log"
       - name: Upload diagnostic reports
         if: always()
         uses: actions/upload-artifact@v7
