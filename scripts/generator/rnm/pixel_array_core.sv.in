@@ -1,9 +1,11 @@
     localparam int ROWS = @ROWS@, COLS = @COLS@, CHANNELS = @OUTPUTS@;
     localparam int WIDTH = COLS / CHANNELS;
-    // Shared RNM_TRANSFER bus fit, including the dummy and processor load.
-    // These constants describe the loaded pixel-to-bus path at nominal bias.
-    localparam real DARK_V = @dark_v@, MAX_FC = @max_fc@;
-    localparam real DROP_V_FC = @drop_v_per_fc@, CURVE_V_FC2 = @curvature_v_per_fc2@;
+    // Uniform injected charge grid, sampled on the loaded bus.
+    localparam int N = @N@;
+    localparam real STEP_FC = @STEP_FC@, MAX_FC = STEP_FC*(N-1);
+    localparam real SF [N] = '{
+        @sf_out_v@};
+    localparam real DARK_V = SF[0];
     localparam real SLEW_V_US = @slew_v_per_us@, TAU_US = @settling_tau_us@;
 
     // Stored charge in fC. No implicit illumination, leakage or noise.
@@ -29,12 +31,15 @@
         inject_fc(row, col, current_na * duration_us);
     endtask
 
-    // Aperture-mean bus voltage versus injected charge, clamped at
-    // the last SPICE point. MAX_FC is not a physical full-well estimate.
+    // Saturate at the measured endpoints. No physical full-well assumption.
     function automatic real bus_target_v(input real injected_fc);
-        real q_fc;
-        q_fc = injected_fc > MAX_FC ? MAX_FC : injected_fc;
-        return DARK_V - DROP_V_FC*q_fc + CURVE_V_FC2*q_fc*q_fc;
+        real x;
+        int i;
+        if (injected_fc <= 0.0) return SF[0];
+        if (injected_fc >= MAX_FC) return SF[N-1];
+        x = injected_fc / STEP_FC;
+        i = $rtoi(x);
+        return SF[i] + (x-i)*(SF[i+1]-SF[i]);
     endfunction
 
     // Slew at constant rate until the remaining error fits a one-pole tail.

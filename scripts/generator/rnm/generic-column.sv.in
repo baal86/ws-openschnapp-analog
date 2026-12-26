@@ -7,19 +7,33 @@ module @NAME@_rnm (
 );
 @PIXEL_ARRAY_CORE@
 
+    localparam real BUF [N] = '{
+        @buf_out_v@};
+
+    // Bracket the instantaneous bus voltage on the descending SF axis.
+    function automatic real buffer_v(input real bus_v);
+        int lo, hi, mid;
+        real fraction;
+        if (bus_v >= SF[0]) return BUF[0];
+        if (bus_v <= SF[N-1]) return BUF[N-1];
+        lo = 0;
+        hi = N-1;
+        while (hi-lo > 1) begin
+            mid = (lo+hi)/2;
+            if (bus_v > SF[mid]) hi = mid;
+            else lo = mid;
+        end
+        fraction = (bus_v-SF[lo])/(SF[hi]-SF[lo]);
+        return BUF[lo] + fraction*(BUF[hi]-BUF[lo]);
+    endfunction
+
     // Only the buffered path depends on the dummy at local column 1.
-    // RNM_TRANSFER fits OUT - REF versus REF - BUS below the clipping knee.
-    // Use the zero-charge REF throughout. No separate buffer pole is fitted.
-    localparam real REF_V = @dummy_reference_v@, GAIN = @differential_gain_v_per_v@;
-    localparam real OFFSET_V = @output_offset_v@, CLIP_V = @upper_clip_v@;
     always_comb begin
-        real buffered;
         for (int ch = 0; ch < CHANNELS; ch++) begin
-            buffered = REF_V + GAIN*(REF_V - sf_out[ch]) + OFFSET_V;
             if (!selected[ch] || col_reset[col[ch]] || col_reset[ch*WIDTH+1])
                 buf_out[ch] = 0.0;
             else
-                buf_out[ch] = buffered > CLIP_V ? CLIP_V : (buffered < 0 ? 0.0 : buffered);
+                buf_out[ch] = buffer_v(sf_out[ch]);
         end
     end
 endmodule

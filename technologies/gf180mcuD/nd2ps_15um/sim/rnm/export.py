@@ -1,57 +1,39 @@
-"""Fit both outputs from the RNM project's extracted scan. Run from the family."""
-import json
+"""Publish the six saved Averif measurements in RNM units."""
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 import yaml
 from averif.labels import get_label
-from averif.sim.raw import read_raw
-from averif.store.runs import RunStore
 from generator.calibration import validate
-from generator.fit import fit
-from stimulus import CHARGE_FC
+from spec import CHARGE_FC
 
 
-def section(result, measured, anchors):
-    result["anchors_v"] = {q: measured[CHARGE_FC.index(q)] for q in anchors}
-    return {group: {k: float(f"{v:.10g}") for k, v in values.items()}
-            for group, values in result.items()}
+run = get_label(Path("sim/rnm/store").resolve(), "parax")
+card = yaml.safe_load((run / "scorecard.yaml").read_text())
+params = card["design"]["parameters"]
+results = pd.read_parquet(run / "results.parquet").sort_values("cond.charge_fc")
+if not results.status.eq("ok").all():
+    raise ValueError("Incomplete RNM measurements")
 
 
-root = Path("sim/rnm/store").resolve()
-store = RunStore(root)
-rows = pd.read_parquet(get_label(root, "parax") / "results.parquet").sort_values("cond.charge_fc")
-if rows["cond.charge_fc"].tolist() != CHARGE_FC or not rows.status.eq("ok").all():
-    raise ValueError("Incomplete RNM transfer sweep")
+def output(signal):
+    prefix = "RNM_" + signal.upper()
+    rows = results[results.check == prefix + "_TRANSFER"]
+    if rows["cond.charge_fc"].tolist() != CHARGE_FC:
+        raise ValueError(f"Incomplete {signal} transfer")
+    slew = results.loc[results.check == prefix + "_SLEW", "value"].item()
+    tau = results.loc[results.check == prefix + "_TAU", "value"].item()
+    return dict(slew_v_per_us=round(slew / 1e6, 9), settling_tau_us=round(tau * 1e6, 9),
+                transfer_v=rows.value.round(9).tolist())
 
-aperture = np.linspace(7.5, 8.25, 751)
-time_us = np.linspace(0, 4, 201)
-samples = []
-for sims, output in zip(rows.sims, rows.value):
-    record = store.lookup(sims[0])
-    raw = read_raw(record.raw_dir / "scan.raw")
-    t = raw["x"] * 1e6 - 50  # relative to the dark-to-active row transition
-    bus, ref = (raw["signals"][f"v({name})"] for name in ("bus", "ref"))
-    if t[0] > 0 or t[-1] < aperture[-1]:
-        raise ValueError("Incomplete row transient")
-    means = [np.interp(aperture, t, v).mean() for v in (bus, ref)]
-    samples.append([*means, output, *np.interp(time_us, t, bus)])
 
-data = np.array(samples).T
-if not np.isfinite(data).all():
-    raise ValueError("Nonfinite RNM measurements")
-sf, buf = fit(data, CHARGE_FC, time_us, linear_max_fc=25)
-# Charge is the only swept parameter.
-meta = json.loads(record.meta_path.read_text())
-params = meta["params"]
 family = Path.cwd()
-doc = dict(version=3, technology=family.parent.name, family=family.name,
-           simulator=meta["simulator"], check=meta["check"], view="parax", corner=meta["corner"],
+doc = dict(version=5, technology=family.parent.name, family=family.name,
+           simulator=card["provenance"]["engine"], view=card["design"]["name"],
+           corner=results["cond.corner"].unique().item(),
            vdd_v=params["vdd"], temperature_c=params["temperature"],
-           dwell_us=params["step_s"] * 1e6, aperture_us=[7.5, 8.25],
-           column_pf=1, bus_pf=params["cbus"] * 1e12, charge_fc=CHARGE_FC,
-           sf_out=section(sf, data[0], [1, 25, 40]),
-           buf_out=section(buf, data[2], [0, 1, 25, 40]))
+           dwell_us=params["step_s"] * 1e6, sample_us=[9, 10],
+           column_pf=1, sf_out_pf=params["cbus"] * 1e12,
+           charge_fc=CHARGE_FC, sf_out=output("sf_out"), buf_out=output("buf_out"))
 validate(doc, family)
-print(yaml.safe_dump(doc, sort_keys=False), end="")
+print(yaml.safe_dump(doc, sort_keys=False, default_flow_style=None, width=100), end="")
