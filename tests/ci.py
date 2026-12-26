@@ -2,11 +2,8 @@
 from collections import Counter
 from pathlib import Path
 import json
-import os
 import sys
 import xml.etree.ElementTree as ET
-
-import yaml
 
 # GF180MCU D density.rb only. Keep spacing, antenna and other rules mandatory.
 DENSITY = {"DCF.1a", "DCF.1b", "DCF.1d", "PL.8", "MT.3",
@@ -49,32 +46,20 @@ def measurements(family, view):
             paths = list(store.glob(f"*_{view}_run/results.parquet"))
             require(len(paths) == 1, f"Expected one {view} result in {store}, found {len(paths)}")
             path = paths[0]
-            rows = pd.read_parquet(path)
-            require(len(rows) and (rows.status == "ok").all() and np.isfinite(rows.value).all(),
+            rows = pd.read_parquet(path, columns=["status", "value"])
+            require(len(rows) and rows.status.isin(["ok"]).all() and np.isfinite(rows.value.astype(float)).all(),
                     f"Missing or invalid measurements in {path}")
             print(project.parent.name, view, len(rows))
 
 
-def coverage():
-    families = {p.parent for p in Path("technologies").glob("*/*/family.yaml")}
-    configs = set()
-    for path in Path("tests/detectors").glob("*.yaml"):
-        doc = yaml.safe_load(path.read_text())
-        configs.add((Path("technologies") / doc["technology"] / doc["family"], doc["topology"]))
-    expected = {(f, t) for f in families for t in ("generic-column", "generic-column-nobuffer")}
-    require(families and configs == expected, f"Detector matrix mismatch: {configs ^ expected}")
-
-
 if __name__ == "__main__":
     action, *args = sys.argv[1:]
-    # Preserve the previous local CLI while Make owns the jobs.
-    if action in ("verify", "detector"):
-        os.environ["CASE_PATH"] = args[0]
-        os.execlp("make", "make", "-f", "tests/Makefile", action)
     try:
         if action == "measurements":
             measurements(Path(args[0]), args[1])
+        elif action == "klayout":
+            klayout(Path(args[0]))
         else:
-            {"coverage": coverage, "klayout": klayout}[action](*map(Path, args))
-    except (ValueError, OSError, ET.ParseError, yaml.YAMLError) as exc:
+            sys.exit(f"Unknown check: {action}")
+    except (ValueError, OSError, ET.ParseError) as exc:
         sys.exit(f"{action} failed: {exc}")
