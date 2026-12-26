@@ -1,143 +1,125 @@
-# Family-specific settings; common rules live in scripts/eda/family.mk.
 include ../technology.mk
+
 SCRIPTS_DIR := $(abspath ../../../scripts)
-LVS_EXTRA := lvs/ip_column_switch_first.lvs.spice
-
-# Shared leaf-IP netlist generation and Averif orchestration.
-# Include from a family Makefile; keep family-specific LVS fixes there.
-.DEFAULT_GOAL := verify
-.NOTPARALLEL:
-.DELETE_ON_ERROR:
-
-SCHEMATIC_DIR ?= xschem
-LAYOUT_DIR ?= mag
-SIM_DIR ?= sim
-MODELS_DIR ?= ../models
-export PYTHONPATH := $(abspath $(MODELS_DIR))$(if $(PYTHONPATH),:$(PYTHONPATH))
 PYTHON ?= python
 AVERIF ?= averif
 PANDOC ?= pandoc
 OPEN ?= $(if $(filter Darwin,$(shell uname -s)),open,xdg-open)
 export PDK PDK_ROOT ARRAY_XSCHEMRC MODEL
+export PYTHONPATH := $(abspath ../models)$(if $(PYTHONPATH),:$(PYTHONPATH))
 
-IP_FILES := $(wildcard $(SCHEMATIC_DIR)/ip_*.sch)
-SCHEMATIC_DEPS := $(IP_FILES) $(wildcard $(SCHEMATIC_DIR)/*.sym) $(SCHEMATIC_DIR)/xschemrc $(ARRAY_XSCHEMRC) $(MAKEFILE_LIST)
-LAYOUT_DEPS := $(shell find "$(LAYOUT_DIR)" -name '*.mag' -type f) $(LAYOUT_DIR)/.magicrc
-LVS_FILES := $(patsubst $(SCHEMATIC_DIR)/%.sch,lvs/%.lvs.spice,$(IP_FILES)) $(LVS_EXTRA)
-PARAX_CELLS := $(basename $(notdir $(IP_FILES)))
-SIM_FILES := $(patsubst $(SCHEMATIC_DIR)/%.sch,$(SCHEMATIC_DIR)/simulation/%.spice,$(IP_FILES))
+.DEFAULT_GOAL := verify
+.NOTPARALLEL:
+.DELETE_ON_ERROR:
 
-# Xschem writes into its local simulation directory. Generate atomically,
-# and strip the standalone .end only for simulation include files.
-LVS_FILTER = cat
-SIM_FILTER = awk 'tolower($$1) != ".end" {print}'
-.PHONY: lvs parax sim clean cleanlvs cleanparax cleansim
+IPS := $(basename $(notdir $(wildcard xschem/ip_*.sch)))
+
+# ---- Xschem netlists -------------------------------------------------------
+
+SCHEMATIC_DEPS := $(wildcard xschem/ip_*.sch xschem/*.sym) xschem/xschemrc $(ARRAY_XSCHEMRC) $(MAKEFILE_LIST)
+# Both column-switch layouts share one schematic.
+LVS_FILES := $(IPS:%=lvs/%.lvs.spice) lvs/ip_column_switch_first.lvs.spice
+SIM_FILES := $(IPS:%=xschem/simulation/%.spice)
+FIX = cat
+
+# $(call netlist,file): netlist $*.sch into xschem/simulation/file
+define netlist
+mkdir -p $(@D) xschem/simulation
+rm -f xschem/simulation/$(1)
+cd xschem && xschem -x -q $*.sch --command "set lvs_netlist 0; set top_is_subckt 1; xschem netlist -file $(1)"
+endef
+
+.PHONY: lvs sim
 lvs: $(LVS_FILES)
-	@for f in $(filter-out $(LVS_FILES),$(wildcard lvs/*.lvs.spice)); do rm -f "$$f"; done
-
-lvs/%.lvs.spice: $(SCHEMATIC_DIR)/%.sch $(SCHEMATIC_DEPS)
-	mkdir -p lvs "$(SCHEMATIC_DIR)/simulation"
-	rm -f "$(SCHEMATIC_DIR)/simulation/$*.lvs.spice"
-	cd "$(SCHEMATIC_DIR)" && xschem -x -q "$*.sch" --command "set lvs_netlist 0; set top_is_subckt 1; xschem netlist -file $*.lvs.spice"
-	$(LVS_FILTER) < "$(SCHEMATIC_DIR)/simulation/$*.lvs.spice" > "$@.tmp"
-	test -s "$@.tmp"
-	mv "$@.tmp" "$@"
-	rm -f "$(SCHEMATIC_DIR)/simulation/$*.lvs.spice"
-
-parax_cells = $(if $(PROJECT_NAME),$(PROJECT_NAME),$(PARAX_CELLS))
-parax: $(foreach cell,$(parax_cells),parax/$(cell).sim.spice parax/$(cell)_parax.sim)
-
-parax/%.sim.spice parax/%_parax.sim &: $(LAYOUT_DIR)/%.mag $(LAYOUT_DEPS) $(SCRIPTS_DIR)/eda/magic/tcl/extract_for_sim.tcl $(MAKEFILE_LIST)
-	mkdir -p parax
-	rm -f "$(LAYOUT_DIR)/$*.sim.spice" "$(LAYOUT_DIR)/$*_parax.sim"
-	cd "$(LAYOUT_DIR)" && magic -rcfile .magicrc -noconsole -dnull "$(SCRIPTS_DIR)/eda/magic/tcl/extract_for_sim.tcl" "$*"
-	test -s "$(LAYOUT_DIR)/$*.sim.spice"
-	test -s "$(LAYOUT_DIR)/$*_parax.sim"
-	mv "$(LAYOUT_DIR)/$*_parax.sim" parax/
-	mv "$(LAYOUT_DIR)/$*.sim.spice" "parax/$*.sim.spice"
-	rm -f "$(LAYOUT_DIR)/$*.ext" "$(LAYOUT_DIR)/$*_parax.res.ext" "$(LAYOUT_DIR)/$*_parax.ext" "$(LAYOUT_DIR)/$*_parax.nodes"
-
+	rm -f $(filter-out $(LVS_FILES),$(wildcard lvs/*.lvs.spice))
 sim: $(SIM_FILES)
 
-$(SCHEMATIC_DIR)/simulation/%.spice: $(SCHEMATIC_DIR)/%.sch $(SCHEMATIC_DEPS)
-	mkdir -p "$(SCHEMATIC_DIR)/simulation"
-	rm -f "$(SCHEMATIC_DIR)/simulation/$*.raw.spice"
-	cd "$(SCHEMATIC_DIR)" && xschem -x -q "$*.sch" --command "set lvs_netlist 0; set top_is_subckt 1; xschem netlist -file $*.raw.spice"
-	$(SIM_FILTER) < "$(SCHEMATIC_DIR)/simulation/$*.raw.spice" > "$@.tmp"
-	test -s "$@.tmp"
-	mv "$@.tmp" "$@"
-	rm -f "$(SCHEMATIC_DIR)/simulation/$*.raw.spice"
+lvs/%.lvs.spice: xschem/%.sch $(SCHEMATIC_DEPS)
+	$(call netlist,$*.lvs.spice)
+	$(FIX) < xschem/simulation/$*.lvs.spice > $@
+	test -s $@
+	rm -f xschem/simulation/$*.lvs.spice
 
-cleanlvs:
-	rm -rf lvs
-cleanparax:
-	rm -rf parax
-cleansim:
-	rm -f $(SIM_FILES)
-clean: cleanlvs cleanparax cleansim
+# Simulation netlists are include files: strip the standalone .end.
+xschem/simulation/%.spice: xschem/%.sch $(SCHEMATIC_DEPS)
+	$(call netlist,$*.raw.spice)
+	awk 'tolower($$1) != ".end"' xschem/simulation/$*.raw.spice | $(FIX) > $@
+	test -s $@
+	rm -f xschem/simulation/$*.raw.spice
 
-# Discover Averif projects from project.toml, rather than duplicating a list.
-projects := $(notdir $(patsubst %/project.toml,%,$(wildcard $(SIM_DIR)/*/project.toml)))
-selected := $(if $(DUT),$(patsubst ip_%,%,$(DUT)),$(projects))
-ifneq ($(filter-out $(projects),$(selected)),)
-$(error Unknown DUT. Choose one of $(projects))
-endif
-VIEW ?= both
-ifeq ($(VIEW),both)
-views := schematic parax
-else ifeq ($(VIEW),schematic)
-views := schematic
-else ifeq ($(VIEW),parax)
-views := $(VIEW)
-else
-$(error VIEW must be schematic, parax or both)
-endif
-
-schematic = $(SCHEMATIC_DIR)/simulation/ip_$(1).spice
-parax = parax/ip_$(1).sim.spice
-
-.PHONY: verify verify-plan sim-netlist models $(projects)
-verify: action = run
-verify-plan: action = plan
-verify verify-plan sim-netlist: $(selected)
-
-models:
-	$(MAKE) -C "$(MODELS_DIR)" SIM="$(abspath $(SIM_DIR))" all
-
-# Secondary expansion selects each project's prerequisites using its name.
-.SECONDEXPANSION:
-$(projects): models $$(foreach v,$$(views),$$(call $$(v),$$@))
-	$(if $(action),cd "$(SIM_DIR)/$@" && { status=0; for view in $(views); do \
-		$(AVERIF) $(action) "$$view" \
-			$(if $(filter run,$(action)),--as "$$view" --force) || status=1; \
-	done; exit $$status; })
-
-# Read saved invocations rather than rebuilding the DUT or running simulations.
-.PHONY: verify-view
-verify-view:
-	$(PYTHON) "$(SCRIPTS_DIR)/verification/report.py" "$(SIM_DIR)" \
-		--averif "$(AVERIF)" --pandoc "$(PANDOC)" --dut $(selected) --view $(views)
-	$(OPEN) "$(abspath $(SIM_DIR))/verification.html"
-
+lvs/ip_column_switch_first.lvs.spice: lvs/ip_column_switch.lvs.spice
+	sed 's/ip_column_switch/ip_column_switch_first/g' $< > $@
 
 # The 3T corner removes 7 x 3 um from the 13.5 um square. Perimeter stays 54 um.
 # Both exports include the diode in the dummy's nested pixel definition.
-pixel_sim := $(call schematic,pixel_nd2ps) $(call schematic,pixel_nd2ps_dummy)
-$(pixel_sim): SIM_FILTER = awk -v simulation=1 -f pixel_area.awk
-lvs/ip_pixel_nd2ps.lvs.spice lvs/ip_pixel_nd2ps_dummy.lvs.spice: LVS_FILTER = awk -f pixel_area.awk
-$(pixel_sim) lvs/ip_pixel_nd2ps.lvs.spice lvs/ip_pixel_nd2ps_dummy.lvs.spice: pixel_area.awk
+PIXELS := $(foreach c,ip_pixel_nd2ps ip_pixel_nd2ps_dummy,lvs/$(c).lvs.spice xschem/simulation/$(c).spice)
+$(PIXELS): FIX = sed "/diode_nd2ps_03v3/s/area='13\.5u *\* *13\.5u *'/area=0.16125n/"
 
-# Both column-switch layouts share one schematic.
-lvs/ip_column_switch_first.lvs.spice: lvs/ip_column_switch.lvs.spice
-	sed 's/ip_column_switch/ip_column_switch_first/g' "$<" > "$@.tmp"
-	mv "$@.tmp" "$@"
+# ---- Layout extraction -----------------------------------------------------
 
+LAYOUT_DEPS := $(shell find mag -name '*.mag' -type f) mag/.magicrc
+EXTRACT := $(SCRIPTS_DIR)/eda/magic/tcl/extract_for_sim.tcl
+
+.PHONY: parax
+parax: $(foreach c,$(or $(PROJECT_NAME),$(IPS)),parax/$(c).sim.spice parax/$(c)_parax.sim)
+
+# A pattern rule with two targets builds both in one run.
+parax/%.sim.spice parax/%_parax.sim: mag/%.mag $(LAYOUT_DEPS) $(EXTRACT) $(MAKEFILE_LIST)
+	mkdir -p parax
+	rm -f mag/$*.sim.spice mag/$*_parax.sim
+	cd mag && magic -rcfile .magicrc -noconsole -dnull $(EXTRACT) $*
+	test -s mag/$*.sim.spice
+	test -s mag/$*_parax.sim
+	mv mag/$*.sim.spice mag/$*_parax.sim parax/
+	rm -f mag/$*.ext mag/$*_parax.res.ext mag/$*_parax.ext mag/$*_parax.nodes
+
+# ---- Verification ----------------------------------------------------------
+
+DUTS := $(patsubst sim/%/project.toml,%,$(wildcard sim/*/project.toml))
+SELECTED := $(if $(DUT),$(DUT:ip_%=%),$(DUTS))
+VIEW ?= both
+VIEWS := $(if $(filter both,$(VIEW)),schematic parax,$(filter schematic parax,$(VIEW)))
+$(if $(VIEWS),,$(error VIEW must be schematic, parax or both))
+
+schematic := xschem/simulation/ip_%.spice
+parax := parax/ip_%.sim.spice
+# $(call netlists,cells): their netlists for the selected views
+netlists = $(foreach v,$(VIEWS),$(patsubst %,$($(v)),$(1)))
+
+.PHONY: verify verify-plan sim-netlist models $(DUTS)
+verify: ACTION = run
+verify-plan: ACTION = plan
+verify verify-plan sim-netlist: $(SELECTED)
+
+models:
+	$(MAKE) -C ../models SIM="$(abspath sim)" all
+
+$(DUTS): models
+	$(if $(ACTION),cd sim/$@ || exit; status=0; for view in $(VIEWS); do \
+		$(AVERIF) $(ACTION) $$view $(if $(filter run,$(ACTION)),--as $$view --force) || status=1; \
+	done; exit $$status)
+
+$(foreach d,$(DUTS),$(eval $(d): $(call netlists,$(d))))
 # The pixel bench biases both columns with the schematic current mirror.
-pixel_nd2ps: $(call schematic,current_source)
-
+pixel_nd2ps: xschem/simulation/ip_current_source.spice
 # The switch drives a matching-view signal processor in the readout bench.
-column_switch: $(foreach v,$(views),$(call $(v),sigproc) $(call $(v),current_source) $(call $(v),pixel_nd2ps))
+column_switch: $(call netlists,sigproc current_source pixel_nd2ps)
+
+# Report saved runs; does not rebuild or simulate.
+.PHONY: verify-view
+verify-view:
+	$(PYTHON) $(SCRIPTS_DIR)/verification/report.py sim \
+		--averif "$(AVERIF)" --pandoc "$(PANDOC)" --dut $(SELECTED) --view $(VIEWS)
+	$(OPEN) sim/verification.html
 
 .PHONY: rnm-calibrate
-rnm-calibrate: models $(foreach cell,column_switch sigproc current_source pixel_nd2ps,$(call parax,$(cell)))
+rnm-calibrate: models $(patsubst %,$(parax),column_switch sigproc current_source pixel_nd2ps)
 	PYTHONPATH="$(SCRIPTS_DIR):$$PYTHONPATH" $(PYTHON) calibrate_rnm.py
+
+# ---- Cleanup ---------------------------------------------------------------
+
+.PHONY: clean cleanlvs cleanparax cleansim
+clean: cleanlvs cleanparax cleansim
+cleanlvs: ; rm -rf lvs
+cleanparax: ; rm -rf parax
+cleansim: ; rm -f $(SIM_FILES)
