@@ -2,7 +2,7 @@ version: 4
 technology: gf180mcuD
 family: nd2ps_15um
 simulator: ngspice
-check: RNM_TRANSFER
+checks: [RNM_BUF_OUT_TRANSFER, RNM_SF_OUT_SLEW, RNM_SF_OUT_TAU]
 view: parax
 corner: nom
 vdd_v: 3.3
@@ -10,7 +10,7 @@ temperature_c: 27.0
 dwell_us: 10.0
 sample_us: [9, 10]
 column_pf: 1
-bus_pf: 5.0
+sf_out_pf: 5.0
 slew_v_per_us: 0.146047321
 settling_tau_us: 0.546581577
 transfer:

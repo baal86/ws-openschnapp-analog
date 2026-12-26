@@ -137,11 +137,12 @@ measurements without updating or comparing the table.
   and capacitive load.
 - `sim/readout` checks the processor-loaded bus, timing, dark subtraction,
   and the independent unbuffered `RNM_RAW` sweep.
-- `sim/rnm` contains only `RNM_TRANSFER`. Its scan drives a dark pixel,
+- `sim/rnm` runs `RNM_BUF_OUT_TRANSFER`, `RNM_SF_OUT_SLEW` and `RNM_SF_OUT_TAU`. The full-scale
+  point supplies both timing checks. The scan drives a dark pixel,
   an illuminated pixel, dummy, switch, current source and signal processor.
   Both outputs use this same loaded channel at nominal 3.3 V and 27 °C.
-  The family recipe runs the extracted scan and passes its saved waveforms
-  to `sim/rnm/export.py`. An invalid sweep leaves the prior YAML intact.
+  The family recipe runs the extracted scan and passes the saved waveforms
+  and timing results to `sim/rnm/export.py`. An invalid sweep leaves the prior YAML intact.
 
 The RNM project sweeps 0–40 fC in uniform 0.25 fC increments. Edit
 `CHARGE_FC` in `sim/rnm/spec.py` to change this axis. The independent readout
@@ -157,7 +158,8 @@ interpolate `buf_out_v`. Both lookups clamp to the measured endpoints.
 The measured transfer includes the clipping knee. No separate gain,
 clipping threshold or buffer time constant is used.
 
-The full-scale falling step supplies two direct timing measurements.
+Averif reports the full-scale falling step in V/s and seconds. The exporter
+converts these timing results to V/µs and µs for the RNM.
 Slew in V/µs is 20% of the total drop divided by the time from 10% to 30%
 of the transition. Once the remaining error falls below slew × τ, the
 model settles exponentially. Since the error falls by a factor of five
