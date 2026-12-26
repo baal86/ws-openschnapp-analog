@@ -439,8 +439,8 @@ Run these checks from a clean checkout in that environment:
 
 ```sh
 make -f tests/Makefile verify CASE_PATH=technologies/gf180mcuD/nd2ps_15um
-make -f tests/Makefile detector CASE_PATH=tests/detectors/buffered.yaml
-make -f tests/Makefile detector CASE_PATH=tests/detectors/raw.yaml
+make -f tests/Makefile detector CASE_PATH=tests/detectors/gf180mcuD_generic-column_nd2ps_15um.yaml
+make -f tests/Makefile detector CASE_PATH=tests/detectors/gf180mcuD_generic-column-nobuffer_nd2ps_15um.yaml
 ```
 
 Verification requires one fresh result set per DUT and view, including
