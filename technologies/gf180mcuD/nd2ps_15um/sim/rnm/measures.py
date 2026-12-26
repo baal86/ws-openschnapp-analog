@@ -6,7 +6,7 @@ from averif.measure import TraceWave
 @measure(unit="V")
 def transfer(ctx, charge_fc: float):
     # One 1 us pulse, 1 nA per fC. Second row starts at 50 us.
-    run = ctx.sim("scan", params={"photo": charge_fc * 1e-9}, save=["bus", "ref", "out"])
+    run = ctx.sim("scan", params={"photo": charge_fc * 1e-9}, save=["bus", "out"])
     out = run.wave("out")
     if isinstance(out, TraceWave):
         return 0.0

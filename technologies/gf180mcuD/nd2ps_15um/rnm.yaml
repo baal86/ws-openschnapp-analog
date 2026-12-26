@@ -1,53 +1,177 @@
-version: 3
+version: 4
 technology: gf180mcuD
 family: nd2ps_15um
-simulator: ngspice-47
+simulator: ngspice
 check: RNM_TRANSFER
 view: parax
 corner: nom
 vdd_v: 3.3
-temperature_c: 27
-dwell_us: 10
-aperture_us:
-- 7.5
-- 8.25
+temperature_c: 27.0
+dwell_us: 10.0
+sample_us: [9, 10]
 column_pf: 1
-bus_pf: 5
-charge_fc:
-- 0.0
-- 1.0
-- 5.0
-- 10.0
-- 15.0
-- 20.0
-- 25.0
-- 30.0
-- 35.0
-- 40.0
-sf_out:
-  parameters:
-    dark_v: 1.168458768
-    drop_v_per_fc: 0.006477797019
-    curvature_v_per_fc2: 2.275679839e-06
-    slew_v_per_us: 0.1378918243
-    settling_tau_us: 0.5928089445
-  residuals_mv:
-    aperture_max: 0.03948126186
-    differential_step_rms: 1.605763209
-  anchors_v:
-    1: 1.161992663
-    25: 1.007913491
-    40: 0.9130243897
-buf_out:
-  parameters:
-    dummy_reference_v: 1.167763872
-    differential_gain_v_per_v: 9.996640921
-    output_offset_v: -0.002758801832
-    upper_clip_v: 3.289104538
-  residuals_mv:
-    aperture_max: 1.039803136
-  anchors_v:
-    0: 1.158036832
-    1: 1.222681725
-    25: 2.762909935
-    40: 3.289038412
+bus_pf: 5.0
+slew_v_per_us: 0.146047321
+settling_tau_us: 0.546581577
+transfer:
+- {charge_fc: 0.0, sf_out_v: 1.168190434, buf_out_v: 1.157879341}
+- {charge_fc: 0.25, sf_out_v: 1.166574849, buf_out_v: 1.174031172}
+- {charge_fc: 0.5, sf_out_v: 1.164959409, buf_out_v: 1.190181533}
+- {charge_fc: 0.75, sf_out_v: 1.163344118, buf_out_v: 1.206330397}
+- {charge_fc: 1.0, sf_out_v: 1.161728978, buf_out_v: 1.222477736}
+- {charge_fc: 1.25, sf_out_v: 1.160113993, buf_out_v: 1.238623522}
+- {charge_fc: 1.5, sf_out_v: 1.158499164, buf_out_v: 1.254767729}
+- {charge_fc: 1.75, sf_out_v: 1.156884494, buf_out_v: 1.270910329}
+- {charge_fc: 2.0, sf_out_v: 1.155269986, buf_out_v: 1.287051296}
+- {charge_fc: 2.25, sf_out_v: 1.153655643, buf_out_v: 1.303190602}
+- {charge_fc: 2.5, sf_out_v: 1.152041466, buf_out_v: 1.319328222}
+- {charge_fc: 2.75, sf_out_v: 1.15042746, buf_out_v: 1.335464128}
+- {charge_fc: 3.0, sf_out_v: 1.148813625, buf_out_v: 1.351598296}
+- {charge_fc: 3.25, sf_out_v: 1.147199966, buf_out_v: 1.367730698}
+- {charge_fc: 3.5, sf_out_v: 1.145586484, buf_out_v: 1.38386131}
+- {charge_fc: 3.75, sf_out_v: 1.143973182, buf_out_v: 1.399990105}
+- {charge_fc: 4.0, sf_out_v: 1.142360062, buf_out_v: 1.416117058}
+- {charge_fc: 4.25, sf_out_v: 1.140747127, buf_out_v: 1.432242143}
+- {charge_fc: 4.5, sf_out_v: 1.139134379, buf_out_v: 1.448365336}
+- {charge_fc: 4.75, sf_out_v: 1.137521822, buf_out_v: 1.464486612}
+- {charge_fc: 5.0, sf_out_v: 1.135909456, buf_out_v: 1.480605947}
+- {charge_fc: 5.25, sf_out_v: 1.134297285, buf_out_v: 1.496723314}
+- {charge_fc: 5.5, sf_out_v: 1.132685312, buf_out_v: 1.512838691}
+- {charge_fc: 5.75, sf_out_v: 1.131073538, buf_out_v: 1.528952053}
+- {charge_fc: 6.0, sf_out_v: 1.129461965, buf_out_v: 1.545063377}
+- {charge_fc: 6.25, sf_out_v: 1.127850597, buf_out_v: 1.561172638}
+- {charge_fc: 6.5, sf_out_v: 1.126239436, buf_out_v: 1.577279813}
+- {charge_fc: 6.75, sf_out_v: 1.124628483, buf_out_v: 1.593384879}
+- {charge_fc: 7.0, sf_out_v: 1.123017742, buf_out_v: 1.609487813}
+- {charge_fc: 7.25, sf_out_v: 1.121407214, buf_out_v: 1.625588592}
+- {charge_fc: 7.5, sf_out_v: 1.119796902, buf_out_v: 1.641687193}
+- {charge_fc: 7.75, sf_out_v: 1.118186808, buf_out_v: 1.657783595}
+- {charge_fc: 8.0, sf_out_v: 1.116576934, buf_out_v: 1.673877775}
+- {charge_fc: 8.25, sf_out_v: 1.114967282, buf_out_v: 1.689969711}
+- {charge_fc: 8.5, sf_out_v: 1.113357854, buf_out_v: 1.706059386}
+- {charge_fc: 8.75, sf_out_v: 1.111748654, buf_out_v: 1.722146771}
+- {charge_fc: 9.0, sf_out_v: 1.110139682, buf_out_v: 1.738231848}
+- {charge_fc: 9.25, sf_out_v: 1.108530941, buf_out_v: 1.754314596}
+- {charge_fc: 9.5, sf_out_v: 1.106922433, buf_out_v: 1.770394994}
+- {charge_fc: 9.75, sf_out_v: 1.105314161, buf_out_v: 1.786473022}
+- {charge_fc: 10.0, sf_out_v: 1.103706125, buf_out_v: 1.80254866}
+- {charge_fc: 10.25, sf_out_v: 1.102098329, buf_out_v: 1.818621888}
+- {charge_fc: 10.5, sf_out_v: 1.100490774, buf_out_v: 1.834692686}
+- {charge_fc: 10.75, sf_out_v: 1.098883462, buf_out_v: 1.850761035}
+- {charge_fc: 11.0, sf_out_v: 1.097276395, buf_out_v: 1.866826915}
+- {charge_fc: 11.25, sf_out_v: 1.095669576, buf_out_v: 1.882890308}
+- {charge_fc: 11.5, sf_out_v: 1.094063006, buf_out_v: 1.898951194}
+- {charge_fc: 11.75, sf_out_v: 1.092456686, buf_out_v: 1.915009555}
+- {charge_fc: 12.0, sf_out_v: 1.09085062, buf_out_v: 1.931065373}
+- {charge_fc: 12.25, sf_out_v: 1.089244809, buf_out_v: 1.947118629}
+- {charge_fc: 12.5, sf_out_v: 1.087639254, buf_out_v: 1.963169307}
+- {charge_fc: 12.75, sf_out_v: 1.086033958, buf_out_v: 1.979217387}
+- {charge_fc: 13.0, sf_out_v: 1.084428922, buf_out_v: 1.995262853}
+- {charge_fc: 13.25, sf_out_v: 1.082824149, buf_out_v: 2.011305687}
+- {charge_fc: 13.5, sf_out_v: 1.08121964, buf_out_v: 2.027345872}
+- {charge_fc: 13.75, sf_out_v: 1.079615397, buf_out_v: 2.043383391}
+- {charge_fc: 14.0, sf_out_v: 1.078011421, buf_out_v: 2.059418228}
+- {charge_fc: 14.25, sf_out_v: 1.076407715, buf_out_v: 2.075450366}
+- {charge_fc: 14.5, sf_out_v: 1.074804281, buf_out_v: 2.091479788}
+- {charge_fc: 14.75, sf_out_v: 1.073201119, buf_out_v: 2.10750648}
+- {charge_fc: 15.0, sf_out_v: 1.071598232, buf_out_v: 2.123530424}
+- {charge_fc: 15.25, sf_out_v: 1.069995622, buf_out_v: 2.139551604}
+- {charge_fc: 15.5, sf_out_v: 1.068393289, buf_out_v: 2.155570006}
+- {charge_fc: 15.75, sf_out_v: 1.066791237, buf_out_v: 2.171585613}
+- {charge_fc: 16.0, sf_out_v: 1.065189466, buf_out_v: 2.18759841}
+- {charge_fc: 16.25, sf_out_v: 1.063587979, buf_out_v: 2.203608381}
+- {charge_fc: 16.5, sf_out_v: 1.061986776, buf_out_v: 2.219615511}
+- {charge_fc: 16.75, sf_out_v: 1.06038586, buf_out_v: 2.235619784}
+- {charge_fc: 17.0, sf_out_v: 1.058785232, buf_out_v: 2.251621186}
+- {charge_fc: 17.25, sf_out_v: 1.057184895, buf_out_v: 2.2676197}
+- {charge_fc: 17.5, sf_out_v: 1.055584848, buf_out_v: 2.283615311}
+- {charge_fc: 17.75, sf_out_v: 1.053985095, buf_out_v: 2.299608003}
+- {charge_fc: 18.0, sf_out_v: 1.052385636, buf_out_v: 2.315597759}
+- {charge_fc: 18.25, sf_out_v: 1.050786473, buf_out_v: 2.331584563}
+- {charge_fc: 18.5, sf_out_v: 1.049187609, buf_out_v: 2.347568398}
+- {charge_fc: 18.75, sf_out_v: 1.047589043, buf_out_v: 2.363549245}
+- {charge_fc: 19.0, sf_out_v: 1.045990779, buf_out_v: 2.379527086}
+- {charge_fc: 19.25, sf_out_v: 1.044392817, buf_out_v: 2.3955019}
+- {charge_fc: 19.5, sf_out_v: 1.042795159, buf_out_v: 2.411473666}
+- {charge_fc: 19.75, sf_out_v: 1.041197807, buf_out_v: 2.427442358}
+- {charge_fc: 20.0, sf_out_v: 1.039600761, buf_out_v: 2.443407951}
+- {charge_fc: 20.25, sf_out_v: 1.038004024, buf_out_v: 2.459370413}
+- {charge_fc: 20.5, sf_out_v: 1.036407597, buf_out_v: 2.475329709}
+- {charge_fc: 20.75, sf_out_v: 1.034811481, buf_out_v: 2.491285798}
+- {charge_fc: 21.0, sf_out_v: 1.033215679, buf_out_v: 2.507238631}
+- {charge_fc: 21.25, sf_out_v: 1.03162019, buf_out_v: 2.523188149}
+- {charge_fc: 21.5, sf_out_v: 1.030025018, buf_out_v: 2.539134282}
+- {charge_fc: 21.75, sf_out_v: 1.028430163, buf_out_v: 2.555076943}
+- {charge_fc: 22.0, sf_out_v: 1.026835626, buf_out_v: 2.571016028}
+- {charge_fc: 22.25, sf_out_v: 1.025241409, buf_out_v: 2.586951414}
+- {charge_fc: 22.5, sf_out_v: 1.023647514, buf_out_v: 2.602882954}
+- {charge_fc: 22.75, sf_out_v: 1.022053942, buf_out_v: 2.618810479}
+- {charge_fc: 23.0, sf_out_v: 1.020460694, buf_out_v: 2.634733802}
+- {charge_fc: 23.25, sf_out_v: 1.018867772, buf_out_v: 2.650652719}
+- {charge_fc: 23.5, sf_out_v: 1.017275176, buf_out_v: 2.666567015}
+- {charge_fc: 23.75, sf_out_v: 1.015682909, buf_out_v: 2.682476474}
+- {charge_fc: 24.0, sf_out_v: 1.014090971, buf_out_v: 2.698380882}
+- {charge_fc: 24.25, sf_out_v: 1.012501853, buf_out_v: 2.714255177}
+- {charge_fc: 24.5, sf_out_v: 1.010910425, buf_out_v: 2.730150417}
+- {charge_fc: 24.75, sf_out_v: 1.009319338, buf_out_v: 2.746039925}
+- {charge_fc: 25.0, sf_out_v: 1.007728594, buf_out_v: 2.76192352}
+- {charge_fc: 25.25, sf_out_v: 1.006138194, buf_out_v: 2.777801019}
+- {charge_fc: 25.5, sf_out_v: 1.004548139, buf_out_v: 2.793672239}
+- {charge_fc: 25.75, sf_out_v: 1.00295843, buf_out_v: 2.809536992}
+- {charge_fc: 26.0, sf_out_v: 1.001369068, buf_out_v: 2.825395079}
+- {charge_fc: 26.25, sf_out_v: 0.999780054, buf_out_v: 2.841246291}
+- {charge_fc: 26.5, sf_out_v: 0.998191388, buf_out_v: 2.857090398}
+- {charge_fc: 26.75, sf_out_v: 0.996603073, buf_out_v: 2.872927152}
+- {charge_fc: 27.0, sf_out_v: 0.995015108, buf_out_v: 2.888756281}
+- {charge_fc: 27.25, sf_out_v: 0.993427495, buf_out_v: 2.904577482}
+- {charge_fc: 27.5, sf_out_v: 0.991840234, buf_out_v: 2.920390419}
+- {charge_fc: 27.75, sf_out_v: 0.990253328, buf_out_v: 2.936194717}
+- {charge_fc: 28.0, sf_out_v: 0.988666775, buf_out_v: 2.951989954}
+- {charge_fc: 28.25, sf_out_v: 0.987080579, buf_out_v: 2.967775654}
+- {charge_fc: 28.5, sf_out_v: 0.985494739, buf_out_v: 2.98355128}
+- {charge_fc: 28.75, sf_out_v: 0.983909256, buf_out_v: 2.999316216}
+- {charge_fc: 29.0, sf_out_v: 0.98232412, buf_out_v: 3.015069873}
+- {charge_fc: 29.25, sf_out_v: 0.980739356, buf_out_v: 3.030811203}
+- {charge_fc: 29.5, sf_out_v: 0.979154952, buf_out_v: 3.046539381}
+- {charge_fc: 29.75, sf_out_v: 0.977570909, buf_out_v: 3.062253294}
+- {charge_fc: 30.0, sf_out_v: 0.97598722, buf_out_v: 3.077951712}
+- {charge_fc: 30.25, sf_out_v: 0.974403903, buf_out_v: 3.093632878}
+- {charge_fc: 30.5, sf_out_v: 0.972820951, buf_out_v: 3.109294959}
+- {charge_fc: 30.75, sf_out_v: 0.971238363, buf_out_v: 3.124935575}
+- {charge_fc: 31.0, sf_out_v: 0.969656136, buf_out_v: 3.140551791}
+- {charge_fc: 31.25, sf_out_v: 0.968074282, buf_out_v: 3.156139607}
+- {charge_fc: 31.5, sf_out_v: 0.966492796, buf_out_v: 3.171693955}
+- {charge_fc: 31.75, sf_out_v: 0.964911679, buf_out_v: 3.187207783}
+- {charge_fc: 32.0, sf_out_v: 0.963330928, buf_out_v: 3.202671019}
+- {charge_fc: 32.25, sf_out_v: 0.961750552, buf_out_v: 3.218068193}
+- {charge_fc: 32.5, sf_out_v: 0.960170549, buf_out_v: 3.233374126}
+- {charge_fc: 32.75, sf_out_v: 0.958590919, buf_out_v: 3.248542549}
+- {charge_fc: 33.0, sf_out_v: 0.957011914, buf_out_v: 3.263470098}
+- {charge_fc: 33.25, sf_out_v: 0.955433031, buf_out_v: 3.277856139}
+- {charge_fc: 33.5, sf_out_v: 0.95385454, buf_out_v: 3.288584523}
+- {charge_fc: 33.75, sf_out_v: 0.952276407, buf_out_v: 3.289195366}
+- {charge_fc: 34.0, sf_out_v: 0.950698649, buf_out_v: 3.28919499}
+- {charge_fc: 34.25, sf_out_v: 0.949121273, buf_out_v: 3.289189533}
+- {charge_fc: 34.5, sf_out_v: 0.947544277, buf_out_v: 3.289183387}
+- {charge_fc: 34.75, sf_out_v: 0.945967656, buf_out_v: 3.289177021}
+- {charge_fc: 35.0, sf_out_v: 0.944391423, buf_out_v: 3.289170555}
+- {charge_fc: 35.25, sf_out_v: 0.942815572, buf_out_v: 3.289164035}
+- {charge_fc: 35.5, sf_out_v: 0.941240103, buf_out_v: 3.289157482}
+- {charge_fc: 35.75, sf_out_v: 0.939665018, buf_out_v: 3.289150909}
+- {charge_fc: 36.0, sf_out_v: 0.93809032, buf_out_v: 3.289144322}
+- {charge_fc: 36.25, sf_out_v: 0.936516008, buf_out_v: 3.289137724}
+- {charge_fc: 36.5, sf_out_v: 0.934942084, buf_out_v: 3.28913112}
+- {charge_fc: 36.75, sf_out_v: 0.933368549, buf_out_v: 3.289124511}
+- {charge_fc: 37.0, sf_out_v: 0.931795403, buf_out_v: 3.289117898}
+- {charge_fc: 37.25, sf_out_v: 0.930222648, buf_out_v: 3.289111282}
+- {charge_fc: 37.5, sf_out_v: 0.928650284, buf_out_v: 3.289104665}
+- {charge_fc: 37.75, sf_out_v: 0.927078313, buf_out_v: 3.289098046}
+- {charge_fc: 38.0, sf_out_v: 0.925506735, buf_out_v: 3.289091427}
+- {charge_fc: 38.25, sf_out_v: 0.923935551, buf_out_v: 3.289084808}
+- {charge_fc: 38.5, sf_out_v: 0.922364763, buf_out_v: 3.289078188}
+- {charge_fc: 38.75, sf_out_v: 0.92079437, buf_out_v: 3.289071568}
+- {charge_fc: 39.0, sf_out_v: 0.919224374, buf_out_v: 3.289064949}
+- {charge_fc: 39.25, sf_out_v: 0.917654776, buf_out_v: 3.289058331}
+- {charge_fc: 39.5, sf_out_v: 0.916085577, buf_out_v: 3.289051713}
+- {charge_fc: 39.75, sf_out_v: 0.914516777, buf_out_v: 3.289045097}
+- {charge_fc: 40.0, sf_out_v: 0.912948378, buf_out_v: 3.289038481}

@@ -1,6 +1,7 @@
 from averif import Spec
-from stimulus import CHARGE_FC
 from measures import transfer
+
+CHARGE_FC = [i / 4 for i in range(161)]
 
 spec = Spec("RNM extraction: loaded pixel, switch, mirror, dummy and processor")
 spec.check(
