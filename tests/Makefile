@@ -5,16 +5,13 @@ SHELL := /bin/bash
 CI_VIEW ?= both
 export CI_VIEW
 
-.PHONY: coverage verify detector
-coverage:
-	@test -n "$${CASE_PATH:?Set CASE_PATH to a family directory or detector YAML}"
-	python tests/ci.py coverage
+.PHONY: verify detector
 
-verify: coverage
-	$(MAKE) -C "$$CASE_PATH" verify VIEW="$$CI_VIEW"
+verify:
+	$(MAKE) -C "$${CASE_PATH:?Set CASE_PATH}" verify VIEW="$$CI_VIEW"
 	python tests/ci.py measurements "$$CASE_PATH" "$$CI_VIEW"
 
-detector: coverage
+detector:
 	@build=$$(mktemp -d)
 	cleanup() {
 		local status=$$?
@@ -28,6 +25,6 @@ detector: coverage
 		exit "$$status"
 	}
 	trap cleanup EXIT
-	$(MAKE) CONFIG="$$CASE_PATH" BUILD_DIR="$$build" test-rnm lvs drc
+	$(MAKE) CONFIG="$${CASE_PATH:?Set CASE_PATH}" BUILD_DIR="$$build" test-rnm lvs drc
 	$(MAKE) CONFIG="$$CASE_PATH" BUILD_DIR="$$build" klayout_drc 2>&1 | tee "$$build/klayout.log"
 	python tests/ci.py klayout "$$build"

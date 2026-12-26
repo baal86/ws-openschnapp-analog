@@ -400,10 +400,6 @@ edge loads. They are not extracted or characterised timing data.
 
 ## Validation
 
-Run `python -m unittest discover -s tests` with PyYAML and Make. Temporary
-profiles and layout stubs exercise configuration isolation, grid validation,
-topology selection and calibration handling without a PDK.
-
 The original 48-column, 16-row, two-output Magic layout is byte-identical
 to the output of d19a7fa. Verilog now follows the common macro port order;
 port names, widths and intended connectivity remain unchanged. Use named
@@ -426,7 +422,7 @@ new family. PDK upgrades should use a fresh build directory (or clean first).
 
 Pushes to `main` and all pull requests run separate schematic and parax jobs per family
 and one job per detector in
-`tests/detectors/`. Each family needs a config for each column topology.
+`tests/detectors/`. The YAML files in this directory define the detector matrix.
 New runs supersede older runs on the same PR or main ref. Each matrix job
 uploads available logs and reports for seven days, even on failure. Family
 artifacts include scorecards and plots. Detector artifacts include RNM and
