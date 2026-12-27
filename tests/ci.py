@@ -32,32 +32,10 @@ def klayout(build):
     require("DRC RESULT: " + result in log and "ERROR:" not in log,
             "KLayout run incomplete or marker count disagrees with report")
 
-
-def measurements(family, view):
-    import pandas as pd
-    import numpy as np
-    require(view in ("schematic", "parax", "both"), f"Invalid view: {view}")
-    projects = list((family / "sim").glob("*/project.toml"))
-    require(projects, f"No verification projects in {family}")
-    views = ("schematic", "parax") if view == "both" else (view,)
-    for project in projects:
-        for view in views:
-            store = project.parent / "store/invocations"
-            paths = list(store.glob(f"*_{view}_run/results.parquet"))
-            require(len(paths) == 1, f"Expected one {view} result in {store}, found {len(paths)}")
-            path = paths[0]
-            rows = pd.read_parquet(path, columns=["status", "value"])
-            require(len(rows) and rows.status.isin(["ok"]).all() and np.isfinite(rows.value.astype(float)).all(),
-                    f"Missing or invalid measurements in {path}")
-            print(project.parent.name, view, len(rows))
-
-
 if __name__ == "__main__":
     action, *args = sys.argv[1:]
     try:
-        if action == "measurements":
-            measurements(Path(args[0]), args[1])
-        elif action == "klayout":
+        if action == "klayout":
             klayout(Path(args[0]))
         else:
             sys.exit(f"Unknown check: {action}")

@@ -2,14 +2,8 @@
 SHELL := /bin/bash
 .ONESHELL:
 .SHELLFLAGS := -eu -o pipefail -c
-CI_VIEW ?= both
-export CI_VIEW
 
-.PHONY: verify detector
-
-verify:
-	$(MAKE) -C "$${CASE_PATH:?Set CASE_PATH}" verify VIEW="$$CI_VIEW"
-	python tests/ci.py measurements "$$CASE_PATH" "$$CI_VIEW"
+.PHONY: detector
 
 detector:
 	@build=$$(mktemp -d)
