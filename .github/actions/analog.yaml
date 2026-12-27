@@ -1,0 +1,35 @@
+name: Set up analog CI
+runs:
+  using: composite
+  steps:
+    - name: Install Nix
+      uses: cachix/install-nix-action@v31
+      with:
+        extra_nix_config: |
+          extra-substituters = https://nix-cache.fossi-foundation.org
+          extra-trusted-public-keys = nix-cache.fossi-foundation.org:3+K59iFwXqKsL7BNu6Guy0v+uTlwsxYQxjspXzqLYQs=
+
+    - name: Cache Nix store
+      uses: nix-community/cache-nix-action@v7
+      with:
+        primary-key: nix-${{ runner.os }}-${{ hashFiles('flake.nix', 'flake.lock') }}
+
+    - name: Set PDK_ROOT
+      shell: bash
+      run: echo "PDK_ROOT=$HOME/pdk" >> "$GITHUB_ENV"
+
+    - name: Cache PDK
+      uses: actions/cache@v5
+      with:
+        path: ~/pdk
+        key: gf180mcuD-2fdf40d5736413bb321c31418462aefc17b919b8-pr
+
+    - name: Prepare reports
+      shell: bash
+      run: mkdir -p ci-reports
+
+    - name: Enable PDK
+      shell: bash
+      run: |
+        nix develop --accept-flake-config . --command bash -ec '
+          ciel enable 2fdf40d5736413bb321c31418462aefc17b919b8 --pdk-root "$PDK_ROOT" --pdk gf180mcuD --include-libraries gf180mcu_fd_pr'
