@@ -22,6 +22,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           persist-credentials: false
+
       - name: Plan
         id: plan
         shell: bash
@@ -49,12 +50,30 @@ jobs:
         uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-analog
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@c8249a3f7a40404c74628cf4686960563414c544
+        with:
+          determinate: false
+          extra-conf: |
+            extra-substituters = https://nix-cache.fossi-foundation.org
+            extra-trusted-public-keys = nix-cache.fossi-foundation.org:3+K59iFwXqKsL7BNu6Guy0v+uTlwsxYQxjspXzqLYQs=
+
+      - name: Prepare reports
+        run: mkdir ci-reports
+
+      - name: Enter analog toolchain and enable GF180MCU D
+        shell: bash
+        run: |
+          nix develop --accept-flake-config . --command bash -ec '
+            ciel enable 2fdf40d5736413bb321c31418462aefc17b919b8 --pdk-root "$PDK_ROOT" --pdk gf180mcuD --include-libraries all'
+      
       - name: Derive artifact name
         shell: bash
         env:
           MATRIX_PATH: ${{ matrix.path }}
         run: echo "ARTIFACT=${MATRIX_PATH//\//-}" >> "$GITHUB_ENV"
+
       - name: Full verification
         env:
           CI_VIEW: ${{ matrix.view }}
@@ -62,6 +81,7 @@ jobs:
         run: |
           nix develop --accept-flake-config . --command make -f tests/Makefile verify 2>&1 |
             tee "ci-reports/verify.log"
+
       - name: Upload diagnostic reports
         if: always()
         uses: actions/upload-artifact@v7
@@ -87,18 +107,36 @@ jobs:
         uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Setup Analog
-        uses: ./.github/actions/setup-analog
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@c8249a3f7a40404c74628cf4686960563414c544
+        with:
+          determinate: false
+          extra-conf: |
+            extra-substituters = https://nix-cache.fossi-foundation.org
+            extra-trusted-public-keys = nix-cache.fossi-foundation.org:3+K59iFwXqKsL7BNu6Guy0v+uTlwsxYQxjspXzqLYQs=
+
+      - name: Prepare reports
+        run: mkdir ci-reports
+
+      - name: Enter analog toolchain and enable GF180MCU D
+        shell: bash
+        run: |
+          nix develop --accept-flake-config . --command bash -ec '
+            ciel enable 2fdf40d5736413bb321c31418462aefc17b919b8 --pdk-root "$PDK_ROOT" --pdk gf180mcuD --include-libraries all'
+
       - name: Derive artifact name
         shell: bash
         env:
           MATRIX_PATH: ${{ matrix.path }}
         run: echo "ARTIFACT=${MATRIX_PATH//\//-}" >> "$GITHUB_ENV"
+
       - name: RNM, LVS, Magic and KLayout DRC
         shell: bash
         run: |
           nix develop --accept-flake-config . --command make -f tests/Makefile detector 2>&1 |
             tee "ci-reports/detector.log"
+ 
       - name: Upload diagnostic reports
         if: always()
         uses: actions/upload-artifact@v7
