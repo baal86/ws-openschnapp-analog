@@ -55,7 +55,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Nix
-        uses: ./.github/actions/analog
+        uses: ./.github/actions/setup_nix
 
       - name: Derive artifact name
         shell: bash
@@ -100,7 +100,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Nix
-        uses: ./.github/actions/analog
+        uses: ./.github/actions/setup_nix
 
       - name: Derive artifact name
         shell: bash
