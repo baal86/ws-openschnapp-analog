@@ -112,18 +112,15 @@ unloaded. The selected column's reset controls validity independently of
 other columns. Use a separate build directory when comparing topologies.
 
 The extracted raw bench uses a 1 pF column, a 5 pF bus and no load on
-mirror B. Both topologies use the same full-sensor `sf_out` fit. In the
-nominal extracted `RNM_RAW` sweep the shared curve gave 0.039 mV maximum
-aperture error (previously 0.040 mV). Differential step RMS over 0–4 µs
-rose from 1.59 to 1.80 mV, with peak error rising from 5.91 to 6.95 mV.
-These figures assume a 10 µs dwell and omit external pad effects.
+mirror B. Both topologies use the same loaded `sf_out` table. The independent
+`RNM_RAW` sweep checks the effect of omitting the processor and dummy load.
 
 ### Family calibration
 
 Generation reads the selected family's `rnm.yaml` without simulation.
 A new family can generate Magic, both Verilog views and Liberty before
-calibration. A missing file skips the RNM pair. Every calibration requires
-`sf_out`. Without `buf_out`, only the no-buffer topology can emit an RNM.
+calibration. A missing file skips the RNM pair. The `sf_out` section is
+required. Without `buf_out`, only the no-buffer topology can emit an RNM.
 `test-rnm` requires all outputs for the selected topology. Invalid data, a mismatched
 family or stale RNM files cause an error.
 
@@ -132,47 +129,76 @@ make rnm-calibrate CONFIG=config.example.yaml  # or make rnm-calibrate in the fa
 make test-rnm CONFIG=config.example.yaml
 ```
 
-Version 3 stores one section per output. Only an explicit `make rnm-calibrate`
-fits and replaces the file. Verification and CI run measurements without
-updating or comparing the fit.
+Version 5 stores the `charge_fc` axis once. Each output section contains
+`transfer_v` in matching charge order, `slew_v_per_us` and `settling_tau_us`. Only an explicit
+`make rnm-calibrate` replaces the file. Verification and CI run the
+measurements without updating or comparing the table.
 
 - `sim/column_switch` measures the switch alone with an ideal column driver
   and capacitive load.
 - `sim/readout` checks the processor-loaded bus, timing, dark subtraction,
   and the independent unbuffered `RNM_RAW` sweep.
-- `sim/rnm` contains only `RNM_TRANSFER`. Its scan drives a dark pixel,
-  an illuminated pixel, dummy, switch, current source and signal processor.
-  Both outputs use this same loaded channel at nominal 3.3 V and 27 °C.
-  The family recipe runs the extracted scan and passes its saved waveforms
-  to `sim/rnm/export.py`. An invalid sweep leaves the prior YAML intact.
+- `sim/rnm` measures transfer, slew magnitude and effective tail time for
+  each of `sf_out` and `buf_out`. The six informative checks share 161 scans
+  of a dark pixel, illuminated pixel, dummy, switch, mirror and processor at
+  nominal 3.3 V and 27 °C. The largest charge supplies all four timing results.
+  `sim/rnm/export.py` reads only the saved scorecard and numerical results.
 
-Edit `CHARGE_FC` in `sim/stimulus.py` for the shared charge sweep.
+The RNM project sweeps 0–40 fC in uniform 0.25 fC increments. Edit
+`CHARGE_FC` in `sim/rnm/spec.py` to change this axis. The independent readout
+sweep keeps its own charge points. The extracted scan uses a 1 pF column and
+reference, a 5 pF bus and output, and a 10 µs dwell. Both transfer checks report
+the mean from 59–60 µs, or 9–10 µs into the illuminated row. This
+late window reduces the contribution of the initial transient. There is
+still some drift.
 
-The buffered bench uses a 1 pF column and reference, 5 pF bus and output, a padding
-interval and a dark preceding row. The 0.75 µs aperture starts 7.5 µs into a
-10 µs dwell. Zero injected charge sets DARK and the constant dummy REF.
-For charge q in fC, `sf_out.parameters` gives the bus target in volts as
-`dark_v - drop_v_per_fc*q + curvature_v_per_fc2*q²`.
-With R = `dummy_reference_v`, the unclipped `buf_out` voltage is
-`R + differential_gain_v_per_v*(R - sf_out) + output_offset_v`.
-Gain and offset are fitted through 25 fC using measured REF at each charge.
-The model holds R at the zero-charge REF.
-The upper clip averages the 35 and 40 fC plateau. Zero is a protective
-floor, never measured in this sweep. The slew rate (V/µs) and exponential
-tail (µs) fit the first 4 µs of each nonzero step relative to the dark
-trace. YAML residuals report maximum absolute static errors and RMS
-differential transient error. Each `anchors_v` map gives measured aperture volts keyed by charge in fC.
+The model interpolates `charge_fc` → target `sf_out.transfer_v`. The **current**
+settling bus voltage indexes the same rows in reverse voltage order to
+interpolate `buf_out.transfer_v`. Both lookups clamp to the measured endpoints.
+The measured transfer includes the clipping knee. No separate gain,
+clipping threshold or buffer time constant is used.
 
-With the committed calibration, the generated model's peak aperture
-errors across all ten charges were 0.041 mV raw and 1.00 mV buffered
-(rounded up). At 5 and 4 µs dwell, comparing 0, 1, 25 and 40 fC at the
-same 75% phase and 0.75 µs width gave peak buffered errors of 11.71
-and 15.28 mV. The fit targets 10 µs and ignores dwell-dependent REF
-drift and independent buffer dynamics.
+Averif measures the falling `sf_out` and rising `buf_out` transitions from
+the value 10 ns before row selection to the late mean. Slew is 20% of
+the absolute change divided by the 10–30% crossing interval. Effective
+τ = (t95 − t75) / ln(5). The exporter converts V/s and seconds to V/µs and µs.
+
+The RNM slews until the remaining error falls below slew × τ, then settles
+exponentially. Both directions use the measured `sf_out` rates. The
+`buf_out` timing describes the entire path including the follower and
+the clipped full-scale endpoint. It is diagnostic. Applying it after
+`sf_out` would count the follower delay twice. Independent buffer
+dynamics and dwell-dependent reference drift are omitted.
+
+For the checked-in nominal extraction (ngspice 44.2), the measured `sf_out` slew
+is 0.146 V/µs and τ is 0.547 µs. The bus falls strictly across the table.
+The buffer flattens around 33.5 fC and varies by a few µV on the plateau.
+Only the bus must be monotone for the inverse lookup.
+
+The effective `buf_out` slew is 1.433 V/µs and τ is 0.281 µs. Driving
+a separate buffer state with those rates reduced the full-scale RMS
+error from 125 to 103 mV but increased it from 90 to 119 mV across all
+161 dark-to-signal steps (first 4 µs, sampled every 5 ns). The model
+therefore keeps the voltage mapping.
+
+Peak absolute errors against the loaded SPICE bench, averaging 0.75 µs
+from 75% of each dwell in a standalone Verilator comparison:
+
+| Dwell | Dark → signal samples | SF (mV) | Buffer (mV) |
+| --- | --- | ---: | ---: |
+| 10 µs | 161 table charges | 0.261 | 1.305 |
+| 10 µs | 13 held-out midpoints including the knee | 0.260 | 2.068 |
+| 5 µs | 0, 1, 25, 40 fC | 2.477 | 11.722 |
+| 4 µs | 0, 1, 25, 40 fC | 2.933 | 13.436 |
+
+At 10 µs, two reverse steps (20.125 and 39.875 fC to dark) gave peak
+errors of 0.278 mV SF and 0.133 mV buffered. The independent ten-point
+unbuffered scan gave 0.259 mV peak SF error. These are sampled comparisons,
+not bounds on all transitions or process corners.
 
 Use this model for addressing, polarity, clipping and readout sequencing.
 Charge above 40 fC reuses the endpoint. This is a model boundary, not a
-physical full-well estimate. The fit omits array-dependent RC, first-column
+physical full-well estimate. The model omits array-dependent RC, first-column
 differences, reset drift, noise, mismatch, PVT, dark current and optical
 conversion. The extracted processor also has an unresolved REF wire
 resistance warning. Use analog verification for circuit decisions.
@@ -217,7 +243,7 @@ scripts/
     topologies/                 Registry, placement and logical wiring
     renderers.py, outputs.py    Magic, Verilog, Liberty, views and manifest
     staging.py                  Build identity and layout/LVS source copies
-    calibration.py, fit.py      RNM validation, rendering and numeric fits
+    calibration.py              RNM table validation and rendering
     rnm/                        SystemVerilog model and testbench templates
   eda/
     targets.mk                  Dispatch selected family, editor and build tools

@@ -47,7 +47,7 @@ spec.check(
     id="SCAN_OUT",
     text="Mean output from rising strobe",
     measure=scan_sample,
-    args={"result": "out"},
+    args={"result": "buf_out"},
     over=windows,
     informative=True
 )
@@ -74,7 +74,7 @@ spec.check(
     text="Dark row feedthrough and signal at rising strobe",
     measure=dark_readout,
     over={"dwell_us": scan["dwell_us"],
-          "signal": ["pd_step", "pd_delta", "row_change","ref", "bus", "out"]},
+          "signal": ["pd_step", "pd_delta", "row_change","ref", "sf_out", "buf_out"]},
     informative=True
 )
 

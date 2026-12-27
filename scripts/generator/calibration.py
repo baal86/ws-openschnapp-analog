@@ -1,4 +1,4 @@
-"""Offline family calibration contract and simulation-only SV templates."""
+"""Render the nominal loaded transfer table into standalone RNM sources."""
 import math
 from pathlib import Path
 import re
@@ -6,42 +6,26 @@ import re
 import yaml
 
 
-def finite(value):
-    return type(value) in (int, float) and math.isfinite(value)
-
-
 def validate(doc, family):
-    """Validate the shared signal path and optional processor output."""
-    try:
-        if (doc["version"] != 3 or doc["technology"] != family.parent.name
-                or doc["family"] != family.name):
-            raise ValueError("Wrong calibration version, technology or family")
-        q = doc["charge_fc"]
-        if (not isinstance(q, list) or not all(map(finite, q)) or q != sorted(set(q))
-                or not q or q[0] != 0 or not finite(doc["vdd_v"])):
-            raise ValueError("Invalid charge range or supply")
-        for key, charges in (("sf_out", {1, 25, 40}), ("buf_out", {0, 1, 25, 40})):
-            if key == "buf_out" and key not in doc:
-                continue
-            section = doc[key]
-            p, anchors, errors = (section[k] for k in ("parameters", "anchors_v", "residuals_mv"))
-            if not all(finite(v) for group in (p, anchors, errors) for v in group.values()):
-                raise ValueError("Nonfinite RNM data")
-            if set(anchors) != charges or not charges.issubset(q):
-                raise ValueError(f"Invalid {key} testbench anchors")
-            if errors["aperture_max"] < 0:
-                raise ValueError("Invalid aperture residual")
-            if key == "sf_out":
-                if (min(p["settling_tau_us"], p["slew_v_per_us"], p["drop_v_per_fc"]) <= 0
-                        or p["drop_v_per_fc"] <= 2*q[-1]*p["curvature_v_per_fc2"]
-                        or not 0 < p["dark_v"] < doc["vdd_v"]
-                        or errors["differential_step_rms"] < 0):
-                    raise ValueError("Invalid follower transfer or dynamics")
-            elif (p["differential_gain_v_per_v"] <= 0 or not finite(p["output_offset_v"])
-                  or not 0 < p["dummy_reference_v"] < p["upper_clip_v"] <= doc["vdd_v"]):
-                raise ValueError("Invalid buffer transfer")
-    except (TypeError, AttributeError, KeyError, ValueError) as exc:
-        raise ValueError(f"Invalid {family}/rnm.yaml: {exc}") from exc
+    if (doc["version"] != 5 or doc["technology"] != family.parent.name
+            or doc["family"] != family.name):
+        raise ValueError("Wrong calibration version, technology or family")
+    charges = doc["charge_fc"]
+    if (len(charges) < 3 or charges[1] <= 0 or not all(math.isfinite(q) and
+            math.isclose(q, i * charges[1]) for i, q in enumerate(charges))):
+        raise ValueError("Expected a uniform charge grid starting at zero")
+    for name in ("sf_out", "buf_out"):
+        if name == "buf_out" and name not in doc:
+            continue
+        section = doc[name]
+        for key in ("slew_v_per_us", "settling_tau_us"):
+            if not math.isfinite(section[key]) or section[key] <= 0:
+                raise ValueError(f"Invalid {name} {key}")
+        volts = section["transfer_v"]
+        if len(volts) != len(charges) or not all(map(math.isfinite, volts)):
+            raise ValueError(f"Invalid {name} transfer")
+        if name == "sf_out" and any(a <= b for a, b in zip(volts, volts[1:])):
+            raise ValueError("Expected strictly decreasing sf_out")
 
 
 def render_rnm(c, *outputs):
@@ -49,14 +33,20 @@ def render_rnm(c, *outputs):
     if not path.exists():
         return
     doc = yaml.safe_load(path.read_text())
-    validate(doc, c.family_dir)
+    try:
+        validate(doc, c.family_dir)
+    except (KeyError, ValueError, TypeError, AttributeError) as exc:
+        raise ValueError(f"Invalid {path}: {exc}") from exc
+    # buf_out timing includes sf_out. Applying it again would count that delay twice.
+    sf = doc["sf_out"]
     values = dict(NAME=c.name, ROWS=c.rows, COLS=c.columns, OUTPUTS=c.outputs,
-                  max_fc=float(doc["charge_fc"][-1]))
-    for key in outputs:
-        if key not in doc:
+                  N=len(doc["charge_fc"]), STEP_FC=doc["charge_fc"][1],
+                  slew_v_per_us=sf["slew_v_per_us"], settling_tau_us=sf["settling_tau_us"])
+    for output in outputs:
+        if output not in doc:
             return
-        values.update(doc[key]["parameters"])
-        values.update({f"{key}_{q}": v for q, v in doc[key]["anchors_v"].items()})
+        values[output + "_v"] = ",\n        ".join(map(str, doc[output]["transfer_v"]))
+
     templates = Path(__file__).with_name("rnm")
     core = (templates / "pixel_array_core.sv.in").read_text()
     for tail, suffix in (("", "rnm.sv"), ("_tb", "rnm_tb.sv")):
