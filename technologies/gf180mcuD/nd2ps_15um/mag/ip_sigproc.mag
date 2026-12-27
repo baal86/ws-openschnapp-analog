@@ -241,7 +241,7 @@ flabel metal4 s 10 2510 190 2690 0 FreeSans 800 0 0 0 vdd
 port 1 nsew power default
 flabel metal2 s 10 2060 90 2140 0 FreeSans 800 0 0 0 sig
 port 2 nsew signal input
-flabel metal2 s 10 2190 90 2290 0 FreeSans 800 0 0 0 ref
+flabel metal2 s 10 2210 90 2290 0 FreeSans 800 0 0 0 ref
 port 3 nsew signal input
 flabel metal2 s 16210 2710 16490 2990 0 FreeSans 800 0 0 0 outp
 port 4 nsew signal output
