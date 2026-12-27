@@ -112,13 +112,6 @@ rnm-calibrate:
 	PYTHONPATH="$(SCRIPTS_DIR):$$PYTHONPATH" $(PYTHON) sim/rnm/export.py > rnm.yaml.tmp
 	mv rnm.yaml.tmp rnm.yaml
 
-# Report saved runs; does not rebuild or simulate.
-.PHONY: verify-view
-verify-view:
-	$(PYTHON) $(SCRIPTS_DIR)/verification/report.py sim \
-		--averif "$(AVERIF)" --pandoc "$(PANDOC)" --dut $(DUTS) --view $(VIEWS)
-	$(OPEN) sim/verification.html
-
 # ---- Cleanup ---------------------------------------------------------------
 
 .PHONY: clean cleanlvs cleanparax cleansim
