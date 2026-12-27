@@ -11,7 +11,7 @@ runs:
           extra-trusted-public-keys = nix-cache.fossi-foundation.org:3+K59iFwXqKsL7BNu6Guy0v+uTlwsxYQxjspXzqLYQs=
     - name: Prepare reports
       shell: bash
-      run: mkdir "$CI_REPORT_DIR"
+      run: mkdir ci-reports
     - name: Enter analog toolchain and enable GF180MCU D
       shell: bash
       run: |
