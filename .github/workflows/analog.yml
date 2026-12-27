@@ -108,12 +108,28 @@ jobs:
           MATRIX_PATH: ${{ matrix.path }}
         run: echo "ARTIFACT=${MATRIX_PATH//\//-}" >> "$GITHUB_ENV"
 
-      - name: RNM, LVS, Magic and KLayout DRC
-        shell: bash
+      - name: GDS Export
+        shell: nix develop --accept-flake-config . --command bash -eo pipefail {0}
+        env:
+          CONFIG: ${{ matrix.path }}
         run: |
-          nix develop --accept-flake-config . --command make -f tests/Makefile detector 2>&1 |
-            tee "ci-reports/detector.log"
- 
+          make gds          | tee "ci-reports/gds.log"
+
+      - name: LVS Test
+        shell: nix develop --accept-flake-config . --command bash -eo pipefail {0}
+        env:
+          CONFIG: ${{ matrix.path }}
+        run: |
+          make lvs          | tee "ci-reports/gds.log"
+  
+      - name: DRC Test
+        shell: nix develop --accept-flake-config . --command bash -eo pipefail {0}
+        env:
+          CONFIG: ${{ matrix.path }}
+        run: |
+          make drc          | tee "ci-reports/drc.log"
+          make klayout_drc  | tee "ci-reports/klayout_drc.log"
+
       - name: Upload diagnostic reports
         if: always()
         uses: actions/upload-artifact@v7
