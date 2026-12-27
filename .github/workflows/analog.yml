@@ -18,10 +18,12 @@ jobs:
       families: ${{ steps.plan.outputs.families }}
       detectors: ${{ steps.plan.outputs.detectors }}
     steps:
-      - uses: actions/checkout@v6
+      - name: Checkout
+        uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - id: plan
+      - name: Plan
+        id: plan
         shell: bash
         run: |
           shopt -s failglob
@@ -43,7 +45,8 @@ jobs:
         path: ${{ fromJSON(needs.discover.outputs.families) }}
         view: [schematic, parax]   # omit for the detectors job
     steps:
-      - uses: actions/checkout@v6
+      - name: Checkout
+        uses: actions/checkout@v6
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-analog
@@ -80,10 +83,12 @@ jobs:
       matrix:
         path: ${{ fromJSON(needs.discover.outputs.detectors) }}
     steps:
-      - uses: actions/checkout@v6
+      - name: Checkout
+        uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-analog
+      - name: Setup Analog
+        uses: ./.github/actions/setup-analog
       - name: Derive artifact name
         shell: bash
         env:
