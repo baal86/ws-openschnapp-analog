@@ -45,6 +45,9 @@ jobs:
       matrix:
         path: ${{ fromJSON(needs.discover.outputs.families) }}
         view: [schematic, parax]   # omit for the detectors job
+    env:
+      CI_REPORT_DIR: ci-reports
+      CASE_PATH: ${{ matrix.path }}
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -102,6 +105,9 @@ jobs:
     strategy:
       matrix:
         path: ${{ fromJSON(needs.discover.outputs.detectors) }}
+    env:
+      CI_REPORT_DIR: ci-reports
+      CASE_PATH: ${{ matrix.path }}
     steps:
       - name: Checkout
         uses: actions/checkout@v6
