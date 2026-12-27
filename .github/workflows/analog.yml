@@ -25,47 +25,45 @@ jobs:
         shell: bash
         run: |
           shopt -s failglob
-          emit_matrix() {
-            local key=$1 matrix
-            shift
-            matrix=$(printf '%s\n' "$@" | jq -Rsc 'split("\n") | map(select(length > 0) |
-              {path: ., artifact: gsub("/"; "-")}) | {include: .}')
-            if [[ $key == families ]]; then
-              matrix=$(jq -c '.include |= map(. + {view: ("schematic", "parax")})' <<< "$matrix")
-            fi
-            echo "$key=$matrix" >> "$GITHUB_OUTPUT"
-          }
           families=(technologies/*/*/family.yaml)
-          emit_matrix families "${families[@]%/family.yaml}"
-          emit_matrix detectors tests/detectors/*.yaml
+          detectors=(tests/detectors/*.yaml)
+          {
+            printf 'families='
+            jq -cn '$ARGS.positional' --args "${families[@]%/family.yaml}"
+            printf 'detectors='
+            jq -cn '$ARGS.positional' --args "${detectors[@]}"
+          } >> "$GITHUB_OUTPUT"
 
   verify-family:
     needs: discover
     runs-on: ubuntu-24.04
     name: verify-family - ${{ matrix.path }} - ${{ matrix.view }}
     strategy:
-      fail-fast: false
-      matrix: ${{ fromJSON(needs.discover.outputs.families) }}
-    env:
-      CI_REPORT_DIR: ci-reports
-      CASE_PATH: ${{ matrix.path }}
+      matrix:
+        path: ${{ fromJSON(needs.discover.outputs.families) }}
+        view: [schematic, parax]   # omit for the detectors job
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-analog
+      - name: Derive artifact name
+        shell: bash
+        env:
+          MATRIX_PATH: ${{ matrix.path }}
+        run: echo "ARTIFACT=${MATRIX_PATH//\//-}" >> "$GITHUB_ENV"
       - name: Full verification
         env:
           CI_VIEW: ${{ matrix.view }}
         shell: bash
         run: |
           nix develop --accept-flake-config . --command make -f tests/Makefile verify 2>&1 |
-            tee "$CI_REPORT_DIR/verify.log"
+            tee "ci-reports/verify.log"
       - name: Upload diagnostic reports
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: reports-${{ matrix.artifact }}-${{ matrix.view }}
+          name: reports-${{ env.ARTIFACT }}-${{ matrix.view }}
           retention-days: 7
           if-no-files-found: warn
           path: |
@@ -79,26 +77,28 @@ jobs:
     runs-on: ubuntu-24.04
     name: verify-detector - ${{ matrix.path }}
     strategy:
-      fail-fast: false
-      matrix: ${{ fromJSON(needs.discover.outputs.detectors) }}
-    env:
-      CI_REPORT_DIR: ci-reports
-      CASE_PATH: ${{ matrix.path }}
+      matrix:
+        path: ${{ fromJSON(needs.discover.outputs.detectors) }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-analog
+      - name: Derive artifact name
+        shell: bash
+        env:
+          MATRIX_PATH: ${{ matrix.path }}
+        run: echo "ARTIFACT=${MATRIX_PATH//\//-}" >> "$GITHUB_ENV"
       - name: RNM, LVS, Magic and KLayout DRC
         shell: bash
         run: |
           nix develop --accept-flake-config . --command make -f tests/Makefile detector 2>&1 |
-            tee "$CI_REPORT_DIR/detector.log"
+            tee "ci-reports/detector.log"
       - name: Upload diagnostic reports
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: reports-${{ matrix.artifact }}
+          name: reports-${{ env.ARTIFACT }}
           retention-days: 7
           if-no-files-found: warn
           path: |
