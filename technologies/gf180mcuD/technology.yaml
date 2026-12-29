@@ -3,5 +3,5 @@ magic:
   unit_um: 0.05
   pdk: gf180mcuD
 klayout:
-  drc: gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc
-  layer_props: gf180mcuD/libs.tech/klayout/tech/gf180mcu.lyp
+  drc: libs.tech/klayout/tech/drc/gf180mcu.drc
+  layer_props: libs.tech/klayout/tech/gf180mcu.lyp
