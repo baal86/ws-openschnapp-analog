@@ -3,9 +3,9 @@ PYTHON ?= python
 BUILD_DIR ?= build
 TECHNOLOGY_ROOT ?= technologies
 PROJECT_NAME ?= $(shell yq '.name // ""' "$(CONFIG)")
-TECHNOLOGY ?= $(shell yq '.technology // ""' "$(CONFIG)")
-FAMILY ?= $(shell yq '.family // ""' "$(CONFIG)")
-PDK ?= $(shell yq '.magic.pdk // ""' "$(TECHNOLOGY_ROOT)/$(TECHNOLOGY)/technology.yaml")
+TECHNOLOGY ?=   $(shell yq '.technology // ""' "$(CONFIG)")
+FAMILY ?=       $(shell yq '.family // ""' "$(CONFIG)")
+PDK ?=          $(shell yq '.magic.pdk // ""' "$(TECHNOLOGY_ROOT)/$(TECHNOLOGY)/technology.yaml")
 
 GEN = $(PYTHON) scripts/generate.py \
 	--config "$(CONFIG)" --output "$(BUILD_DIR)" --technology-root "$(TECHNOLOGY_ROOT)" \
@@ -14,8 +14,8 @@ GEN = $(PYTHON) scripts/generate.py \
 	$(if $(strip $(FAMILY)),--family "$(FAMILY)")
 
 .NOTPARALLEL:
-.PHONY: all generate prepare mag verilog lib magic clean stage
-all: gds lvs
+.PHONY: all generate prepare mag verilog lib magic clean stage gds lvs
+all: stage generate gds lvs
 
 stage:
 	mkdir $(BUILD_DIR)
@@ -38,26 +38,16 @@ lib:
 
 gds:
 	mkdir -p $(BUILD_DIR)/gds $(BUILD_DIR)/lef
-	cd $(BUILD_DIR)/mag; PDK=$(PDK) magic -rcfile .magicrc -noconsole -dnull ../../scripts/eda/magic/tcl/update_gds_lef.tcl $(PROJECT_NAME)
-	test -s $(BUILD_DIR)/gds/$(PROJECT_NAME).gds && test -s $(BUILD_DIR)/lef/$(PROJECT_NAME).lef
+	cd $(BUILD_DIR)/mag && PDK=$(PDK) magic -rcfile .magicrc -noconsole -dnull ../../scripts/eda/magic/tcl/update_gds_lef.tcl $(PROJECT_NAME)
+	cd $(BUILD_DIR)/mag && test -s ../gds/$(PROJECT_NAME).gds 
+	cd $(BUILD_DIR)/mag && test -s ../lef/$(PROJECT_NAME).lef
 
-# Use a private, per-invocation include. Keep stdin available to interactive Magic.
-run = set -e; settings=$$(mktemp); trap 'rm -f "$$settings"' EXIT; \
-	$(GEN) --settings $(1) > "$$settings"; \
-	$(MAKE) -f "$$settings" -f scripts/eda/targets.mk $(2)
-
-# One generation for a multi-goal request such as test-rnm lvs drc.
-layout_targets := test-rnm gds lvs drc klayout_drc
-goals := $(or $(MAKECMDGOALS),all)
-requested := $(filter $(layout_targets),$(patsubst all,gds lvs,$(goals)))
-
-.PHONY: $(layout_targets) layout
-$(layout_targets): layout
-layout:
-	@$(call run,layout,$(requested))
-
-magic:
-	@$(call run,editor,$@)
+lvs:
+	cd $(BUILD_DIR)/mag && PDK=$(PDK) magic -rcfile .magicrc -noconsole -dnull ../../scripts/eda/magic/tcl/extract_for_lvs.tcl $(PROJECT_NAME)
+	cd $(BUILD_DIR)/mag && test -s $(PROJECT_NAME).lvs.spice
+	cd $(BUILD_DIR)/mag && PDK=$(PDK) netgen -batch eval "set project $(PROJECT_NAME) ; source ../../scripts/eda/magic/tcl/lvs_netgen.tcl"
+	cd $(BUILD_DIR)/mag && test -s lvs.report
+	cd $(BUILD_DIR)/mag && ../../scripts/eda/magic/tcl/check_lvs_report.sh lvs.report
 
 clean:
 	rm -rf -- "$(BUILD_DIR)"
