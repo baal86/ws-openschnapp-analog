@@ -18,6 +18,14 @@ IPS := ip_amplifier ip_column_switch ip_current_source ip_pixel_nd2ps ip_pixel_n
 SCHEMATIC_DEPS := $(wildcard xschem/ip_*.sch xschem/*.sym) xschem/xschemrc $(ARRAY_XSCHEMRC) $(MAKEFILE_LIST)
 LVS_FILES := $(IPS:%=lvs/%.lvs.spice) lvs/ip_column_switch_first.lvs.spice
 
+
+PROJECT_NAME ?= ip_pixel_nd2ps
+MAGIC_RC := .magicrc
+
+magic: mag/$(PROJECT_NAME).mag
+	cd mag && magic -d CAIRO -rcfile .magicrc $(PROJECT_NAME).mag
+
+
 .PHONY: lvs sim
 lvs: $(LVS_FILES)
 	rm -f $(filter-out $(LVS_FILES),$(wildcard lvs/*.lvs.spice))
