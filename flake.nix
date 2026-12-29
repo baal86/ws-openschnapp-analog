@@ -59,6 +59,7 @@
               verilator
               xschem
               ngspice
+              yq-go
             ];
 
             extra-python-packages = ps: [ (ps.callPackage ./averif.nix { }) ];
