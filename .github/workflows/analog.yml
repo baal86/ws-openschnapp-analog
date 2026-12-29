@@ -121,6 +121,7 @@ jobs:
         env:
           CONFIG: ${{ matrix.detector.path }}
         run: |
+          echo "### LVS Results:"
           make lvs          | tee "ci-reports/lvs.log"
           echo "✅ LVS passed" >> "$GITHUB_STEP_SUMMARY"
   
@@ -129,6 +130,7 @@ jobs:
         env:
           CONFIG: ${{ matrix.detector.path }}
         run: |
+          echo "### DRC Results:"
           make magic_drc    | tee "ci-reports/magic_drc.log"
           echo "✅ Magic DRC passed" >> "$GITHUB_STEP_SUMMARY"
           make klayout_drc  | tee "ci-reports/klayout_drc.log"
