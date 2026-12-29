@@ -70,11 +70,11 @@ sim/%.sim.spice: xschem/%.sch
 	test -s xschem/simulation/$*.sim.spice
 	mv xschem/simulation/$*.sim.spice sim/$*.sim.spice
 
-averif/%/schematic.simulated: sim/%.sim.spice
+averif/%/schematic.simulated: sim/%.sim.spice models
 	cd averif/$* && averif run schematic --as schematic --force
 	touch $@
 
-averif/%/parax.simulated: parax/%.sim.spice
+averif/%/parax.simulated: parax/%.sim.spice models
 	cd averif/$* && averif run parax --as parax --force
 	touch $@
 

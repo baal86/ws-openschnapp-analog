@@ -73,9 +73,9 @@ jobs:
       - name: Full verification
         env:
           VIEW: ${{ matrix.view }}
-        shell: bash
+        shell: nix develop --accept-flake-config . --command bash -eo pipefail {0}
         run: |
-          nix develop --accept-flake-config . --command make -C ${{ matrix.family.path }} verify | tee "ci-reports/verify.log"
+          make -C ${{ matrix.family.path }} verify | tee "ci-reports/verify.log"
 
       - name: Upload diagnostic reports
         if: always()
