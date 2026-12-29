@@ -2,9 +2,9 @@ CONFIG ?= config.yaml
 PYTHON ?= python
 BUILD_DIR ?= build
 TECHNOLOGY_ROOT ?= technologies
-PROJECT_NAME ?=
-TECHNOLOGY ?=
-FAMILY ?=
+PROJECT_NAME ?= $(shell yq '.name // ""' "$(CONFIG)")
+TECHNOLOGY ?= $(shell yq '.technology // ""' "$(CONFIG)")
+FAMILY ?= $(shell yq '.family // ""' "$(CONFIG)")
 GEN = $(PYTHON) scripts/generate.py \
 	--config "$(CONFIG)" --output "$(BUILD_DIR)" --technology-root "$(TECHNOLOGY_ROOT)" \
 	$(if $(strip $(PROJECT_NAME)),--project-name "$(PROJECT_NAME)") \
@@ -12,8 +12,13 @@ GEN = $(PYTHON) scripts/generate.py \
 	$(if $(strip $(FAMILY)),--family "$(FAMILY)")
 
 .NOTPARALLEL:
-.PHONY: all generate prepare mag verilog lib magic clean
+.PHONY: all generate prepare mag verilog lib magic clean stage
 all: gds lvs
+
+stage:
+	mkdir $(BUILD_DIR)
+	cp $(CONFIG) $(BUILD_DIR)/config.yaml
+	cp $(TECHNOLOGY_ROOT)/$(TECHNOLOGY)/$(FAMILY)/mag $(BUILD_DIR)/mag -r
 
 generate: prepare
 prepare:
