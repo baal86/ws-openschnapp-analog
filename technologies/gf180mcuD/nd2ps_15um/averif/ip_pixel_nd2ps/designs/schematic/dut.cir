@@ -1,4 +1,3 @@
-.include "../../../../sim/ip_current_source.sim.spice"
 .include "../../../../sim/ip_pixel_nd2ps.sim.spice"
 .subckt pixel vdd rst sel col pd
 Xcell vdd rst sel 0 col vdd ip_pixel_nd2ps

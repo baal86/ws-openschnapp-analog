@@ -70,11 +70,11 @@ sim/%.sim.spice: xschem/%.sch
 	test -s xschem/simulation/$*.sim.spice
 	mv xschem/simulation/$*.sim.spice sim/$*.sim.spice
 
-averif/%/schematic.simulated: sim/%.sim.spice models
+averif/%/schematic.simulated: sim/%.sim.spice
 	cd averif/$* && averif run schematic --as schematic --force
 	touch $@
 
-averif/%/parax.simulated: parax/%.sim.spice models
+averif/%/parax.simulated: parax/%.sim.spice
 	cd averif/$* && averif run parax --as parax --force
 	touch $@
 
@@ -97,6 +97,7 @@ clean:
 	rm -f parax/* 
 	rm -f sim/*
 	rm -f averif/*/*.simulated
+	rm -f xschem/simulation/*
 
 .PHONY: models
 models:
