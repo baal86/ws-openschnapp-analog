@@ -97,3 +97,7 @@ clean:
 	rm -f parax/* 
 	rm -f sim/*
 	rm -f averif/*/*.simulated
+
+.PHONY: models
+models:
+	cd ../models && bash generate.sh "$(PDK_ROOT)/$(PDK)/libs.tech/ngspice/sm141064.ngspice"
