@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Resolve a family or array and emit views or settings for Make."""
+"""Generate the detector views from the staged configuration."""
 from pathlib import Path
 
 from generator.config import load_config
 from generator.topologies import TOPOLOGIES
 
-from generator.renderers import magic, verilog, liberty
+from generator.magic import magic
+from generator.verilog import blackbox, netlist
+from generator.liberty import liberty
+from generator.rnm import render_rnm
 
 def write_if_changed(path, content):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -15,28 +18,24 @@ def write_if_changed(path, content):
         tmp.write_bytes(data)
         tmp.replace(path)
 
-def generate(c, topology, output, views):
-    macro = topology.compile_sensor(c)
-    models = dict(topology.rnm(macro))
-    if not models and any((output / "rnm").glob("*.sv")):
-        raise ValueError("Stale RNM without calibration. Use a fresh BUILD_DIR")
-    paths = {
-        "mag": (f"mag/{c.name}.mag", lambda: magic(macro)),
-        "v": (f"src/{c.name}.v", lambda: verilog(macro)),
-        "nl": (f"src/{c.name}.nl.v", lambda: verilog(macro, topology)),
-        "lib": (f"lib/{c.name}.lib", lambda: liberty(macro)),
-    }
-    generated = []
-    for view in views:
-        path, render = paths[view]
-        write_if_changed(output / path, render())
-        generated.append(path)
 
-    for path, source in models.items():
-        write_if_changed(output / path, source)
-        generated.append(path)
+def generate(output):
+    c = load_config(output / "config.yaml", "technologies")
+    if c.topology not in TOPOLOGIES:
+        raise ValueError(f"Unknown topology: {c.topology}")
+
+    topology = TOPOLOGIES[c.topology]
+    macro = topology.compile_sensor(c)
+    write_if_changed(output / f"mag/{c.name}.mag", magic(macro))
+    write_if_changed(output / f"src/{c.name}.v", blackbox(macro))
+    write_if_changed(output / f"src/{c.name}.nl.v", netlist(macro, topology))
+    write_if_changed(output / f"lib/{c.name}.lib", liberty(macro))
+    rnm = render_rnm(macro)
+    if rnm is not None:
+        model, testbench = rnm
+        write_if_changed(output / f"rnm/{c.name}.rnm.sv", model)
+        write_if_changed(output / f"rnm/{c.name}.rnm_tb.sv", testbench)
 
 
 if __name__ == "__main__":
-    c = load_config("build/config.yaml", "technologies")
-    generate(c, TOPOLOGIES["generic-column"], Path("build"), ["mag", "v", "nl", "lib"])
+    generate(Path("build"))

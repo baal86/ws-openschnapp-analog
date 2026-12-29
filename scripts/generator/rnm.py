@@ -5,10 +5,12 @@ import re
 
 import yaml
 
-def render_rnm(c, *outputs):
+def render_rnm(macro):
+    c = macro.config
+    outputs = [p.name for p in macro.ports if p.bus_type == "out_bus"]
     path = c.family_dir / "rnm.yaml"
     if not path.exists():
-        return
+        return None
     doc = yaml.safe_load(path.read_text())
     family = c.family_dir
 
@@ -39,12 +41,13 @@ def render_rnm(c, *outputs):
                   slew_v_per_us=sf["slew_v_per_us"], settling_tau_us=sf["settling_tau_us"])
     for output in outputs:
         if output not in doc:
-            return
+            return None
         values[output + "_v"] = ",\n        ".join(map(str, doc[output]["transfer_v"]))
 
     templates = Path(__file__).with_name("rnm")
-    core = (templates / "pixel_array_core.sv.in").read_text()
-    for tail, suffix in (("", "rnm.sv"), ("_tb", "rnm_tb.sv")):
+
+    def render(tail):
         template = (templates / f"{c.topology}{tail}.sv.in").read_text()
-        source = re.sub(r"@(\w+)@", lambda m: str(values[m[1]]), template.replace("@PIXEL_ARRAY_CORE@", core))
-        yield f"rnm/{c.name}.{suffix}", source
+        return re.sub(r"@(\w+)@", lambda m: str(values[m[1]]), template)
+
+    return render(""), render("_tb")

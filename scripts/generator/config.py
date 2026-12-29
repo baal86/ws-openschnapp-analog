@@ -179,6 +179,6 @@ def load_config(path, technology_root=None):
             header = [stream.readline().strip(), stream.readline().strip()]
         if header != ["magic", f"tech {tech.name}"]:
             raise ValueError(f"{mag}: incompatible Magic technology")
-    return Config(name, tech, family, raw.get("topology", "generic-column"), rows, columns, outputs,
+    return Config(name, tech, family, raw["topology"], rows, columns, outputs,
                   rotation % 360, row_select_side, pitch, cells, f["supplies"], f["liberty"],
                   layout_dir, schematic_dir, selection.family_dir)

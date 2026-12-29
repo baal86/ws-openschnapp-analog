@@ -48,13 +48,14 @@ Set the macro name, technology, family and array dimensions in the detector
 YAML. The column count must divide evenly among outputs. Choose the row-select
 side before applying the layout rotation in multiples of 90 degrees.
 
-**Use a clean build when switching detectors or changing cells.** The staging
-recipe copies the configuration only when `build/config.yaml` is missing.
-Run `make clean` to remove the generated build directory before rebuilding.
-The [generator entry point](scripts/generate.py) currently reads
-`build/config.yaml`, uses `technologies/` and writes to `build/`. It selects
-`generic-column` directly, even for a YAML requesting `generic-column-nobuffer`.
-Keep the default paths and use `generic-column` for now.
+Choose `generic-column` for both `sf_out` and `buf_out`, or
+`generic-column-nobuffer` for `sf_out` alone. The [generator](scripts/generate.py)
+uses the required `topology` field for all views. Each topology has its own
+[RNM model and testbench templates](scripts/generator/rnm).
+Use the default `technologies/` and `build/` paths. **Run `make clean` before
+switching configuration files**, even within the same family. Make checks
+timestamps and can reuse a newer staged configuration. Also clean after
+editing cells or model data.
 
 For the example, the main integration files are the Magic layout
 `mag/ip_pixel_array.mag`, Verilog black box `src/ip_pixel_array.v`,
@@ -74,7 +75,7 @@ The model accepts `row_select`, `col_select` and `col_reset`. Use the
 hierarchical tasks `inject_fc(row, col, amount)` for charge in fC or
 `expose(row, col, current_na, duration_us)` for a constant current.
 The nominal table spans 0–40 fC at 3.3 V and 27 °C. The model settles
-`sf_out` and maps its instantaneous voltage to `buf_out`. These real-valued
+`sf_out` and, for buffered arrays, maps its instantaneous voltage to `buf_out`. These real-valued
 outputs are for behavioral simulation. Use the circuit decks to assess
 loading, noise and process variation.
 
@@ -116,8 +117,7 @@ its own benches, checks and measurements.
 to `main`. It discovers families by `technologies/*/*/family.yaml` and runs
 schematic and parax verification in separate jobs. Each YAML in
 [tests/detectors](tests/detectors) gets a job for GDS export, LVS, Magic DRC,
-KLayout DRC and the RNM testbench. The two detector filenames describe the
-requested topologies, subject to the generator limitation above.
+KLayout DRC and the RNM testbench. The detector configs cover both topologies.
 
 Magic must report zero rule groups. KLayout excludes only the rule IDs in
 `klayout.allowed_rules` in the [technology profile](technologies/gf180mcuD/technology.yaml).
