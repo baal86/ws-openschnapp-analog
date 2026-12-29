@@ -17,7 +17,7 @@ GEN = $(PYTHON) scripts/generate.py \
 	$(if $(strip $(FAMILY)),--family "$(FAMILY)")
 
 .NOTPARALLEL:
-.PHONY: all generate prepare mag verilog lib magic clean stage gds lvs
+.PHONY: all generate prepare mag verilog lib magic clean stage gds lvs magic_drc klayout_drc
 all: stage generate gds lvs
 
 stage: $(BUILD_DIR)/config.yaml
@@ -53,7 +53,7 @@ lvs: gds
 	cd $(BUILD_DIR)/mag && test -s lvs.report
 	cd $(BUILD_DIR)/mag && $(TECH_SCRIPT_DIR)/check_lvs_report.sh lvs.report
 
-drc: gds
+magic_drc: gds
 	cd $(BUILD_DIR)/mag && PDK=$(PDK) magic -rcfile .magicrc -noconsole -dnull $(TECH_SCRIPT_DIR)/drc.tcl $(PROJECT_NAME) > drc.log
 	cd $(BUILD_DIR)/mag && cat drc.log
 	cd $(BUILD_DIR)/mag && grep -Fxq "Magic DRC: $(PROJECT_NAME) 0 rule groups" drc.log
