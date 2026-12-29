@@ -52,8 +52,10 @@ Choose `generic-column` for both `sf_out` and `buf_out`, or
 `generic-column-nobuffer` for `sf_out` alone. The [generator](scripts/generate.py)
 uses the required `topology` field for all views. Each topology has its own
 [RNM model and testbench templates](scripts/generator/rnm).
-Use the default `technologies/` and `build/` paths. Run `make clean` before
-changing families or rebuilding after edits to cells or model data.
+Use the default `technologies/` and `build/` paths. **Run `make clean` before
+switching configuration files**, even within the same family. Make checks
+timestamps and can reuse a newer staged configuration. Also clean after
+editing cells or model data.
 
 For the example, the main integration files are the Magic layout
 `mag/ip_pixel_array.mag`, Verilog black box `src/ip_pixel_array.v`,

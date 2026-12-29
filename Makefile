@@ -31,14 +31,10 @@ prepare: $(GENERATED)
 generate: $(GENERATED)
 
 stage: $(BUILD_DIR)/config.yaml
-.PHONY: FORCE
-FORCE:
-$(BUILD_DIR)/config.yaml: FORCE
-	@if ! cmp -s $(CONFIG) $@; then \
-		mkdir -p $(BUILD_DIR)/mag && \
-		cp -r $(TECHNOLOGY_ROOT)/$(TECHNOLOGY)/$(FAMILY)/mag/. $(BUILD_DIR)/mag/ && \
-		cp $(CONFIG) $@; \
-	fi
+$(BUILD_DIR)/config.yaml: $(CONFIG)
+	mkdir -p $(BUILD_DIR)/mag
+	cp -r $(TECHNOLOGY_ROOT)/$(TECHNOLOGY)/$(FAMILY)/mag/. $(BUILD_DIR)/mag/
+	cp $(CONFIG) $@
 
 mag verilog lib: generate
 

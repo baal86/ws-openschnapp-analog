@@ -6,7 +6,7 @@ from generator.config import load_config
 from generator.topologies import TOPOLOGIES
 
 from generator.magic import magic
-from generator.verilog import verilog
+from generator.verilog import blackbox, netlist
 from generator.liberty import liberty
 from generator.rnm import render_rnm
 
@@ -27,11 +27,14 @@ def generate(output):
     topology = TOPOLOGIES[c.topology]
     macro = topology.compile_sensor(c)
     write_if_changed(output / f"mag/{c.name}.mag", magic(macro))
-    write_if_changed(output / f"src/{c.name}.v", verilog(macro))
-    write_if_changed(output / f"src/{c.name}.nl.v", verilog(macro, topology))
+    write_if_changed(output / f"src/{c.name}.v", blackbox(macro))
+    write_if_changed(output / f"src/{c.name}.nl.v", netlist(macro, topology))
     write_if_changed(output / f"lib/{c.name}.lib", liberty(macro))
-    for path, source in render_rnm(macro):
-        write_if_changed(output / path, source)
+    rnm = render_rnm(macro)
+    if rnm is not None:
+        model, testbench = rnm
+        write_if_changed(output / f"rnm/{c.name}.rnm.sv", model)
+        write_if_changed(output / f"rnm/{c.name}.rnm_tb.sv", testbench)
 
 
 if __name__ == "__main__":
