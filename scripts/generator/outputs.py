@@ -26,28 +26,6 @@ def generate(c, topology, output, views):
         write_if_changed(output / path, render())
         generated.append(path)
 
-    if set(views) != set(paths):
-        (output / "manifest.json").unlink(missing_ok=True)
-        return
-
     for path, source in models.items():
         write_if_changed(output / path, source)
         generated.append(path)
-
-    resolved = {
-        "name": c.name, "technology": c.family_dir.parent.name,
-        "family": c.family, "topology": c.topology,
-        "array": {"rows": c.rows, "columns": c.columns, "outputs": c.outputs},
-        "layout": {"rotation": c.rotation, "row_select_side": c.row_select_side},
-    }
-    manifest = {
-        "config": resolved,
-        "pitch_nm": c.pitch,
-        "unrotated_bbox_nm": macro.bbox,
-        "files": {path: hashlib.sha256((output / path).read_bytes()).hexdigest()
-                  for path in generated},
-        "cell_footprints_nm": {role: cell.size for role, cell in c.cells.items()},
-        "magic_unit_nm": c.technology.unit_nm,
-    }
-    write_if_changed(output / "config.resolved.yaml", yaml.safe_dump(resolved, sort_keys=False))
-    write_if_changed(output / "manifest.json", json.dumps(manifest, indent=2) + "\n")

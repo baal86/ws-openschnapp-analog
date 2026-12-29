@@ -5,30 +5,28 @@ import re
 
 import yaml
 
-
-def validate(doc, family):
-    if (doc["version"] != 5 or doc["technology"] != family.parent.name
-            or doc["family"] != family.name):
-        raise ValueError("Wrong calibration version, technology or family")
-    charges = doc["charge_fc"]
-    if (len(charges) < 3 or charges[1] <= 0 or not all(math.isfinite(q) and
-            math.isclose(q, i * charges[1]) for i, q in enumerate(charges))):
-        raise ValueError("Expected a uniform charge grid starting at zero")
-    for name in ("sf_out", "buf_out"):
-        if name == "buf_out" and name not in doc:
-            continue
-        section = doc[name]
-        for key in ("slew_v_per_us", "settling_tau_us"):
-            if not math.isfinite(section[key]) or section[key] <= 0:
-                raise ValueError(f"Invalid {name} {key}")
-        volts = section["transfer_v"]
-        if len(volts) != len(charges) or not all(map(math.isfinite, volts)):
-            raise ValueError(f"Invalid {name} transfer")
-        if name == "sf_out" and any(a <= b for a, b in zip(volts, volts[1:])):
-            raise ValueError("Expected strictly decreasing sf_out")
-
-
 def render_rnm(c, *outputs):
+    def validate(doc, family):
+        if (doc["version"] != 5 or doc["technology"] != family.parent.name
+                or doc["family"] != family.name):
+            raise ValueError("Wrong calibration version, technology or family")
+        charges = doc["charge_fc"]
+        if (len(charges) < 3 or charges[1] <= 0 or not all(math.isfinite(q) and
+                math.isclose(q, i * charges[1]) for i, q in enumerate(charges))):
+            raise ValueError("Expected a uniform charge grid starting at zero")
+        for name in ("sf_out", "buf_out"):
+            if name == "buf_out" and name not in doc:
+                continue
+            section = doc[name]
+            for key in ("slew_v_per_us", "settling_tau_us"):
+                if not math.isfinite(section[key]) or section[key] <= 0:
+                    raise ValueError(f"Invalid {name} {key}")
+            volts = section["transfer_v"]
+            if len(volts) != len(charges) or not all(map(math.isfinite, volts)):
+                raise ValueError(f"Invalid {name} transfer")
+            if name == "sf_out" and any(a <= b for a, b in zip(volts, volts[1:])):
+                raise ValueError("Expected strictly decreasing sf_out")
+
     path = c.family_dir / "rnm.yaml"
     if not path.exists():
         return
