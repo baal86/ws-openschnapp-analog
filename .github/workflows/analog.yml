@@ -121,7 +121,8 @@ jobs:
         env:
           CONFIG: ${{ matrix.detector.path }}
         run: |
-          make lvs          | tee "ci-reports/gds.log"
+          make lvs          | tee "ci-reports/lvs.log"
+          echo "✅ LVS passed" >> "$GITHUB_STEP_SUMMARY"
   
       - name: DRC Test
         shell: nix develop --accept-flake-config . --command bash -eo pipefail {0}
@@ -129,7 +130,9 @@ jobs:
           CONFIG: ${{ matrix.detector.path }}
         run: |
           make magic_drc    | tee "ci-reports/magic_drc.log"
+          echo "✅ Magic DRC passed" >> "$GITHUB_STEP_SUMMARY"
           make klayout_drc  | tee "ci-reports/klayout_drc.log"
+          echo "✅ Klayout DRC passed" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload diagnostic reports
         if: always()
