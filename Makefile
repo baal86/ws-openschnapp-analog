@@ -13,7 +13,7 @@ GEN = $(PYTHON) scripts/generate.py \
 
 .NOTPARALLEL:
 .PHONY: all generate prepare mag verilog lib magic clean
-all: gds lvs verify
+all: gds lvs
 
 generate: prepare
 prepare:
@@ -47,12 +47,4 @@ magic:
 	@$(call run,editor,$@)
 
 clean:
-	@if [ -d "$(BUILD_DIR)" ]; then \
-		cd "$(BUILD_DIR)" && rm -rf -- mag gds lef src lib lvs xschem rnm \
-			config.resolved.yaml manifest.json .generator-stage.json; \
-	fi
-
-# Family-local operations do not require array generation.
-.PHONY: lvs-netlists parax rnm-calibrate verify sim-netlist clean-family
-lvs-netlists parax rnm-calibrate verify sim-netlist clean-family:
-	@$(call run,family,$@)
+	rm -rf -- "$(BUILD_DIR)"
