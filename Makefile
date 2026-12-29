@@ -14,11 +14,7 @@ LEF 			:= $(BUILD_DIR)/lef/$(PROJECT_NAME).lef
 GENERATED 		:= $(BUILD_DIR)/.generated
 
 
-GEN = $(PYTHON) scripts/generate.py \
-	--config "$(CONFIG)" --output "$(BUILD_DIR)" --technology-root "$(TECHNOLOGY_ROOT)" \
-	$(if $(strip $(PROJECT_NAME)),--project-name "$(PROJECT_NAME)") \
-	$(if $(strip $(TECHNOLOGY)),--technology "$(TECHNOLOGY)") \
-	$(if $(strip $(FAMILY)),--family "$(FAMILY)")
+GEN = $(PYTHON) scripts/generate.py
 
 .NOTPARALLEL:
 .PHONY: all generate prepare mag verilog lib magic clean stage gds lvs magic_drc klayout_drc test_rnm
@@ -35,19 +31,16 @@ prepare: $(GENERATED)
 generate: $(GENERATED)
 
 stage: $(BUILD_DIR)/config.yaml
-$(BUILD_DIR)/config.yaml:
-	mkdir -p $(BUILD_DIR)/mag
-	cp -r $(TECHNOLOGY_ROOT)/$(TECHNOLOGY)/$(FAMILY)/mag/. $(BUILD_DIR)/mag/
-	cp $(CONFIG) $@
+.PHONY: FORCE
+FORCE:
+$(BUILD_DIR)/config.yaml: FORCE
+	@if ! cmp -s $(CONFIG) $@; then \
+		mkdir -p $(BUILD_DIR)/mag && \
+		cp -r $(TECHNOLOGY_ROOT)/$(TECHNOLOGY)/$(FAMILY)/mag/. $(BUILD_DIR)/mag/ && \
+		cp $(CONFIG) $@; \
+	fi
 
-mag:
-	$(GEN) --views mag
-
-verilog:
-	$(GEN) --views v nl
-
-lib:
-	$(GEN) --views lib
+mag verilog lib: generate
 
 gds: $(GDS) $(LEF)
 $(GDS) $(LEF) &: $(GENERATED)
@@ -76,4 +69,5 @@ clean:
 	rm -rf -- "$(BUILD_DIR)"
 
 test_rnm: $(GENERATED)
+	@test -s "$(TECHNOLOGY_ROOT)/$(TECHNOLOGY)/$(FAMILY)/rnm.yaml" && test -s "$(BUILD_DIR)/rnm/$(PROJECT_NAME).rnm_tb.sv" || { echo "RNM unavailable for this family and topology"; exit 1; }
 	cd "$(BUILD_DIR)/rnm" && verilator --binary --timing --trace --top-module tb "$(PROJECT_NAME).rnm.sv" "$(PROJECT_NAME).rnm_tb.sv" && ./obj_dir/Vtb

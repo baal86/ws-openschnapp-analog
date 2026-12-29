@@ -1,7 +1,6 @@
 """Generic column topology: physical abutment and independent logical connectivity."""
 from math import isfinite
 
-from ..calibration import render_rnm
 from ..config import keys
 from ..model import Macro, Placement, Port, Access
 
@@ -149,7 +148,3 @@ def segment_connections(c, o, sf, supplies):
         name = f"column_switch_{o}_{i}" if i else f"column_switch_first_{o}"
         yield role, name, dict(supplies, bus=sf, col=f"col[{k}]",
                                col_select=f"col_select[{k}]", col_reset=f"col_reset[{k}]")
-
-
-def rnm(m):
-    return render_rnm(m.config, "sf_out", "buf_out")
