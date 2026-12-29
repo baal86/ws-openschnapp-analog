@@ -21,3 +21,4 @@ technologies/*/*/xschem/simulation/
 /technologies/*/*/xschem/parax/
 /technologies/*/*/mag/*.sim
 /technologies/*/*/mag/*.sim.spice
+/technologies/*/*/sim/*.sim.spice

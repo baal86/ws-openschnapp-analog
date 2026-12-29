@@ -1,5 +1,5 @@
 name = "schematic"
-netlist = "designs/schematic/dut.cir"
+netlist = "../../sim/ip_column_switch.sim.spice"
 
 [parameters]
 temperature = "27"

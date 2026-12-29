@@ -62,6 +62,12 @@ parax/%.sim.spice parax/%_parax.sim: mag/%.mag
 
 parax: parax/$(PROJECT_NAME).sim.spice parax/$(PROJECT_NAME)_parax.sim
 
+sim/%.sim.spice: xschem/%.sch
+	mkdir -p lvs xschem/simulation sim
+	cd xschem && PDK=$(PDK) xschem -x -q $*.sch --command "set lvs_netlist 0; set top_is_subckt 1; xschem netlist -file $*.sim.spice"
+	test -s xschem/simulation/$*.sim.spice
+	mv xschem/simulation/$*.sim.spice sim/$*.sim.spice
+
 # .PHONY: lvs sim
 # lvs: $(LVS_FILES)
 # 	rm -f $(filter-out $(LVS_FILES),$(wildcard lvs/*.lvs.spice))
