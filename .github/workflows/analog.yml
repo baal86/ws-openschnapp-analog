@@ -136,6 +136,15 @@ jobs:
           make klayout_drc  | tee "ci-reports/klayout_drc.log"
           echo "✅ Klayout DRC passed" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: RNM Test
+        shell: nix develop --accept-flake-config . --command bash -eo pipefail {0}
+        env:
+          CONFIG: ${{ matrix.detector.path }}
+        run: |
+          echo "### RNM Test Results:" >> "$GITHUB_STEP_SUMMARY"
+          make test_rnm    | tee "ci-reports/test_rnm.log"
+          echo "✅ RNM Test passed" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload diagnostic reports
         if: always()
         uses: actions/upload-artifact@v7

@@ -21,7 +21,7 @@ GEN = $(PYTHON) scripts/generate.py \
 	$(if $(strip $(FAMILY)),--family "$(FAMILY)")
 
 .NOTPARALLEL:
-.PHONY: all generate prepare mag verilog lib magic clean stage gds lvs magic_drc klayout_drc
+.PHONY: all generate prepare mag verilog lib magic clean stage gds lvs magic_drc klayout_drc test_rnm
 all: stage generate gds lvs
 
 
@@ -74,3 +74,6 @@ klayout_drc: gds
 
 clean:
 	rm -rf -- "$(BUILD_DIR)"
+
+test_rnm:
+	cd "$(BUILD_DIR)/rnm" && verilator --binary --timing --top-module tb "$(PROJECT_NAME).rnm.sv" "$(PROJECT_NAME).rnm_tb.sv" && ./obj_dir/Vtb
