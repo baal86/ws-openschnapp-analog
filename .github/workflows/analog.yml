@@ -12,11 +12,10 @@ permissions:
   contents: read
 
 jobs:
-  discover:
+  discover-families:
     runs-on: ubuntu-24.04
     outputs:
-      families: ${{ steps.plan.outputs.families }}
-      detectors: ${{ steps.plan.outputs.detectors }}
+      matrix: ${{ steps.plan.outputs.matrix }}
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -29,25 +28,39 @@ jobs:
         run: |
           shopt -s failglob
           families=(technologies/*/*/family.yaml)
+          matrix=$(jq -cn '$ARGS.positional | map({path: ., name: (split("/") | last)})' --args "${families[@]%/family.yaml}")
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
+  discover-detectors:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Plan
+        id: plan
+        shell: bash
+        run: |
+          shopt -s failglob
           detectors=(tests/detectors/*.yaml)
-          {
-            printf 'families='
-            jq -cn '$ARGS.positional' --args "${families[@]%/family.yaml}"
-            printf 'detectors='
-            jq -cn '$ARGS.positional' --args "${detectors[@]}"
-          } >> "$GITHUB_OUTPUT"
+          matrix=$(jq -cn '$ARGS.positional | map({path: ., name: (split("/") | last | rtrimstr(".yaml"))})' --args "${detectors[@]}")
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
 
   verify-family:
-    needs: discover
+    needs: discover-families
     runs-on: ubuntu-24.04
-    name: verify-family - ${{ matrix.path }} - ${{ matrix.view }}
+    name: verify-family - ${{ matrix.family.path }} - ${{ matrix.view }}
     strategy:
       matrix:
-        path: ${{ fromJSON(needs.discover.outputs.families) }}
+        family: ${{ fromJSON(needs.discover-families.outputs.matrix) }}
         view: [schematic, parax]   # omit for the detectors job
     env:
       CI_REPORT_DIR: ci-reports
-      CASE_PATH: ${{ matrix.path }}
+      CASE_PATH: ${{ matrix.family.path }}
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -62,31 +75,31 @@ jobs:
           VIEW: ${{ matrix.view }}
         shell: bash
         run: |
-          nix develop --accept-flake-config . --command make -C ${{ matrix.path }} verify | tee "ci-reports/verify.log"
+          nix develop --accept-flake-config . --command make -C ${{ matrix.family.path }} verify | tee "ci-reports/verify.log"
 
       - name: Upload diagnostic reports
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: reports-${{ matrix.path }}-${{ matrix.view }}
+          name: reports-${{ matrix.family.name }}-${{ matrix.view }}
           retention-days: 7
           if-no-files-found: warn
           path: |
             ci-reports/*.log
-            ${{ matrix.path }}/sim/*/store/invocations/*_${{ matrix.view }}_run/scorecard.md
-            ${{ matrix.path }}/sim/*/store/invocations/*_${{ matrix.view }}_run/scorecard.yaml
-            ${{ matrix.path }}/sim/*/store/invocations/*_${{ matrix.view }}_run/assets/*.png
+            ${{ matrix.family.path }}/sim/*/store/invocations/*_${{ matrix.view }}_run/scorecard.md
+            ${{ matrix.family.path }}/sim/*/store/invocations/*_${{ matrix.view }}_run/scorecard.yaml
+            ${{ matrix.family.path }}/sim/*/store/invocations/*_${{ matrix.view }}_run/assets/*.png
 
   verify-detector:
-    needs: discover
+    needs: discover-detectors
     runs-on: ubuntu-24.04
-    name: verify-detector - ${{ matrix.path }}
+    name: verify-detector - ${{ matrix.detector.path }}
     strategy:
       matrix:
-        path: ${{ fromJSON(needs.discover.outputs.detectors) }}
+        detector: ${{ fromJSON(needs.discover-detectors.outputs.matrix) }}
     env:
       CI_REPORT_DIR: ci-reports
-      CASE_PATH: ${{ matrix.path }}
+      CASE_PATH: ${{ matrix.detector.path }}
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -99,21 +112,21 @@ jobs:
       - name: GDS Export
         shell: nix develop --accept-flake-config . --command bash -eo pipefail {0}
         env:
-          CONFIG: ${{ matrix.path }}
+          CONFIG: ${{ matrix.detector.path }}
         run: |
           make gds          | tee "ci-reports/gds.log"
 
       - name: LVS Test
         shell: nix develop --accept-flake-config . --command bash -eo pipefail {0}
         env:
-          CONFIG: ${{ matrix.path }}
+          CONFIG: ${{ matrix.detector.path }}
         run: |
           make lvs          | tee "ci-reports/gds.log"
   
       - name: DRC Test
         shell: nix develop --accept-flake-config . --command bash -eo pipefail {0}
         env:
-          CONFIG: ${{ matrix.path }}
+          CONFIG: ${{ matrix.detector.path }}
         run: |
           make magic_drc    | tee "ci-reports/magic_drc.log"
           make klayout_drc  | tee "ci-reports/klayout_drc.log"
@@ -122,7 +135,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: reports-${{ matrix.path }}
+          name: reports-${{ matrix.detector.name }}
           retention-days: 7
           if-no-files-found: warn
           path: |
