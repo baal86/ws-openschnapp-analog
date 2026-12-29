@@ -4,11 +4,7 @@ box 0 0 0 0
 
 addpath cells
 
-if {[string match "*.gds" $project]} {
-    gds read $project
-} else {
-    load $project.mag
-}
+load $project.mag
 
 extract do local
 extract warn all
