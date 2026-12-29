@@ -2,11 +2,12 @@ include ../technology.mk
 
 .NOTPARALLEL:
 .DELETE_ON_ERROR:
-.NOTINTERMEDIATE: lvs/%.lvs.spice mag/%.lvs.spice
+.NOTINTERMEDIATE: lvs/%.lvs.spice mag/%.lvs.spice sim/%.sim.spice parax/%.sim.spice
 
 PROJECT_NAME 	?= ip_pixel_nd2ps
 TECH_SCRIPT_DIR ?= $(abspath ../scripts)
 PDK 			?= $(shell yq '.magic.pdk // ""' "../technology.yaml")
+TECH_MODELS_DIR ?= $(abspath ..)
 
 # Make Magic
 
@@ -45,7 +46,8 @@ mag/%.lvs.report: mag/%.lvs.spice lvs/%.lvs.spice
 	$(TECH_SCRIPT_DIR)/check_lvs_report.sh $@
 	
 lvs: mag/$(PROJECT_NAME).lvs.report
-	
+
+.PHONY: checkusage	
 checkusage:
 	python $(TECH_SCRIPT_DIR)/check_usage.py
 
@@ -68,71 +70,30 @@ sim/%.sim.spice: xschem/%.sch
 	test -s xschem/simulation/$*.sim.spice
 	mv xschem/simulation/$*.sim.spice sim/$*.sim.spice
 
-# .PHONY: lvs sim
-# lvs: $(LVS_FILES)
-# 	rm -f $(filter-out $(LVS_FILES),$(wildcard lvs/*.lvs.spice))
-# sim: $(IPS:%=xschem/simulation/%.spice)
+averif/%/schematic.simulated: sim/%.sim.spice
+	cd averif/$* && averif run schematic --as schematic --force
+	touch $@
 
-# xschem/simulation/%.spice: lvs/%.lvs.spice
-# 	mkdir -p xschem/simulation
-# 	awk 'tolower($$1) != ".end"' $< > $@
-# 	test -s $@
+averif/%/parax.simulated: parax/%.sim.spice
+	cd averif/$* && averif run parax --as parax --force
+	touch $@
 
+VIEW ?= both
+IPS  := $(patsubst averif/%/,%,$(wildcard averif/ip_*/))
+VIEWS := $(if $(filter both,$(VIEW)),schematic parax,$(VIEW))
 
-
-
-
-# # ---- Verification ----------------------------------------------------------
-
-# DUT ?= amplifier column_switch current_source pixel_nd2ps sigproc readout rnm
-# DUTS := $(DUT:ip_%=%)
-# VIEW ?= both
-# ifeq ($(VIEW),both)
-# VIEWS := schematic parax
-# else ifeq ($(VIEW),schematic)
-# VIEWS := schematic
-# else ifeq ($(VIEW),parax)
-# VIEWS := parax
-# else
-# $(error VIEW must be schematic, parax or both)
-# endif
-
-# # Only the loaded readout and RNM decks need the whole chain.
-# CELLS := $(filter-out readout rnm,$(DUTS))
-# ifneq ($(filter readout rnm,$(DUTS)),)
-# CELLS += column_switch current_source pixel_nd2ps sigproc
-# endif
-
-# .PHONY: models sim-netlist verify rnm-calibrate
-# models:
-# 	$(MAKE) -C ../models SIM="$(abspath sim)"
-
-# sim-netlist: models
-# ifneq ($(VIEW),parax)
-# sim-netlist: $(CELLS:%=xschem/simulation/ip_%.spice)
-# endif
-# ifneq ($(VIEW),schematic)
-# sim-netlist: $(CELLS:%=parax/ip_%.sim.spice)
-# endif
-# # Pixel verification always biases the two columns with the schematic mirror.
-# ifneq ($(filter pixel_nd2ps,$(DUTS)),)
-# sim-netlist: xschem/simulation/ip_current_source.spice
-# endif
-
-# verify: sim-netlist
-# 	@status=0; for dut in $(DUTS); do \
-# 		for view in $(VIEWS); do \
-# 			(cd sim/$$dut && $(AVERIF) run $$view --as $$view --force) || status=1; \
-# 		done; \
-# 	done; exit $$status
+.PHONY: verify
+verify: $(foreach v,$(VIEWS),$(IPS:%=averif/%/$(v).simulated))
 
 # rnm-calibrate:
 # 	$(MAKE) verify DUT=rnm VIEW=parax
 # 	PYTHONPATH="$(SCRIPTS_DIR):$$PYTHONPATH" $(PYTHON) sim/rnm/export.py > rnm.yaml.tmp
 # 	mv rnm.yaml.tmp rnm.yaml
 
-.PHONY: clean checkusage
+.PHONY: clean
 clean:
 	rm -f mag/*.lvs.*
 	rm -f lvs/*
 	rm -f parax/* 
+	rm -f sim/*
+	rm -f averif/*/*.simulated

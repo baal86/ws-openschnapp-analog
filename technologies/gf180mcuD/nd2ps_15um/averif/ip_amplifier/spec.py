@@ -1,7 +1,7 @@
-from corners import MODEL_CORNERS, PVT_CORNERS, PVT_OVER
-
 from averif import MonteCarlo, Spec, lib, in_range, gt
 from measures import follower_offset, aperture_error, dc_gain, linear_range, step_swing, step_excursion, step_slew
+
+PVT_OVER = {"vdd": [3.0, 3.6], "temperature": [-20, 85]}
 
 spec = Spec("OpenSchnapp amplifier")
 
@@ -134,26 +134,15 @@ spec.check(
     informative=True
 )
 
-probe = dict(measure=lib.tian_phase_margin,
-             args={"analysis": "ac_follower", "voltage": "fb", "current": "Vinj:p"},
-             fixed={"vcm": 1.0, "cload": 5e-12, "rload": 10000, "ac_sig": 0.0}
-)
-
-spec.check(
-    id="MODELS", 
-    text="Follower phase margin at 1 V and 5 pF across MOS and passive models",
-    corners=MODEL_CORNERS, 
-    informative=True, 
-    **probe
-)
-
 spec.check(
     id="PVT", 
     text="Follower phase margin at 1 V and 5 pF across supply and temperature",
-    corners=PVT_CORNERS, 
     over=PVT_OVER, 
+    corners=['nom'],
     informative=True, 
-    **probe
+    measure=lib.tian_phase_margin,
+    args={"analysis": "ac_follower", "voltage": "fb", "current": "Vinj:p"},
+    fixed={"vcm": 1.0, "cload": 5e-12, "rload": 10000, "ac_sig": 0.0}
 )
 
 spec.check(

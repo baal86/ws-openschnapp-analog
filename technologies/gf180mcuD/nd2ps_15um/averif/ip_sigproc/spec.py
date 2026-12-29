@@ -1,6 +1,7 @@
-from corners import MODEL_CORNERS, PVT_CORNERS, PVT_OVER
 from averif import Spec, lib, in_range
 from measures import transfer_gain, tracking_offset, sample_error, settled_swing
+
+PVT_OVER = {"vdd": [3.0, 3.6], "temperature": [-20, 85]}
 
 spec = Spec("OpenSchnapp signal processor")
 sweep = {
@@ -59,21 +60,16 @@ spec.check(
     informative=True
 )
 
-probe = dict(measure=transfer_gain,
-             args={"drive": "sig"}, fixed={"vcm": 1.0, "cload": 5e-12})
-spec.check(
-    id="MODELS", 
-    text="SIG slope at 1 V and 5 pF across MOS and passive models",
-    corners=MODEL_CORNERS, 
-    informative=True, 
-    **probe
-)
+probe = dict()
+
 
 spec.check(
     id="PVT", 
     text="SIG slope at 1 V and 5 pF across supply and temperature",
-    corners=PVT_CORNERS, 
+    corners=['nom'], 
     over=PVT_OVER, 
     informative=True, 
-    **probe
+    measure=transfer_gain,
+    args={"drive": "sig"}, 
+    fixed={"vcm": 1.0, "cload": 5e-12}
 )

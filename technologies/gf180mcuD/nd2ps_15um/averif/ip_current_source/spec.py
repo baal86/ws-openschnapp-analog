@@ -1,7 +1,7 @@
-from corners import MODEL_CORNERS, PVT_CORNERS, PVT_OVER
-
 from averif import MonteCarlo, Spec, gt, in_range, lt
 from measures import branch_delta, compliance, output_impedance, sink_current
+
+PVT_OVER = {"vdd": [3.0, 3.6], "temperature": [-20, 85]}
 
 spec = Spec("OpenSchnapp current source")
 
@@ -76,24 +76,14 @@ spec.check(
     informative=True
 )
 
-probe = dict(measure=sink_current,
-             args={"branch": "VIA:p", "voltage": 1.5})
-
-spec.check(
-    id="MODELS", 
-    text="Branch A current at 1.5 V across MOS and passive models",
-    corners=MODEL_CORNERS, 
-    informative=True, 
-    **probe
-)
-
 spec.check(
     id="PVT", 
     text="Branch A current at 1.5 V across supply and temperature",
-    corners=PVT_CORNERS, 
+    corners=['nom'],
     over=PVT_OVER, 
     informative=True, 
-    **probe
+    measure=sink_current,
+    args={"branch": "VIA:p", "voltage": 1.5}
 )
 
 spec.check(

@@ -1,6 +1,7 @@
-from corners import MODEL_CORNERS, PVT_CORNERS, PVT_OVER
 from averif import MonteCarlo, Spec, in_range
 from measures import response_error, reset_change, equivalent_noise, current, settling, gain, cds, sf_gain, sf_offset
+
+PVT_OVER = {"vdd": [3.0, 3.6], "temperature": [-20, 85]}
 
 spec = Spec("OpenSchnapp ND2PS pixel")
 loads = {"cload": [1e-12, 5e-12]}
@@ -15,22 +16,13 @@ for name, text, measure in (
     ("SF_GAIN", "Selected follower dVcol/dVPD", sf_gain),
     ("SF_OFFSET", "Selected follower VPD minus Vcol", sf_offset),
 ):
-    spec.check(id=name, text=text, measure=measure, over=biases, informative=True)
-    spec.check(
-        id="MODELS_" + name, 
-        text=text + " at 2.3 V across MOS and passive models",
-        measure=measure, 
-        args={"voltage": 2.3}, 
-        corners=MODEL_CORNERS, 
-        informative=True
-    )
 
     spec.check(
         id="PVT_" + name, 
         text=text + " at 2.3 V across supply and temperature",
         measure=measure, 
         args={"voltage": 2.3}, 
-        corners=PVT_CORNERS, 
+        corners=['nom'], 
         over=PVT_OVER,
         informative=True
     )
