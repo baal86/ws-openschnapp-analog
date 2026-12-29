@@ -70,12 +70,26 @@ sim/%.sim.spice: xschem/%.sch
 	test -s xschem/simulation/$*.sim.spice
 	mv xschem/simulation/$*.sim.spice sim/$*.sim.spice
 
+define summary
+	@if [ -n "$$GITHUB_STEP_SUMMARY" ]; then \
+		{ \
+			echo "# $*"; \
+			echo ""; \
+			cd averif/$* && averif show $(1) | \
+				sed -E '/^## Figures$$/,$$d; /^!\[/d; s/^#/##/'; \
+			echo ""; \
+		} >> "$$GITHUB_STEP_SUMMARY"; \
+	fi
+endef
+
 averif/%/schematic.simulated: sim/%.sim.spice models
 	cd averif/$* && averif run schematic --as schematic --force
+	$(call summary,schematic)
 	touch $@
 
 averif/%/parax.simulated: parax/%.sim.spice models
 	cd averif/$* && averif run parax --as parax --force
+	$(call summary,parax)
 	touch $@
 
 VIEW ?= both
@@ -85,6 +99,7 @@ VIEWS := $(if $(filter both,$(VIEW)),schematic parax,$(VIEW))
 .PHONY: verify
 verify: $(foreach v,$(VIEWS),$(IPS:%=averif/%/$(v).simulated))
 
+	
 # rnm-calibrate:
 # 	$(MAKE) verify DUT=rnm VIEW=parax
 # 	PYTHONPATH="$(SCRIPTS_DIR):$$PYTHONPATH" $(PYTHON) sim/rnm/export.py > rnm.yaml.tmp
