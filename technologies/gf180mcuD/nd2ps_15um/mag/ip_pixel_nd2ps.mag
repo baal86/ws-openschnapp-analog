@@ -173,7 +173,7 @@ rect 440 120 800 160
 rect 0 50 800 120
 rect 1450 50 1500 1400
 rect 0 0 1500 50
-use diode_nd2ps_03v3_CUSTOM  diode_nd2ps_03v3_CUSTOM_0 ~/projects/ws-openschnapp-1x1/openschnapp/mag/cells
+use diode_nd2ps_03v3_CUSTOM  diode_nd2ps_03v3_CUSTOM_0
 timestamp 1797519920
 transform 1 0 0 0 1 0
 box 0 0 1500 1500
