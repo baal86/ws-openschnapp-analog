@@ -5,3 +5,4 @@ magic:
 klayout:
   drc: libs.tech/klayout/tech/drc/gf180mcu.drc
   layer_props: libs.tech/klayout/tech/gf180mcu.lyp
+  allowed_rules: "DCF.1a PL.8 M1.4 M2.4 M3.4 M4.4 M5.4 MT.3"

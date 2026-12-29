@@ -8,6 +8,7 @@ FAMILY ?=       $(shell yq '.family // ""' "$(CONFIG)")
 PDK ?=          $(shell yq '.magic.pdk // ""' "$(TECHNOLOGY_ROOT)/$(TECHNOLOGY)/technology.yaml")
 KLAYOUT_DRC ?=  $(shell yq '.klayout.drc // ""' "$(TECHNOLOGY_ROOT)/$(TECHNOLOGY)/technology.yaml")
 TECH_SCRIPT_DIR ?= $(abspath ./$(TECHNOLOGY_ROOT)/$(TECHNOLOGY)/scripts)
+ALLOWED_RULES ?= $(shell yq '.klayout.allowed_rules // ""' "$(TECHNOLOGY_ROOT)/$(TECHNOLOGY)/technology.yaml")
 
 GEN = $(PYTHON) scripts/generate.py \
 	--config "$(CONFIG)" --output "$(BUILD_DIR)" --technology-root "$(TECHNOLOGY_ROOT)" \
@@ -59,7 +60,7 @@ drc: gds
 
 klayout_drc: gds
 	cd $(BUILD_DIR)/mag && klayout -b -r "$(PDK_ROOT)/$(PDK)/$(KLAYOUT_DRC)" -rd input=../gds/$(PROJECT_NAME).gds -rd report=../gds/$(PROJECT_NAME).lyrdb
-	cd $(BUILD_DIR)/gds && ALLOWED_RULES="DCF.1a PL.8 M1.4 M2.4 M3.4 M4.4 M5.4 MT.3" python $(TECH_SCRIPT_DIR)/check_klayout_drc.py $(PROJECT_NAME).lyrdb
+	cd $(BUILD_DIR)/gds && ALLOWED_RULES="$(ALLOWED_RULES)" python $(TECH_SCRIPT_DIR)/check_klayout_drc.py $(PROJECT_NAME).lyrdb
 
 clean:
 	rm -rf -- "$(BUILD_DIR)"
