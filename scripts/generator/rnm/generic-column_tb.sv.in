@@ -15,6 +15,11 @@ module tb;
     endtask
 
     initial begin
+        $dumpfile("tb.vcd");
+        $dumpvars(0, tb);
+    end
+
+    initial begin
         int mid;
         mid = dut.N / 2;
         row_select = '0;

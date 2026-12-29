@@ -75,5 +75,5 @@ klayout_drc: gds
 clean:
 	rm -rf -- "$(BUILD_DIR)"
 
-test_rnm:
-	cd "$(BUILD_DIR)/rnm" && verilator --binary --timing --top-module tb "$(PROJECT_NAME).rnm.sv" "$(PROJECT_NAME).rnm_tb.sv" && ./obj_dir/Vtb
+test_rnm: $(GENERATED)
+	cd "$(BUILD_DIR)/rnm" && verilator --binary --timing --trace --top-module tb "$(PROJECT_NAME).rnm.sv" "$(PROJECT_NAME).rnm_tb.sv" && ./obj_dir/Vtb
