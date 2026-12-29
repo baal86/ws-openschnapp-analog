@@ -57,12 +57,6 @@ jobs:
       - name: Setup Nix
         uses: ./.github/actions/setup_nix
 
-      - name: Derive artifact name
-        shell: bash
-        env:
-          MATRIX_PATH: ${{ matrix.path }}
-        run: echo "ARTIFACT=${MATRIX_PATH//\//-}" >> "$GITHUB_ENV"
-
       - name: Full verification
         env:
           VIEW: ${{ matrix.view }}
@@ -74,7 +68,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: reports-${{ env.ARTIFACT }}-${{ matrix.view }}
+          name: reports-${{ matrix.path }}-${{ matrix.view }}
           retention-days: 7
           if-no-files-found: warn
           path: |
@@ -102,12 +96,6 @@ jobs:
       - name: Setup Nix
         uses: ./.github/actions/setup_nix
 
-      - name: Derive artifact name
-        shell: bash
-        env:
-          MATRIX_PATH: ${{ matrix.path }}
-        run: echo "ARTIFACT=${MATRIX_PATH//\//-}" >> "$GITHUB_ENV"
-
       - name: GDS Export
         shell: nix develop --accept-flake-config . --command bash -eo pipefail {0}
         env:
@@ -134,7 +122,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: reports-${{ env.ARTIFACT }}
+          name: reports-${{ matrix.path }}
           retention-days: 7
           if-no-files-found: warn
           path: |
