@@ -2,13 +2,17 @@ CONFIG ?= config.yaml
 PYTHON ?= python
 BUILD_DIR ?= build
 TECHNOLOGY_ROOT ?= technologies
-PROJECT_NAME ?= $(shell yq '.name // ""' "$(CONFIG)")
-TECHNOLOGY ?=   $(shell yq '.technology // ""' "$(CONFIG)")
-FAMILY ?=       $(shell yq '.family // ""' "$(CONFIG)")
-PDK ?=          $(shell yq '.magic.pdk // ""' "$(TECHNOLOGY_ROOT)/$(TECHNOLOGY)/technology.yaml")
-KLAYOUT_DRC ?=  $(shell yq '.klayout.drc // ""' "$(TECHNOLOGY_ROOT)/$(TECHNOLOGY)/technology.yaml")
+PROJECT_NAME 	?= $(shell yq '.name // ""' "$(CONFIG)")
+TECHNOLOGY 		?= $(shell yq '.technology // ""' "$(CONFIG)")
+FAMILY 			?= $(shell yq '.family // ""' "$(CONFIG)")
+PDK 			?= $(shell yq '.magic.pdk // ""' "$(TECHNOLOGY_ROOT)/$(TECHNOLOGY)/technology.yaml")
+KLAYOUT_DRC 	?= $(shell yq '.klayout.drc // ""' "$(TECHNOLOGY_ROOT)/$(TECHNOLOGY)/technology.yaml")
 TECH_SCRIPT_DIR ?= $(abspath ./$(TECHNOLOGY_ROOT)/$(TECHNOLOGY)/scripts)
-ALLOWED_RULES ?= $(shell yq '.klayout.allowed_rules // ""' "$(TECHNOLOGY_ROOT)/$(TECHNOLOGY)/technology.yaml")
+ALLOWED_RULES 	?= $(shell yq '.klayout.allowed_rules // ""' "$(TECHNOLOGY_ROOT)/$(TECHNOLOGY)/technology.yaml")
+GDS 			:= $(BUILD_DIR)/gds/$(PROJECT_NAME).gds
+LEF 			:= $(BUILD_DIR)/lef/$(PROJECT_NAME).lef
+GENERATED 		:= $(BUILD_DIR)/.generated
+
 
 GEN = $(PYTHON) scripts/generate.py \
 	--config "$(CONFIG)" --output "$(BUILD_DIR)" --technology-root "$(TECHNOLOGY_ROOT)" \
@@ -20,16 +24,21 @@ GEN = $(PYTHON) scripts/generate.py \
 .PHONY: all generate prepare mag verilog lib magic clean stage gds lvs magic_drc klayout_drc
 all: stage generate gds lvs
 
+
+.DELETE_ON_ERROR:
+
+$(GENERATED): $(BUILD_DIR)/config.yaml $(CONFIG)
+	$(GEN)
+	touch $@
+
+prepare: $(GENERATED)
+generate: $(GENERATED)
+
 stage: $(BUILD_DIR)/config.yaml
 $(BUILD_DIR)/config.yaml:
-	mkdir $(BUILD_DIR)
-	cp $(CONFIG) $(BUILD_DIR)/config.yaml
-	cp $(TECHNOLOGY_ROOT)/$(TECHNOLOGY)/$(FAMILY)/mag $(BUILD_DIR)/mag -r
-
-
-generate: stage prepare 
-prepare:
-	$(GEN)
+	mkdir -p $(BUILD_DIR)/mag
+	cp -r $(TECHNOLOGY_ROOT)/$(TECHNOLOGY)/$(FAMILY)/mag/. $(BUILD_DIR)/mag/
+	cp $(CONFIG) $@
 
 mag:
 	$(GEN) --views mag
@@ -40,7 +49,8 @@ verilog:
 lib:
 	$(GEN) --views lib
 
-gds: generate
+gds: $(GDS) $(LEF)
+$(GDS) $(LEF) &: $(GENERATED)
 	mkdir -p $(BUILD_DIR)/gds $(BUILD_DIR)/lef
 	cd $(BUILD_DIR)/mag && PDK=$(PDK) magic -rcfile .magicrc -noconsole -dnull $(TECH_SCRIPT_DIR)/update_gds_lef.tcl $(PROJECT_NAME)
 	cd $(BUILD_DIR)/mag && test -s ../gds/$(PROJECT_NAME).gds 
