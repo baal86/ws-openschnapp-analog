@@ -3,6 +3,7 @@ config.yaml
 __pycache__/
 *.pyc
 .DS_Store
+gf180mcu/
 
 # Local artifacts from manual leaf-cell editing / verification.
 technologies/*/*/mag/*.ext

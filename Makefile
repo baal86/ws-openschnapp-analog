@@ -5,13 +5,33 @@ TECHNOLOGY_ROOT ?= technologies
 PROJECT_NAME 	?= $(shell yq '.name // ""' "$(CONFIG)")
 TECHNOLOGY 		?= $(shell yq '.technology // ""' "$(CONFIG)")
 FAMILY 			?= $(shell yq '.family // ""' "$(CONFIG)")
-PDK 			?= $(shell yq '.magic.pdk // ""' "$(TECHNOLOGY_ROOT)/$(TECHNOLOGY)/technology.yaml")
+
 KLAYOUT_DRC 	?= $(shell yq '.klayout.drc // ""' "$(TECHNOLOGY_ROOT)/$(TECHNOLOGY)/technology.yaml")
 TECH_SCRIPT_DIR ?= $(abspath ./$(TECHNOLOGY_ROOT)/$(TECHNOLOGY)/scripts)
 ALLOWED_RULES 	?= $(shell yq '.klayout.allowed_rules // ""' "$(TECHNOLOGY_ROOT)/$(TECHNOLOGY)/technology.yaml")
 GDS 			:= $(BUILD_DIR)/gds/$(PROJECT_NAME).gds
 LEF 			:= $(BUILD_DIR)/lef/$(PROJECT_NAME).lef
 GENERATED 		:= $(BUILD_DIR)/.generated
+
+
+TECH_CONFIG     := $(TECHNOLOGY_ROOT)/$(TECHNOLOGY)/technology.yaml
+
+PDK             ?= $(shell yq '.magic.pdk' "$(TECH_CONFIG)")
+PDK_COMMIT      ?= $(shell yq '.ciel.commit' "$(TECH_CONFIG)")
+PDK_LIBRARIES   ?= $(shell yq '.ciel.libraries | join(" ")' "$(TECH_CONFIG)")
+
+empty :=
+space := $(empty) $(empty)
+
+.PHONY: clone-pdk pdk-cache-key
+clone-pdk:
+	ciel enable $(PDK_COMMIT) \
+		--pdk-root "$(PDK_ROOT)" \
+		--pdk $(PDK) \
+		--include-libraries $(PDK_LIBRARIES)
+
+pdk-cache-key:
+	@echo "$(PDK)-$(PDK_COMMIT)-$(subst $(space),-,$(PDK_LIBRARIES))"
 
 
 GEN = $(PYTHON) scripts/generate.py

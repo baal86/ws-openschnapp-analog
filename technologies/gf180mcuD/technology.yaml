@@ -1,7 +1,13 @@
+ciel:
+  commit: 2fdf40d5736413bb321c31418462aefc17b919b8
+  libraries:
+    - gf180mcu_fd_pr
+
 magic:
   name: gf180mcuD
   unit_um: 0.05
   pdk: gf180mcuD
+
 klayout:
   drc: libs.tech/klayout/tech/drc/gf180mcu.drc
   layer_props: libs.tech/klayout/tech/gf180mcu.lyp

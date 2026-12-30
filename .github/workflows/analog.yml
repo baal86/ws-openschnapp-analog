@@ -67,6 +67,10 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Prepare reports
+        shell: bash
+        run: mkdir -p ${{ env.CI_REPORT_DIR }}
+
       - name: Setup Nix
         uses: ./.github/actions/setup_nix
 
@@ -75,7 +79,7 @@ jobs:
           VIEW: ${{ matrix.view }}
         shell: nix develop --accept-flake-config . --command bash -eo pipefail {0}
         run: |
-          make -C ${{ matrix.family.path }} verify | tee "ci-reports/verify.log"
+          make -C ${{ matrix.family.path }} verify | tee "${{ env.CI_REPORT_DIR }}/verify.log"
 
       - name: Upload diagnostic reports
         if: always()
@@ -85,7 +89,7 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
           path: |
-            ci-reports/*.log
+            ${{ env.CI_REPORT_DIR }}/*.log
             ${{ matrix.family.path }}/sim/*/store/invocations/*_${{ matrix.view }}_run/scorecard.md
             ${{ matrix.family.path }}/sim/*/store/invocations/*_${{ matrix.view }}_run/scorecard.yaml
             ${{ matrix.family.path }}/sim/*/store/invocations/*_${{ matrix.view }}_run/assets/*.png
@@ -99,12 +103,15 @@ jobs:
         detector: ${{ fromJSON(needs.discover-detectors.outputs.matrix) }}
     env:
       CI_REPORT_DIR: ci-reports
-      CASE_PATH: ${{ matrix.detector.path }}
     steps:
       - name: Checkout
         uses: actions/checkout@v6
         with:
           persist-credentials: false
+
+      - name: Prepare reports
+        shell: bash
+        run: mkdir -p ${{ env.CI_REPORT_DIR }}
 
       - name: Setup Nix
         uses: ./.github/actions/setup_nix
@@ -114,7 +121,7 @@ jobs:
         env:
           CONFIG: ${{ matrix.detector.path }}
         run: |
-          make gds          | tee "ci-reports/gds.log"
+          make gds          | tee "${{ env.CI_REPORT_DIR }}/gds.log"
 
       - name: LVS Test
         shell: nix develop --accept-flake-config . --command bash -eo pipefail {0}
@@ -122,7 +129,7 @@ jobs:
           CONFIG: ${{ matrix.detector.path }}
         run: |
           echo "### LVS Results:" >> "$GITHUB_STEP_SUMMARY"
-          make lvs          | tee "ci-reports/lvs.log"
+          make lvs          | tee "${{ env.CI_REPORT_DIR }}/lvs.log"
           echo "✅ LVS passed" >> "$GITHUB_STEP_SUMMARY"
   
       - name: DRC Test
@@ -131,9 +138,9 @@ jobs:
           CONFIG: ${{ matrix.detector.path }}
         run: |
           echo "### DRC Results:" >> "$GITHUB_STEP_SUMMARY"
-          make magic_drc    | tee "ci-reports/magic_drc.log"
+          make magic_drc    | tee "${{ env.CI_REPORT_DIR }}/magic_drc.log"
           echo "✅ Magic DRC passed" >> "$GITHUB_STEP_SUMMARY"
-          make klayout_drc  | tee "ci-reports/klayout_drc.log"
+          make klayout_drc  | tee "${{ env.CI_REPORT_DIR }}/klayout_drc.log"
           echo "✅ Klayout DRC passed" >> "$GITHUB_STEP_SUMMARY"
 
       - name: RNM Test
@@ -142,7 +149,7 @@ jobs:
           CONFIG: ${{ matrix.detector.path }}
         run: |
           echo "### RNM Test Results:" >> "$GITHUB_STEP_SUMMARY"
-          make test_rnm    | tee "ci-reports/test_rnm.log"
+          make test_rnm    | tee "${{ env.CI_REPORT_DIR }}/test_rnm.log"
           echo "✅ RNM Test passed" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload diagnostic reports
@@ -153,6 +160,6 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
           path: |
-            ci-reports/*.log
-            ci-reports/*.lvs.report
-            ci-reports/*.lyrdb
+            ${{ env.CI_REPORT_DIR }}/*.log
+            ${{ env.CI_REPORT_DIR }}/*.lvs.report
+            ${{ env.CI_REPORT_DIR }}/*.lyrdb

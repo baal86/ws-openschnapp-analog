@@ -1,4 +1,4 @@
-name: Set up analog CI
+name: Set up analog CI Environment
 description: Setup and cache analog Nix and PDK.
 runs:
   using: composite
@@ -13,7 +13,9 @@ runs:
     - name: Cache Nix store
       uses: nix-community/cache-nix-action@v7
       with:
-        primary-key: nix-${{ runner.os }}-${{ hashFiles('flake.nix', 'flake.lock') }}
+        primary-key: nix-${{ runner.os }}-${{ hashFiles('*.nix', 'flake.lock') }}
+        restore-prefixes-first-match: |
+          nix-${{ runner.os }}-
 
     - name: Set PDK_ROOT
       shell: bash
@@ -24,10 +26,6 @@ runs:
       with:
         path: ~/pdk
         key: gf180mcuD-2fdf40d5736413bb321c31418462aefc17b919b8-pr
-
-    - name: Prepare reports
-      shell: bash
-      run: mkdir -p ci-reports
 
     - name: Enable PDK
       shell: bash
