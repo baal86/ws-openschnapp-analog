@@ -1,4 +1,5 @@
 name: Set up analog CI
+description: Setup and cache analog Nix and PDK.
 runs:
   using: composite
   steps:
