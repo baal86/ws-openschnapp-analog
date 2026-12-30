@@ -7,7 +7,7 @@ module tb;
     logic [COLS-1:0] col_select, col_reset;
     real sf_out [CHANNELS];
     real transient_v;
-    @NAME@_rnm dut (.*);
+    @NAME@ dut (.*);
 
     task automatic check_v(input real actual, expected, tol);
         if (!(actual >= expected-tol && actual <= expected+tol))
