@@ -13,7 +13,6 @@ GDS 			:= $(BUILD_DIR)/gds/$(PROJECT_NAME).gds
 LEF 			:= $(BUILD_DIR)/lef/$(PROJECT_NAME).lef
 GENERATED 		:= $(BUILD_DIR)/.generated
 
-
 TECH_CONFIG     := $(TECHNOLOGY_ROOT)/$(TECHNOLOGY)/technology.yaml
 
 PDK             ?= $(shell yq '.magic.pdk' "$(TECH_CONFIG)")

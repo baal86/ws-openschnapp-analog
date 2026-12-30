@@ -1,5 +1,6 @@
-name: Set up analog CI Environment
+name: Set up analog CI environment
 description: Setup and cache analog Nix and PDK.
+
 runs:
   using: composite
   steps:
@@ -10,25 +11,50 @@ runs:
           extra-substituters = https://nix-cache.fossi-foundation.org
           extra-trusted-public-keys = nix-cache.fossi-foundation.org:3+K59iFwXqKsL7BNu6Guy0v+uTlwsxYQxjspXzqLYQs=
 
-    - name: Cache Nix store
-      uses: nix-community/cache-nix-action@v7
+    - name: Restore Nix store
+      id: nix-cache
+      uses: nix-community/cache-nix-action/restore@v7
       with:
         primary-key: nix-${{ runner.os }}-${{ hashFiles('*.nix', 'flake.lock') }}
         restore-prefixes-first-match: |
           nix-${{ runner.os }}-
 
-    - name: Set PDK_ROOT
-      shell: bash
-      run: echo "PDK_ROOT=$HOME/pdk" >> "$GITHUB_ENV"
+    - name: Determine PDK configuration
+      id: pdk
+      shell: nix develop --accept-flake-config . --command bash -eo pipefail {0}
+      run: |
+        if [[ -d "$CASE_PATH" ]]; then
+          export TECHNOLOGY=$(basename "$(dirname "$CASE_PATH")")
+          echo "TECHNOLOGY=$TECHNOLOGY" >> "$GITHUB_ENV"
+        else
+          export CONFIG="$CASE_PATH"
+          echo "CONFIG=$CONFIG" >> "$GITHUB_ENV"
+        fi
 
-    - name: Cache PDK
-      uses: actions/cache@v5
+        key=$(make -s pdk-cache-key)
+        echo "key=$key" >> "$GITHUB_OUTPUT"
+        echo "root=$PDK_ROOT" >> "$GITHUB_OUTPUT"
+
+    - name: Save Nix store
+      if: steps.nix-cache.outputs.hit-primary-key != 'true'
+      uses: nix-community/cache-nix-action/save@v7
       with:
-        path: ~/pdk
-        key: gf180mcuD-2fdf40d5736413bb321c31418462aefc17b919b8-pr
+        primary-key: ${{ steps.nix-cache.outputs.primary-key }}
+
+    - name: Restore PDK
+      id: pdk-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: ${{ steps.pdk.outputs.root }}
+        key: ${{ steps.pdk.outputs.key }}
 
     - name: Enable PDK
-      shell: bash
-      run: |
-        nix develop --accept-flake-config . --command bash -ec '
-          ciel enable 2fdf40d5736413bb321c31418462aefc17b919b8 --pdk-root "$PDK_ROOT" --pdk gf180mcuD --include-libraries gf180mcu_fd_pr'
+      shell: nix develop --accept-flake-config . --command bash -eo pipefail {0}
+      run: make clone-pdk
+
+    - name: Save PDK
+      if: steps.pdk-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: ${{ steps.pdk.outputs.root }}
+        key: ${{ steps.pdk-cache.outputs.cache-primary-key }}
